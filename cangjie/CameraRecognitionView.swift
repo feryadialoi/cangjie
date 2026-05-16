@@ -9,6 +9,7 @@ import SwiftUI
 import VisionKit
 import Vision
 import AVFoundation
+import Combine
 
 struct CameraRecognitionView: View {
     @StateObject private var cameraViewModel = CameraViewModel()
@@ -94,7 +95,10 @@ struct CameraRecognitionView: View {
             }
             .sheet(isPresented: $isShowingCharacterDetail) {
                 if let character = selectedCharacter {
-                    CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
+                    NavigationView {
+                        CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
+                    }
+                    .presentationBackground(Color(UIColor.systemGroupedBackground))
                 }
             }
         }
@@ -149,39 +153,40 @@ struct RecognitionOverlay: View {
 
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
-    
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView(frame: UIScreen.main.bounds)
-        
-        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
-        previewLayer.frame = view.frame
-        previewLayer.videoGravity = .resizeAspectFill
-        
-        view.layer.addSublayer(previewLayer)
+
+    func makeUIView(context: Context) -> PreviewUIView {
+        let view = PreviewUIView()
+        view.backgroundColor = .black
+        view.previewLayer.session = session
+        view.previewLayer.videoGravity = .resizeAspectFill
         return view
     }
-    
-    func updateUIView(_ uiView: UIView, context: Context) {
-        guard let previewLayer = uiView.layer.sublayers?.first as? AVCaptureVideoPreviewLayer else {
-            return
-        }
-        previewLayer.frame = uiView.frame
-    }
+
+    func updateUIView(_ uiView: PreviewUIView, context: Context) {}
 }
 
-class CameraViewModel: ObservableObject {
-    let session = AVCaptureSession()
+final class PreviewUIView: UIView {
+    override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+    var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+}
+
+@MainActor
+class CameraViewModel: NSObject, ObservableObject {
+    private(set) var session = AVCaptureSession()
     private var videoOutput = AVCaptureVideoDataOutput()
     private var photoOutput = AVCapturePhotoOutput()
     @Published var isFlashOn = false
-    
+    @Published var isReady = false
+
     var onTextRecognized: (([RecognitionResult]) -> Void)?
-    
+
     private let textRecognizer = TextRecognitionService()
-    
+
     func startSession() {
-        Task {
-            await setupCamera()
+        guard !session.isRunning else { return }
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            await self.setupCamera()
         }
     }
     
@@ -231,40 +236,32 @@ class CameraViewModel: ObservableObject {
         photoOutput.capturePhoto(with: settings, delegate: self)
     }
     
-    @MainActor
     private func setupCamera() async {
-        guard await requestCameraPermission() else { return }
-        
+        let granted = await requestCameraPermission()
+        guard granted else { return }
+
         session.beginConfiguration()
         session.sessionPreset = .high
-        
-        // Setup camera input
+
         guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let cameraInput = try? AVCaptureDeviceInput(device: camera) else {
             session.commitConfiguration()
             return
         }
-        
-        if session.canAddInput(cameraInput) {
-            session.addInput(cameraInput)
-        }
-        
-        // Setup video output for live text recognition
+
+        if session.canAddInput(cameraInput) { session.addInput(cameraInput) }
+
         videoOutput.setSampleBufferDelegate(self, queue: DispatchQueue(label: "VideoQueue"))
-        if session.canAddOutput(videoOutput) {
-            session.addOutput(videoOutput)
-        }
-        
-        // Setup photo output
-        if session.canAddOutput(photoOutput) {
-            session.addOutput(photoOutput)
-        }
-        
+        if session.canAddOutput(videoOutput) { session.addOutput(videoOutput) }
+        if session.canAddOutput(photoOutput) { session.addOutput(photoOutput) }
+
         session.commitConfiguration()
         session.startRunning()
+
+        await MainActor.run { self.isReady = true }
     }
     
-    private func requestCameraPermission() async -> Bool {
+    private nonisolated func requestCameraPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             switch AVCaptureDevice.authorizationStatus(for: .video) {
             case .authorized:
