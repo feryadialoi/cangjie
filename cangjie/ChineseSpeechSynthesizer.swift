@@ -10,24 +10,23 @@ import AVFoundation
 import Combine
 
 class ChineseSpeechSynthesizer: NSObject, ObservableObject {
-    private let synthesizer = AVSpeechSynthesizer()
+    private var _synthesizer: AVSpeechSynthesizer?
+    private var synthesizer: AVSpeechSynthesizer {
+        if _synthesizer == nil {
+            _synthesizer = AVSpeechSynthesizer()
+            _synthesizer!.delegate = self
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            try? AVAudioSession.sharedInstance().setActive(true)
+        }
+        return _synthesizer!
+    }
     @Published var isPlaying = false
     @Published var speechRate: Float = 0.5
     @Published var voiceLanguage: String = "zh-CN"
-    
+
     override init() {
         super.init()
-        synthesizer.delegate = self
-        setupAudioSession()
-    }
-    
-    private func setupAudioSession() {
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-            try AVAudioSession.sharedInstance().setActive(true)
-        } catch {
-            print("Failed to setup audio session: \(error)")
-        }
+        // synthesizer created lazily on first speak
     }
     
     func speak(character: String, pinyin: String? = nil) {
@@ -65,6 +64,10 @@ class ChineseSpeechSynthesizer: NSObject, ObservableObject {
         }
         
         isPlaying = true
+    }
+    
+    func speak(_ text: String) {
+        speak(character: text)
     }
     
     func speakPinyin(_ pinyin: String) {

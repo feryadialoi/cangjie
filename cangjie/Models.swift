@@ -7,17 +7,26 @@
 
 import Foundation
 import SwiftUI
+import Combine
 
 // MARK: - Character Model
 struct ChineseCharacter: Identifiable, Codable, Hashable {
     let id = UUID()
     let character: String
+    let traditional: String?   // nil if same as simplified
     let pinyin: String
     let meaning: String
     let strokes: [StrokeData]
     let radicals: [String]
-    let examples: [String]
+    let examples: [Example]
     let difficulty: DifficultyLevel
+
+    var displayCharacter: String {
+        if let trad = traditional {
+            return "\(character) (\(trad))"
+        }
+        return character
+    }
     
     enum DifficultyLevel: String, CaseIterable, Codable {
         case beginner = "Beginner"
@@ -32,6 +41,13 @@ struct ChineseCharacter: Identifiable, Codable, Hashable {
             }
         }
     }
+}
+
+// MARK: - Example phrase
+struct Example: Identifiable, Codable, Hashable {
+    let id = UUID()
+    let phrase: String
+    let meaning: String
 }
 
 // MARK: - Stroke Data
