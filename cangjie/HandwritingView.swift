@@ -65,10 +65,13 @@ struct HandwritingView: View {
             .navigationTitle("Handwriting Practice")
             .sheet(isPresented: $showingCharacterDetail) {
                 if let character = selectedCharacter {
-                    CharacterDetailView(
-                        character: character,
-                        speechSynthesizer: ChineseSpeechSynthesizer()
-                    )
+                    NavigationView {
+                        CharacterDetailView(
+                            character: character,
+                            speechSynthesizer: ChineseSpeechSynthesizer()
+                        )
+                    }
+                    .presentationBackground(Color(UIColor.systemGroupedBackground))
                 }
             }
         }
@@ -121,12 +124,7 @@ struct CanvasView: UIViewRepresentable {
         canvasView.delegate = context.coordinator
         canvasView.tool = PKInkingTool(.pen, color: .black, width: 10)
         canvasView.drawingPolicy = .anyInput
-        
-        // Enable Apple Pencil features
-        if #available(iOS 14.0, *) {
-            canvasView.drawingPolicy = .pencilOnly
-        }
-        
+        canvasView.backgroundColor = .clear
         return canvasView
     }
     
@@ -210,69 +208,56 @@ struct ControlsSection: View {
     @Binding var canvasView: PKCanvasView
     let onClear: () -> Void
     let onAnalyze: () -> Void
-    @State private var showingToolPicker = false
-    
+
     var body: some View {
-        HStack(spacing: 20) {
-            // Tool picker button
-            Button(action: {
-                showingToolPicker.toggle()
-            }) {
-                Image(systemName: "pencil.tip.crop.circle")
-                    .font(.title2)
-                    .foregroundColor(.blue)
-            }
-            
-            Spacer()
-            
-            // Clear button
-            Button(action: onClear) {
-                HStack {
-                    Image(systemName: "trash")
-                    Text("Clear")
-                }
-                .foregroundColor(.red)
-            }
-            
-            // Analyze button
-            Button(action: onAnalyze) {
-                HStack {
-                    Image(systemName: "eye")
-                    Text("Recognize")
-                }
-                .foregroundColor(.blue)
-            }
-            
-            Spacer()
-            
-            // Undo/Redo buttons
-            Button(action: {
-                canvasView.undoManager?.undo()
-            }) {
+        HStack(spacing: 12) {
+            // Undo
+            Button(action: { canvasView.undoManager?.undo() }) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.title2)
+                    .font(.title3)
                     .foregroundColor(canvasView.undoManager?.canUndo == true ? .blue : .gray)
             }
             .disabled(canvasView.undoManager?.canUndo != true)
-            
-            Button(action: {
-                canvasView.undoManager?.redo()
-            }) {
+
+            // Redo
+            Button(action: { canvasView.undoManager?.redo() }) {
                 Image(systemName: "arrow.uturn.forward")
-                    .font(.title2)
+                    .font(.title3)
                     .foregroundColor(canvasView.undoManager?.canRedo == true ? .blue : .gray)
             }
             .disabled(canvasView.undoManager?.canRedo != true)
+
+            Spacer()
+
+            // Clear button
+            Button(action: onClear) {
+                Label("Clear", systemImage: "trash")
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundColor(.red)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color.red.opacity(0.1))
+                    .clipShape(Capsule())
+            }
+
+            // Recognize button
+            Button(action: onAnalyze) {
+                Label("Recognize", systemImage: "eye")
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color.blue)
+                    .clipShape(Capsule())
+            }
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(UIColor.systemGray6))
-        )
         .padding(.horizontal)
-        .sheet(isPresented: $showingToolPicker) {
-            ToolPickerView(canvasView: $canvasView)
-        }
+        .padding(.vertical, 12)
+        .background(Color(UIColor.systemGray6))
+        .cornerRadius(12)
+        .padding(.horizontal)
     }
 }
 
@@ -335,18 +320,29 @@ struct CharacterPracticeView: View {
                 .padding(.horizontal)
                 
                 // Practice canvas with stroke guidelines
-                ZStack {
-                    // Background guidelines
-                    StrokeGuidelineView(character: character, currentStroke: currentStroke)
-                    
-                    // Drawing canvas
-                    CanvasView(canvasView: $canvasView) {
-                        analyzeStroke()
+                GeometryReader { geo in
+                    let size = min(geo.size.width, 320)
+                    ZStack {
+                        // Grid background
+                        StrokeGuidelineView(character: character, currentStroke: currentStroke, size: size)
+
+                        // Drawing canvas on top
+                        CanvasView(canvasView: $canvasView) {
+                            analyzeStroke()
+                        }
+                        .background(Color.clear)
                     }
-                    .frame(height: 300)
+                    .frame(width: size, height: size)
+                    .background(Color(UIColor.systemGray6))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(Color.gray.opacity(0.2), lineWidth: 1)
+                    )
+                    .frame(maxWidth: .infinity)
+                    .position(x: geo.size.width / 2, y: size / 2)
                 }
-                .background(Color(UIColor.systemGray6))
-                .cornerRadius(12)
+                .frame(height: 320)
                 .padding(.horizontal)
                 
                 // Accuracy feedback
@@ -416,46 +412,53 @@ struct CharacterPracticeView: View {
 struct StrokeGuidelineView: View {
     let character: ChineseCharacter
     let currentStroke: Int
-    
+    let size: CGFloat
+
     var body: some View {
         ZStack {
-            // Grid guidelines
-            Path { path in
-                // Horizontal lines
-                path.move(to: CGPoint(x: 0, y: 150))
-                path.addLine(to: CGPoint(x: 300, y: 150))
-                
-                // Vertical lines
-                path.move(to: CGPoint(x: 150, y: 0))
-                path.addLine(to: CGPoint(x: 150, y: 300))
-            }
-            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-            
-            // Previous strokes (faded)
-            ForEach(0..<min(currentStroke, character.strokes.count), id: \.self) { index in
-                StrokeGuideView(stroke: character.strokes[index])
-                    .opacity(0.3)
-            }
-            
-            // Current stroke guide
-            if currentStroke < character.strokes.count {
-                StrokeGuideView(stroke: character.strokes[currentStroke])
-                    .opacity(0.6)
-                    .animation(.easeInOut(duration: 1.0).repeatForever(), value: currentStroke)
-            }
-        }
-    }
-}
+            // Ghost character as shadow guide
+            Text(character.character)
+                .font(.system(size: size * 0.75, weight: .thin, design: .serif))
+                .foregroundColor(Color.blue.opacity(0.08))
+                .frame(width: size, height: size)
 
-struct StrokeGuideView: View {
-    let stroke: StrokeData
-    
-    var body: some View {
-        // Simplified stroke guide visualization
-        RoundedRectangle(cornerRadius: 2)
-            .fill(Color.blue)
-            .frame(width: 30, height: 5)
-            .position(CGPoint(x: 150, y: 150)) // Centered position
+            // Center cross grid lines
+            Path { path in
+                path.move(to: CGPoint(x: size / 2, y: 8))
+                path.addLine(to: CGPoint(x: size / 2, y: size - 8))
+                path.move(to: CGPoint(x: 8, y: size / 2))
+                path.addLine(to: CGPoint(x: size - 8, y: size / 2))
+            }
+            .stroke(Color.gray.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+
+            // Diagonal guide lines
+            Path { path in
+                path.move(to: CGPoint(x: 8, y: 8))
+                path.addLine(to: CGPoint(x: size - 8, y: size - 8))
+                path.move(to: CGPoint(x: size - 8, y: 8))
+                path.addLine(to: CGPoint(x: 8, y: size - 8))
+            }
+            .stroke(Color.gray.opacity(0.1), style: StrokeStyle(lineWidth: 1, dash: [4, 6]))
+
+            // Stroke order number badge
+            VStack {
+                HStack {
+                    Spacer()
+                    Text("\(currentStroke + 1) / \(character.strokes.count)")
+                        .font(.caption2)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color.blue.opacity(0.7))
+                        .clipShape(Capsule())
+                        .padding(8)
+                }
+                Spacer()
+            }
+            .frame(width: size, height: size)
+        }
+        .frame(width: size, height: size)
     }
 }
 

@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct CharacterLibraryView: View {
-    @StateObject private var database = ChineseCharacterDatabase.shared
+    @ObservedObject private var database = ChineseCharacterDatabase.shared
     @StateObject private var speechSynthesizer = ChineseSpeechSynthesizer()
     @StateObject private var userProgress = UserProgress()
-    
+
     @State private var searchText = ""
     @State private var selectedDifficulty: ChineseCharacter.DifficultyLevel? = nil
     @State private var selectedCharacter: ChineseCharacter?
-    @State private var showingCharacterDetail = false
+    @State private var showingWiki = false
     
     private var filteredCharacters: [ChineseCharacter] {
         var characters = database.characters
@@ -46,34 +46,51 @@ struct CharacterLibraryView: View {
                 StatsSection(userProgress: userProgress, database: database)
                 
                 // Characters Grid
-                ScrollView {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: 16) {
-                        ForEach(filteredCharacters) { character in
-                            CharacterCard(
-                                character: character,
-                                userProgress: userProgress,
-                                onTap: {
-                                    selectedCharacter = character
-                                    showingCharacterDetail = true
-                                },
-                                onSpeak: {
-                                    speechSynthesizer.speak(character.character)
-                                }
-                            )
+                if database.isLoading {
+                    Spacer()
+                    ProgressView("Loading characters...")
+                        .progressViewStyle(CircularProgressViewStyle())
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVGrid(columns: [
+                            GridItem(.flexible()),
+                            GridItem(.flexible()),
+                            GridItem(.flexible())
+                        ], spacing: 16) {
+                            ForEach(filteredCharacters) { character in
+                                CharacterCard(
+                                    character: character,
+                                    userProgress: userProgress,
+                                    onTap: {
+                                        selectedCharacter = character
+                                    },
+                                    onSpeak: {
+                                        speechSynthesizer.speak(character.character)
+                                    }
+                                )
+                            }
                         }
+                        .padding()
                     }
-                    .padding()
                 }
             }
             .navigationTitle("Character Library")
-            .sheet(isPresented: $showingCharacterDetail) {
-                if let character = selectedCharacter {
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { showingWiki = true }) {
+                        Image(systemName: "book.pages")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingWiki) {
+                WikiView()
+            }
+            .sheet(item: $selectedCharacter) { character in
+                NavigationView {
                     CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
                 }
+                .presentationBackground(Color(UIColor.systemGroupedBackground))
             }
         }
     }
@@ -145,14 +162,9 @@ struct DifficultyFilterChip: View {
                 .foregroundColor(isSelected ? .white : color)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(
-                    Capsule()
-                        .fill(isSelected ? color : Color.clear)
-                        .overlay(
-                            Capsule()
-                                .stroke(color, lineWidth: 1)
-                        )
-                )
+                .background(isSelected ? color : Color.clear)
+                .clipShape(Capsule())
+                .overlay(Capsule().strokeBorder(color, lineWidth: 1.5))
         }
     }
 }
@@ -162,21 +174,25 @@ struct StatsSection: View {
     let database: ChineseCharacterDatabase
     
     var body: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 0) {
             StatItem(
                 title: "Learned",
                 value: "\(userProgress.masteredCharacters.count)",
                 icon: "checkmark.circle.fill",
                 color: .green
             )
-            
+
+            Divider().frame(height: 40)
+
             StatItem(
                 title: "Total",
                 value: "\(database.characters.count)",
                 icon: "books.vertical.fill",
                 color: .blue
             )
-            
+
+            Divider().frame(height: 40)
+
             StatItem(
                 title: "Streak",
                 value: "\(userProgress.currentStreak)",
@@ -184,13 +200,12 @@ struct StatsSection: View {
                 color: .orange
             )
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white)
-                .shadow(radius: 2)
-        )
-        .padding(.horizontal)
+        .padding(.vertical, 12)
+        .background(Color(UIColor.systemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .shadow(color: .black.opacity(0.08), radius: 6, x: 0, y: 2)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 }
 
@@ -231,10 +246,18 @@ struct CharacterCard: View {
     var body: some View {
         VStack(spacing: 8) {
             // Character display
-            Text(character.character)
-                .font(.system(size: 40, weight: .light, design: .serif))
-                .foregroundColor(.primary)
-            
+            Group {
+                if let trad = character.traditional {
+                    Text("\(character.character) (\(trad))")
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                } else {
+                    Text(character.character)
+                }
+            }
+            .font(.system(size: 36, weight: .light, design: .serif))
+            .foregroundColor(.primary)
+
             // Pinyin
             Text(character.pinyin)
                 .font(.caption)
