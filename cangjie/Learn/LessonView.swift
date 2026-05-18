@@ -68,6 +68,7 @@ struct LessonView: View {
                             Text(currentIndex == lesson.cards.count - 1 ? "Finish Study" : "Got it →")
                                 .font(.headline)
                                 .foregroundColor(.white)
+                            
                                 .frame(maxWidth: .infinity)
                                 .padding()
                                 .background(topic.color)

@@ -2,14 +2,12 @@
 //  CharacterLibraryView.swift
 //  cangjie
 //
-//  Created by Feryadi on 17/05/26.
-//
 
 import SwiftUI
 
 enum LibraryMode: String, CaseIterable {
-    case characters = "Characters"
-    case words      = "Words"
+    case characters = "字表"
+    case words      = "词汇表"
 }
 
 struct CharacterLibraryView: View {
@@ -39,12 +37,53 @@ struct CharacterLibraryView: View {
         return list
     }
 
+    private var entryCount: Int {
+        mode == .characters ? filteredCharacters.count : filteredWords.count
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            HStack {
+            libraryHeader
+            modeSegmentedControl
+            searchAndFilterBar
+            HairlineRule()
+            if database.isLoading {
+                Spacer()
+                ProgressView("Loading…")
+                    .foregroundColor(CJColors.inkMidDynamic)
+                Spacer()
+            } else if mode == .characters {
+                characterListView
+            } else {
+                wordListView
+            }
+        }
+        .background(CJColors.paperDynamic.ignoresSafeArea())
+        .sheet(isPresented: $showingWiki) { WikiView() }
+        .sheet(isPresented: $showingSettings) { SettingsView() }
+        .sheet(item: $selectedWord) { word in
+            NavigationView {
+                WordDetailView(word: word, speechSynthesizer: speechSynthesizer)
+            }
+            .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(item: $selectedCharacter) { character in
+            NavigationView {
+                CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
+            }
+            .presentationBackground(CJColors.paperDynamic)
+        }
+    }
+
+    // MARK: - Header
+
+    private var libraryHeader: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .bottom) {
                 Text("Library")
-                    .font(.largeTitle).bold()
+                    .font(Font.custom("Georgia", size: 38).weight(.medium))
+                    .kerning(-0.5)
+                    .foregroundColor(CJColors.inkDynamic)
                 Spacer()
                 Menu {
                     Button { showingWiki = true } label: {
@@ -56,368 +95,317 @@ struct CharacterLibraryView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.title3)
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
-
-            // Segmented control
-            Picker("Mode", selection: $mode) {
-                ForEach(LibraryMode.allCases, id: \.self) { m in
-                    Text(m.rawValue).tag(m)
-                }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
-
-            // Search + HSK filter
-            SearchAndFilterSection(
-                searchText: $searchText,
-                selectedHSK: $selectedHSK,
-                availableHSKLevels: availableHSKLevels
-            )
-
-            // Stats
-            StatsSection(
-                userProgress: userProgress,
-                database: database,
-                filteredCount: mode == .characters ? filteredCharacters.count : filteredWords.count,
-                mode: mode
-            )
-
-            // Content
-            if database.isLoading {
-                Spacer()
-                ProgressView("Loading...")
-                Spacer()
-            } else if mode == .characters {
-                ScrollView {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: 16) {
-                        ForEach(filteredCharacters) { character in
-                            CharacterCard(
-                                character: character,
-                                userProgress: userProgress,
-                                onTap: { selectedCharacter = character },
-                                onSpeak: { speechSynthesizer.speak(character.character) }
-                            )
-                        }
-                    }
-                    .padding()
-                }
-            } else {
-                ScrollView {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: 16) {
-                        ForEach(filteredWords) { word in
-                            WordCard(
-                                word: word,
-                                onTap: { selectedWord = word },
-                                onSpeak: { speechSynthesizer.speak(word.word) }
-                            )
-                        }
-                    }
-                    .padding()
-                }
-            }
+            Text("\(entryCount) entries · sorted by level")
+                .font(Font.custom("Georgia", size: 13).italic())
+                .foregroundColor(CJColors.inkMuteDynamic)
         }
-        .sheet(isPresented: $showingWiki) { WikiView() }
-        .sheet(isPresented: $showingSettings) { SettingsView() }
-        .sheet(item: $selectedWord) { word in
-            NavigationView {
-                WordDetailView(word: word, speechSynthesizer: speechSynthesizer)
-            }
-            .presentationBackground(Color(UIColor.systemGroupedBackground))
-        }
-        .sheet(item: $selectedCharacter) { character in
-            NavigationView {
-                CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
-            }
-            .presentationBackground(Color(UIColor.systemGroupedBackground))
-        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 10)
     }
-}
 
-struct SearchAndFilterSection: View {
-    @Binding var searchText: String
-    @Binding var selectedHSK: Int?
-    let availableHSKLevels: [Int]
+    // MARK: - Mode segmented control
 
-    private let hskColors: [Int: Color] = [
-        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink, 7: .brown
-    ]
+    private var modeSegmentedControl: some View {
+        HStack(spacing: 0) {
+            ForEach(LibraryMode.allCases, id: \.self) { m in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) { mode = m }
+                } label: {
+                    Text(m.rawValue)
+                        .font(.system(size: 13, weight: mode == m ? .semibold : .regular))
+                        .foregroundColor(mode == m ? CJColors.inkDynamic : CJColors.inkMidDynamic)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(
+                            mode == m
+                                ? CJColors.paperCardDynamic
+                                : Color.clear
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            }
+        }
+        .padding(3)
+        .background(CJColors.paperDeepDynamic)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+        )
+        .padding(.horizontal, 16)
+        .padding(.bottom, 10)
+    }
 
-    var body: some View {
-        VStack(spacing: 10) {
-            HStack {
+    // MARK: - Search + HSK filter
+
+    private var searchAndFilterBar: some View {
+        VStack(spacing: 8) {
+            // Search field
+            HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(.secondary)
-                TextField("Search hanzi, pinyin, or meaning", text: $searchText)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .font(.system(size: 14))
+                    .foregroundColor(CJColors.inkMuteDynamic)
+                TextField("", text: $searchText)
+                    .font(Font.custom("Georgia", size: 15).italic())
+                    .foregroundColor(CJColors.inkDynamic)
+                    .placeholder(when: searchText.isEmpty) {
+                        Text("Search hanzi, pinyin, or meaning…")
+                            .font(Font.custom("Georgia", size: 15).italic())
+                            .foregroundColor(CJColors.inkFaintDynamic)
+                    }
                 if !searchText.isEmpty {
-                    Button(action: { searchText = "" }) {
+                    Button { searchText = "" } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(CJColors.inkMuteDynamic)
                     }
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(CJColors.paperCardDynamic)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+            .padding(.horizontal, 16)
 
+            // HSK filter pills
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    DifficultyFilterChip(title: "All", isSelected: selectedHSK == nil, color: .gray) {
+                HStack(spacing: 8) {
+                    HSKFilterPill(title: "ALL", isSelected: selectedHSK == nil) {
                         selectedHSK = nil
                     }
                     ForEach(availableHSKLevels, id: \.self) { level in
-                        DifficultyFilterChip(
-                            title: level == 7 ? "HSK 7-9" : "HSK \(level)",
+                        let label = level == 7 ? "HSK 7" : "HSK \(level)"
+                        HSKFilterPill(
+                            title: label,
                             isSelected: selectedHSK == level,
-                            color: hskColors[level] ?? .gray
+                            level: level
                         ) {
                             selectedHSK = level
                         }
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
             }
         }
-        .padding(.vertical, 8)
-        .background(Color(UIColor.systemGray6))
+        .padding(.vertical, 10)
+        .background(CJColors.paperDynamic)
+    }
+
+    // MARK: - Character list
+
+    private var characterListView: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(filteredCharacters.enumerated()), id: \.element.id) { index, character in
+                    CharacterListRow(
+                        index: index + 1,
+                        character: character,
+                        isMastered: userProgress.masteredCharacters.contains(character.id),
+                        onTap: { selectedCharacter = character },
+                        onSpeak: { speechSynthesizer.speak(character.character) }
+                    )
+                    if index < filteredCharacters.count - 1 {
+                        HairlineRule()
+                            .padding(.leading, 64)
+                    }
+                }
+            }
+            .padding(.bottom, 32)
+        }
+        .background(CJColors.paperDynamic)
+    }
+
+    // MARK: - Word list
+
+    private var wordListView: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(filteredWords.enumerated()), id: \.element.id) { index, word in
+                    WordListRow(
+                        index: index + 1,
+                        word: word,
+                        onTap: { selectedWord = word },
+                        onSpeak: { speechSynthesizer.speak(word.word) }
+                    )
+                    if index < filteredWords.count - 1 {
+                        HairlineRule()
+                            .padding(.leading, 64)
+                    }
+                }
+            }
+            .padding(.bottom, 32)
+        }
+        .background(CJColors.paperDynamic)
     }
 }
 
-struct DifficultyFilterChip: View {
+// MARK: - Placeholder helper
+
+extension View {
+    func placeholder<Content: View>(
+        when shouldShow: Bool,
+        alignment: Alignment = .leading,
+        @ViewBuilder placeholder: () -> Content
+    ) -> some View {
+        ZStack(alignment: alignment) {
+            placeholder().opacity(shouldShow ? 1 : 0)
+            self
+        }
+    }
+}
+
+// MARK: - HSK filter pill
+
+struct HSKFilterPill: View {
     let title: String
     let isSelected: Bool
-    let color: Color
+    var level: Int? = nil
     let action: () -> Void
-    
+
+    private var accentColor: Color {
+        if let level = level {
+            return HSKColors.foreground(for: level)
+        }
+        return CJColors.inkSoftDynamic
+    }
+
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.caption)
-                .fontWeight(.semibold)
-                .foregroundColor(isSelected ? .white : color)
+            Text(title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(0.8)
+                .foregroundColor(isSelected ? CJColors.paperDynamic : accentColor)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(isSelected ? color : Color.clear)
+                .background(isSelected ? accentColor : Color.clear)
                 .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(color, lineWidth: 1.5))
+                .overlay(
+                    Capsule().strokeBorder(
+                        isSelected ? accentColor : CJColors.ruleDynamic,
+                        lineWidth: 0.5
+                    )
+                )
         }
     }
 }
 
-struct StatsSection: View {
-    let userProgress: UserProgress
-    let database: ChineseCharacterDatabase
-    let filteredCount: Int
-    let mode: LibraryMode
+// MARK: - Character list row (dictionary style)
 
-    private var total: Int {
-        mode == .characters ? database.characters.count : database.words.count
-    }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            StatItem(
-                title: "Learned",
-                value: "\(userProgress.masteredCharacters.count)",
-                icon: "checkmark.circle.fill",
-                color: .green
-            )
-
-            Divider().frame(height: 40)
-
-            StatItem(
-                title: filteredCount == total ? "Total" : "Showing",
-                value: filteredCount == total
-                    ? "\(total)"
-                    : "\(filteredCount)/\(total)",
-                icon: "books.vertical.fill",
-                color: .blue
-            )
-
-            Divider().frame(height: 40)
-
-            StatItem(
-                title: "Streak",
-                value: "\(userProgress.currentStreak)",
-                icon: "flame.fill",
-                color: .orange
-            )
-        }
-        .padding(.vertical, 12)
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.08), radius: 6, x: 0, y: 2)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-    }
-}
-
-struct StatItem: View {
-    let title: String
-    let value: String
-    let icon: String
-    let color: Color
-    
-    var body: some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.title2)
-                .foregroundColor(color)
-            
-            Text(value)
-                .font(.title2)
-                .fontWeight(.bold)
-            
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-struct CharacterCard: View {
+struct CharacterListRow: View {
+    let index: Int
     let character: ChineseCharacter
-    let userProgress: UserProgress
+    let isMastered: Bool
     let onTap: () -> Void
     let onSpeak: () -> Void
-    
-    private var isMastered: Bool {
-        userProgress.masteredCharacters.contains(character.id)
-    }
-    
+
     var body: some View {
-        VStack(spacing: 8) {
-            // Character display
-            Group {
-                if let trad = character.traditional {
-                    Text("\(character.character) (\(trad))")
-                        .minimumScaleFactor(0.6)
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                // Row number
+                Text("\(index)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(CJColors.inkFaintDynamic)
+                    .frame(width: 32, alignment: .trailing)
+
+                // Large hanzi
+                Text(character.character)
+                    .font(CJFont.hanLarge(32))
+                    .foregroundColor(CJColors.inkDynamic)
+                    .frame(width: 40, alignment: .center)
+
+                // Pinyin + gloss
+                VStack(alignment: .leading, spacing: 2) {
+                    PinyinText(text: character.pinyin, size: 14)
+                    Text(character.meaning)
+                        .font(Font.custom("Georgia", size: 13).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
                         .lineLimit(1)
-                } else {
-                    Text(character.character)
                 }
-            }
-            .font(.system(size: 36, weight: .light, design: .serif))
-            .foregroundColor(.primary)
 
-            // Pinyin
-            Text(character.pinyin)
-                .font(.caption)
-                .fontWeight(.semibold)
-                .foregroundColor(.blue)
-            
-            // Meaning
-            Text(character.meaning)
-                .font(.caption2)
-                .foregroundColor(.secondary)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-            
-            // Status indicators
-            HStack(spacing: 6) {
-                // HSK level badge
-                Text("HSK\(character.hskLevel)")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(character.difficulty.color)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(character.difficulty.color.opacity(0.12))
-                    .clipShape(Capsule())
+                Spacer()
 
-                // Mastery status
+                // HSK badge
+                HSKBadge(level: character.hskLevel)
+
+                // Mastered indicator
                 if isMastered {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundColor(.green)
+                        .font(.system(size: 13))
+                        .foregroundColor(CJColors.mossDynamic)
                 }
-                
-                Spacer()
-                
+
                 // Speak button
                 Button(action: onSpeak) {
-                    Image(systemName: "speaker.wave.1.fill")
-                        .font(.caption)
-                        .foregroundColor(.blue)
+                    Image(systemName: "speaker.wave.1")
+                        .font(.system(size: 13))
+                        .foregroundColor(CJColors.inkMuteDynamic)
                 }
+                .padding(.leading, 4)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
-        .padding(12)
-        .frame(height: 140)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(isMastered ? Color.green : Color.clear, lineWidth: 2)
-                )
-                .shadow(radius: 2)
-        )
-        .onTapGesture {
-            onTap()
-        }
+        .buttonStyle(PlainButtonStyle())
+        .background(CJColors.paperDynamic)
     }
 }
 
-struct WordCard: View {
+// MARK: - Word list row (dictionary style)
+
+struct WordListRow: View {
+    let index: Int
     let word: ChineseWord
     let onTap: () -> Void
     let onSpeak: () -> Void
 
-    private let hskColors: [Int: Color] = [
-        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink, 7: .brown
-    ]
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                // Row number
+                Text("\(index)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(CJColors.inkFaintDynamic)
+                    .frame(width: 32, alignment: .trailing)
+
+                // Word
                 Text(word.word)
-                    .font(.system(size: 28, weight: .light, design: .serif))
-                    .foregroundColor(.primary)
-                Spacer()
-                Button(action: onSpeak) {
-                    Image(systemName: "speaker.wave.1.fill")
-                        .font(.caption)
-                        .foregroundColor(.blue)
+                    .font(CJFont.hanLarge(26))
+                    .foregroundColor(CJColors.inkDynamic)
+                    .frame(minWidth: 40, alignment: .leading)
+
+                // Pinyin + gloss
+                VStack(alignment: .leading, spacing: 2) {
+                    PinyinText(text: word.pinyin, size: 13)
+                    Text(word.meaning)
+                        .font(Font.custom("Georgia", size: 12).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
+                        .lineLimit(1)
                 }
+
+                Spacer()
+
+                // HSK badge
+                HSKBadge(level: word.hskLevel)
+
+                // Speak
+                Button(action: onSpeak) {
+                    Image(systemName: "speaker.wave.1")
+                        .font(.system(size: 13))
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                }
+                .padding(.leading, 4)
             }
-
-            Text(word.pinyin)
-                .font(.caption)
-                .fontWeight(.semibold)
-                .foregroundColor(.blue)
-
-            Text(word.meaning)
-                .font(.caption2)
-                .foregroundColor(.secondary)
-                .lineLimit(2)
-
-            Text("HSK\(word.hskLevel)")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundColor(hskColors[word.hskLevel] ?? .gray)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 2)
-                .background((hskColors[word.hskLevel] ?? .gray).opacity(0.12))
-                .clipShape(Capsule())
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white)
-                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
-        )
-        .onTapGesture { onTap() }
+        .buttonStyle(PlainButtonStyle())
+        .background(CJColors.paperDynamic)
     }
 }
 

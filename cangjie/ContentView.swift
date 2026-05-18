@@ -13,9 +13,17 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
+            // Today tab
+            TodayView()
+                .tabItem {
+                    Image(systemName: "sparkles")
+                    Text("Today")
+                }
+                .tag(0)
+
             // Camera Recognition Tab — only loaded when selected
             Group {
-                if selectedTab == 0 {
+                if selectedTab == 1 {
                     CameraRecognitionView()
                 } else {
                     Color.clear
@@ -25,7 +33,7 @@ struct ContentView: View {
                 Image(systemName: "camera.viewfinder")
                 Text("Scan")
             }
-            .tag(0)
+            .tag(1)
 
             // Character Library Tab
             CharacterLibraryView()
@@ -34,7 +42,7 @@ struct ContentView: View {
                     Image(systemName: "books.vertical")
                     Text("Library")
                 }
-                .tag(1)
+                .tag(2)
 
             // Learn Tab
             LearnHomeView()
@@ -42,14 +50,6 @@ struct ContentView: View {
                 .tabItem {
                     Image(systemName: "graduationcap.fill")
                     Text("Learn")
-                }
-                .tag(2)
-
-            // Handwriting Practice Tab
-            HandwritingView()
-                .tabItem {
-                    Image(systemName: "pencil.and.scribble")
-                    Text("Write")
                 }
                 .tag(3)
 
@@ -62,45 +62,81 @@ struct ContentView: View {
                 }
                 .tag(4)
         }
-        .accentColor(.blue)
+        .accentColor(Color(hex: "#B83A2A"))
         .onAppear {
             setupAppAppearance()
-            // Start on Library tab so camera doesn't block launch
-            selectedTab = 1
         }
     }
-    
+
     private func setupAppAppearance() {
-        // Configure tab bar appearance
+        // Tab bar — paper edge background, hairline top border
+        let tabBg = UIColor(hex: "#E1D7BD")
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor.systemBackground
-        
+        appearance.backgroundColor = tabBg
+
+        // Selected: ink color; unselected: inkMute
+        let inkColor = UIColor(hex: "#1B1812")
+        let mutedColor = UIColor(hex: "#8B8275")
+        let vermColor = UIColor(hex: "#B83A2A")
+
+        let normalAttrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 9, weight: .regular),
+            .kern: 1.5
+        ]
+        let selectedAttrs: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 9, weight: .semibold),
+            .kern: 1.5
+        ]
+
+        appearance.stackedLayoutAppearance.normal.iconColor = mutedColor
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = normalAttrs.merging(
+            [.foregroundColor: mutedColor], uniquingKeysWith: { $1 })
+        appearance.stackedLayoutAppearance.selected.iconColor = inkColor
+        appearance.stackedLayoutAppearance.selected.titleTextAttributes = selectedAttrs.merging(
+            [.foregroundColor: inkColor], uniquingKeysWith: { $1 })
+
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
-        
-        // Configure navigation bar appearance
+
+        // Navigation bar — paper background
+        let paperBg = UIColor(hex: "#F4EEDF")
         let navAppearance = UINavigationBarAppearance()
         navAppearance.configureWithOpaqueBackground()
-        navAppearance.backgroundColor = UIColor.systemBackground
-        
+        navAppearance.backgroundColor = paperBg
+        navAppearance.titleTextAttributes = [
+            .foregroundColor: inkColor,
+            .font: UIFont(name: "Georgia", size: 17) ?? UIFont.systemFont(ofSize: 17)
+        ]
+        navAppearance.buttonAppearance.normal.titleTextAttributes = [
+            .foregroundColor: vermColor
+        ]
+
         UINavigationBar.appearance().standardAppearance = navAppearance
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
         UINavigationBar.appearance().compactAppearance = navAppearance
+        UINavigationBar.appearance().tintColor = vermColor
     }
 }
 
 struct LearningProgressView: View {
     @EnvironmentObject var userProgress: UserProgress
     @ObservedObject private var database = ChineseCharacterDatabase.shared
-    
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
-                Text("Your Progress")
-                    .font(.largeTitle).bold()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
+            VStack(alignment: .leading, spacing: 24) {
+                // Title
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Progress")
+                        .font(Font.custom("Georgia", size: 38).weight(.medium))
+                        .kerning(-0.5)
+                        .foregroundColor(CJColors.inkDynamic)
+                    Text("Your learning journey")
+                        .font(Font.custom("Georgia", size: 13).italic())
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                }
+                .padding(.top, 16)
 
                 OverallProgressCard(userProgress: userProgress, database: database)
                 LearningStreakCard(userProgress: userProgress)
@@ -110,123 +146,126 @@ struct LearningProgressView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
-        .background(Color(UIColor.systemGroupedBackground))
+        .background(CJColors.paperDynamic.ignoresSafeArea())
     }
 }
 
 struct OverallProgressCard: View {
     let userProgress: UserProgress
     let database: ChineseCharacterDatabase
-    
+
     private var progressPercentage: Double {
         guard !database.characters.isEmpty else { return 0.0 }
         return Double(userProgress.masteredCharacters.count) / Double(database.characters.count)
     }
-    
+
     var body: some View {
         VStack(spacing: 16) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Overall Progress")
-                        .font(.headline)
-                        .fontWeight(.semibold)
-                    
-                    Text("\(userProgress.masteredCharacters.count) of \(database.characters.count) characters")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
-                
-                Spacer()
-                
-                CircularProgressView(progress: progressPercentage)
-                    .frame(width: 60, height: 60)
+            // Stats row
+            HStack(spacing: 0) {
+                ProgressStatCell(
+                    label: "LEARNED",
+                    value: "\(userProgress.masteredCharacters.count)"
+                )
+                Rectangle().fill(CJColors.ruleDynamic).frame(width: 0.5).padding(.vertical, 8)
+                ProgressStatCell(
+                    label: "TOTAL",
+                    value: "\(database.characters.count)"
+                )
+                Rectangle().fill(CJColors.ruleDynamic).frame(width: 0.5).padding(.vertical, 8)
+                ProgressStatCell(
+                    label: "COMPLETE",
+                    value: "\(Int(progressPercentage * 100))%"
+                )
             }
-            
-            ProgressView(value: progressPercentage)
-                .progressViewStyle(LinearProgressViewStyle(tint: .blue))
-                .scaleEffect(y: 2.0)
+
+            // Progress bar
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(CJColors.paperDeepDynamic)
+                        .frame(height: 4)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(CJColors.mossDynamic)
+                        .frame(width: geo.size.width * progressPercentage, height: 4)
+                }
+            }
+            .frame(height: 4)
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.white)
-                .shadow(radius: 4)
-        )
+        .padding(16)
+        .cjCard(cornerRadius: 14)
     }
 }
 
+private struct ProgressStatCell: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(label)
+                .font(.system(size: 8, weight: .semibold))
+                .kerning(1.2)
+                .foregroundColor(CJColors.inkMuteDynamic)
+            Text(value)
+                .font(Font.custom("Georgia", size: 36))
+                .foregroundColor(CJColors.inkDynamic)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// CircularProgressView kept for any potential future reuse but no longer used in main flow
 struct CircularProgressView: View {
     let progress: Double
-    
+
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.gray.opacity(0.2), lineWidth: 8)
-            
+                .stroke(CJColors.paperDeepDynamic, lineWidth: 6)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(
-                    LinearGradient(colors: [.blue, .purple], startPoint: .topTrailing, endPoint: .bottomLeading),
-                    style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                )
+                .stroke(CJColors.mossDynamic,
+                        style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.easeInOut(duration: 1.0), value: progress)
-            
             Text("\(Int(progress * 100))%")
-                .font(.caption)
-                .fontWeight(.semibold)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(CJColors.inkDynamic)
         }
     }
 }
 
 struct LearningStreakCard: View {
     let userProgress: UserProgress
-    
+
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
+        HStack(spacing: 0) {
+            ProgressStatCell(label: "STREAK", value: "\(userProgress.currentStreak)")
+            Rectangle().fill(CJColors.ruleDynamic).frame(width: 0.5).padding(.vertical, 8)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
                     Image(systemName: "flame.fill")
-                        .foregroundColor(.orange)
-                        .font(.title2)
-                    
-                    Text("Learning Streak")
-                        .font(.headline)
-                        .fontWeight(.semibold)
+                        .foregroundColor(Color(hex: "#B83A2A"))
+                        .font(.system(size: 14))
+                    Text("DAYS")
+                        .font(.system(size: 8, weight: .semibold))
+                        .kerning(1.2)
+                        .foregroundColor(CJColors.inkMuteDynamic)
                 }
-                
-                Text("\(userProgress.currentStreak) days")
-                    .font(.title)
-                    .fontWeight(.bold)
-                    .foregroundColor(.orange)
-                
                 Text(streakMessage)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(Font.custom("Georgia", size: 13).italic())
+                    .foregroundColor(CJColors.inkMidDynamic)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            
-            Spacer()
-            
-            // Streak visualization
-            VStack {
-                ForEach(0..<5) { day in
-                    Circle()
-                        .fill(day < userProgress.currentStreak ? Color.orange : Color.gray.opacity(0.3))
-                        .frame(width: 12, height: 12)
-                }
-            }
+            .padding(.leading, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.orange.opacity(0.1))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.orange.opacity(0.3), lineWidth: 1)
-                )
-        )
+        .padding(16)
+        .cjCard(cornerRadius: 14)
     }
-    
+
     private var streakMessage: String {
         if userProgress.currentStreak == 0 {
             return "Start learning to begin your streak!"
@@ -235,7 +274,7 @@ struct LearningStreakCard: View {
         } else if userProgress.currentStreak < 30 {
             return "Amazing streak! You're on fire!"
         } else {
-            return "Incredible dedication! You're a master!"
+            return "Incredible dedication!"
         }
     }
 }
@@ -243,13 +282,10 @@ struct LearningStreakCard: View {
 struct DifficultyProgressSection: View {
     let userProgress: UserProgress
     let database: ChineseCharacterDatabase
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Progress by Difficulty")
-                .font(.headline)
-                .fontWeight(.semibold)
-            
+            CJSectionHeader(label: "Progress by Difficulty", marker: "§")
             ForEach(ChineseCharacter.DifficultyLevel.allCases, id: \.self) { difficulty in
                 DifficultyProgressRow(
                     difficulty: difficulty,
@@ -258,12 +294,8 @@ struct DifficultyProgressSection: View {
                 )
             }
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.white)
-                .shadow(radius: 4)
-        )
+        .padding(16)
+        .cjCard(cornerRadius: 14)
     }
 }
 
@@ -271,41 +303,43 @@ struct DifficultyProgressRow: View {
     let difficulty: ChineseCharacter.DifficultyLevel
     let userProgress: UserProgress
     let database: ChineseCharacterDatabase
-    
+
     private var difficultyCharacters: [ChineseCharacter] {
         database.getCharactersByDifficulty(difficulty)
     }
-    
+
     private var masteredCount: Int {
         difficultyCharacters.filter { userProgress.masteredCharacters.contains($0.id) }.count
     }
-    
+
     private var progress: Double {
         guard !difficultyCharacters.isEmpty else { return 0.0 }
         return Double(masteredCount) / Double(difficultyCharacters.count)
     }
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Circle()
-                    .fill(difficulty.color)
-                    .frame(width: 12, height: 12)
-                
-                Text(difficulty.rawValue)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                
+                Text(difficulty.rawValue.uppercased())
+                    .font(.system(size: 10, weight: .semibold))
+                    .kerning(0.8)
+                    .foregroundColor(CJColors.inkMidDynamic)
                 Spacer()
-                
                 Text("\(masteredCount)/\(difficultyCharacters.count)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(CJColors.inkMuteDynamic)
             }
-            
-            ProgressView(value: progress)
-                .progressViewStyle(LinearProgressViewStyle(tint: difficulty.color))
-                .scaleEffect(y: 1.5)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(CJColors.paperDeepDynamic)
+                        .frame(height: 4)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(difficulty.color.opacity(0.8))
+                        .frame(width: geo.size.width * progress, height: 4)
+                }
+            }
+            .frame(height: 4)
         }
     }
 }
@@ -313,17 +347,15 @@ struct DifficultyProgressRow: View {
 struct RecentActivitySection: View {
     let userProgress: UserProgress
     let database: ChineseCharacterDatabase
-    
+
     private var recentSessions: [PracticeSession] {
         Array(userProgress.practiceSessions.suffix(5).reversed())
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Recent Activity")
-                .font(.headline)
-                .fontWeight(.semibold)
-            
+            CJSectionHeader(label: "Recent Activity", marker: "§")
+
             if recentSessions.isEmpty {
                 EmptyStateView(
                     icon: "clock",
@@ -332,73 +364,66 @@ struct RecentActivitySection: View {
                 )
                 .padding(.vertical)
             } else {
-                ForEach(recentSessions) { session in
-                    RecentActivityRow(session: session, database: database)
+                VStack(spacing: 0) {
+                    ForEach(Array(recentSessions.enumerated()), id: \.element.id) { index, session in
+                        RecentActivityRow(session: session, database: database)
+                        if index < recentSessions.count - 1 {
+                            HairlineRule()
+                                .padding(.leading, 52)
+                        }
+                    }
                 }
             }
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.white)
-                .shadow(radius: 4)
-        )
+        .padding(16)
+        .cjCard(cornerRadius: 14)
     }
 }
 
 struct RecentActivityRow: View {
     let session: PracticeSession
     let database: ChineseCharacterDatabase
-    
+
     private var character: ChineseCharacter? {
         database.characters.first { $0.id == session.characterId }
     }
-    
+
     var body: some View {
-        HStack {
-            // Character
+        HStack(spacing: 12) {
             if let character = character {
                 Text(character.character)
-                    .font(.title2)
-                    .frame(width: 40, height: 40)
-                    .background(
-                        Circle()
-                            .fill(Color.blue.opacity(0.1))
-                    )
+                    .font(CJFont.hanLarge(26))
+                    .foregroundColor(CJColors.inkDynamic)
+                    .frame(width: 40, alignment: .center)
             }
-            
+
             VStack(alignment: .leading, spacing: 2) {
                 if let character = character {
-                    Text(character.pinyin)
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
+                    PinyinText(text: character.pinyin, size: 13)
                 }
-                
                 Text(session.date, style: .relative)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(CJColors.inkMuteDynamic)
             }
-            
+
             Spacer()
-            
+
             VStack(alignment: .trailing, spacing: 2) {
                 Text("\(Int(session.strokeAccuracy * 100))%")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
+                    .font(Font.custom("Georgia", size: 16))
                     .foregroundColor(accuracyColor)
-                
                 Text("\(session.attempts) attempts")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 10))
+                    .foregroundColor(CJColors.inkFaintDynamic)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 10)
     }
-    
+
     private var accuracyColor: Color {
-        if session.strokeAccuracy > 0.8 { return .green }
-        else if session.strokeAccuracy > 0.6 { return .orange }
-        else { return .red }
+        if session.strokeAccuracy > 0.8 { return CJColors.mossDynamic }
+        else if session.strokeAccuracy > 0.6 { return Color(hex: "#9A6A1F") }
+        else { return CJColors.vermillionDynamic }
     }
 }
 
@@ -406,20 +431,18 @@ struct EmptyStateView: View {
     let icon: String
     let title: String
     let message: String
-    
+
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 40))
-                .foregroundColor(.gray)
-            
+                .font(.system(size: 32))
+                .foregroundColor(CJColors.inkFaintDynamic)
             Text(title)
-                .font(.headline)
-                .foregroundColor(.secondary)
-            
+                .font(Font.custom("Georgia", size: 15).weight(.medium))
+                .foregroundColor(CJColors.inkMuteDynamic)
             Text(message)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                .font(Font.custom("Georgia", size: 13).italic())
+                .foregroundColor(CJColors.inkFaintDynamic)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

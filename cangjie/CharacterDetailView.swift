@@ -11,87 +11,154 @@ struct CharacterDetailView: View {
     let character: ChineseCharacter
     let speechSynthesizer: ChineseSpeechSynthesizer
     @Environment(\.dismiss) private var dismiss
+    @State private var isBookmarked = false
 
     var body: some View {
-        // No NavigationView — caller already provides one (sheet context)
         ScrollView {
-            VStack(spacing: 20) {
-                CharacterDisplaySection(character: character, speechSynthesizer: speechSynthesizer)
+            VStack(spacing: 24) {
+                CharacterHeroSection(character: character, speechSynthesizer: speechSynthesizer)
+                CharacterFactStrip(character: character)
                 StrokeOrderSection(character: character)
-                CharacterInfoSection(character: character)
                 ExamplesSection(examples: character.examples, speechSynthesizer: speechSynthesizer)
                 PracticeButton(character: character)
             }
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.bottom, 32)
         }
-        .background(Color(UIColor.systemGroupedBackground))
-        .navigationTitle("Character Details")
+        .background(CJColors.paperDynamic.ignoresSafeArea())
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Done") { dismiss() }
+                HStack(spacing: 14) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isBookmarked.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                            .foregroundColor(isBookmarked ? CJColors.vermillionDynamic : CJColors.inkMidDynamic)
+                    }
+                    Button("Done") { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
+                }
             }
         }
     }
 }
 
-// MARK: - Character display
+// MARK: - Hero section
 
-struct CharacterDisplaySection: View {
+struct CharacterHeroSection: View {
     let character: ChineseCharacter
     let speechSynthesizer: ChineseSpeechSynthesizer
 
     var body: some View {
-        VStack(spacing: 14) {
-            // Large character
-            VStack(spacing: 4) {
-                Text(character.character)
-                    .font(.system(size: 110, weight: .light, design: .serif))
-                    .foregroundColor(.primary)
-                if let trad = character.traditional {
-                    Text("(\(trad))")
-                        .font(.system(size: 34, weight: .light, design: .serif))
-                        .foregroundColor(.secondary)
+        VStack(spacing: 16) {
+            // Large hanzi with crosshair grid
+            ZStack {
+                CrosshairGrid()
+                VStack(spacing: 6) {
+                    Text(character.character)
+                        .font(CJFont.hanLarge(160))
+                        .foregroundColor(CJColors.inkDynamic)
+                    if let trad = character.traditional, trad != character.character {
+                        VStack(spacing: 2) {
+                            Text(trad)
+                                .font(CJFont.hanLarge(42))
+                                .foregroundColor(CJColors.inkMuteDynamic)
+                            Text("TRADITIONAL")
+                                .font(.system(size: 8, weight: .semibold))
+                                .kerning(1.5)
+                                .foregroundColor(CJColors.inkFaintDynamic)
+                        }
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 20)
-            .background(Color(UIColor.systemGray6))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .frame(height: 220)
+            .cjCard(cornerRadius: 16)
 
-            // Pinyin + meaning
-            VStack(spacing: 6) {
-                Text(character.pinyin)
-                    .font(.title2).fontWeight(.semibold)
-                    .foregroundColor(.blue)
-                Text(character.meaning)
-                    .font(.title3).foregroundColor(.secondary)
-            }
+            // Pinyin
+            PinyinText(text: character.pinyin, size: 30)
 
-            // Speak button — plays Chinese pronunciation only
-            SpeakButton(label: "Pronounce", color: .blue) {
+            // Meaning
+            Text(character.meaning)
+                .font(Font.custom("Georgia", size: 17).italic())
+                .foregroundColor(CJColors.inkSoftDynamic)
+                .multilineTextAlignment(.center)
+
+            // Hear pronunciation button
+            Button {
                 speechSynthesizer.speak(character.character)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "speaker.wave.2")
+                        .font(.system(size: 14))
+                    Text("Hear Pronunciation")
+                        .font(.system(size: 14, weight: .regular))
+                }
+                .foregroundColor(CJColors.inkDynamic)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Color.clear)
+                .clipShape(Capsule())
+                .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
             }
-
         }
+        .padding(.top, 8)
     }
 }
 
-private struct SpeakButton: View {
-    let label: String
-    let color: Color
-    let action: () -> Void
+// MARK: - Quick facts strip
+
+struct CharacterFactStrip: View {
+    let character: ChineseCharacter
+
+    private var radicalsDisplay: String {
+        character.radicals.isEmpty ? "—" : character.radicals.joined(separator: " ")
+    }
 
     var body: some View {
-        Button(action: action) {
-            Label(label, systemImage: "play.circle.fill")
-                .font(.subheadline).fontWeight(.semibold)
-                .foregroundColor(.white)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(color)
-                .clipShape(Capsule())
+        HStack(spacing: 0) {
+            FactCell(label: "HSK", value: "\(character.hskLevel)")
+            factDivider
+            FactCell(label: "STROKES", value: "\(character.strokes.count)")
+            factDivider
+            FactCell(label: "RADICAL", value: radicalsDisplay)
+            if let trad = character.traditional, trad != character.character {
+                factDivider
+                FactCell(label: "TRAD.", value: trad)
+            }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .cjCard(cornerRadius: 12)
+    }
+
+    private var factDivider: some View {
+        Rectangle()
+            .fill(CJColors.ruleDynamic)
+            .frame(width: 0.5)
+            .padding(.vertical, 8)
+    }
+}
+
+private struct FactCell: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(label)
+                .font(.system(size: 8, weight: .semibold))
+                .kerning(1.2)
+                .foregroundColor(CJColors.inkMuteDynamic)
+            Text(value)
+                .font(Font.custom("Georgia", size: 18))
+                .foregroundColor(CJColors.inkDynamic)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -112,18 +179,15 @@ private func glyphSubpaths(for character: String, canvasSize: CGFloat) -> [Path]
     guard glyph != 0,
           let cgPath = CTFontCreatePathForGlyph(font, glyph, nil) else { return [] }
 
-    // CTFont paths are in CoreText coords (Y up). Flip to UIKit (Y down).
     let bounds = cgPath.boundingBox
     var flip = CGAffineTransform(scaleX: 1, y: -1)
         .translatedBy(x: 0, y: -bounds.maxY - bounds.minY)
-    // Center in canvas
     let cx = (canvasSize - bounds.width) / 2 - bounds.minX
     let cy = (canvasSize - bounds.height) / 2
     flip = flip.translatedBy(x: cx, y: -cy)
 
     let flipped = cgPath.copy(using: &flip) ?? cgPath
 
-    // Split by subpaths — each move+close is one contour (stroke component)
     var subpaths: [Path] = []
     var current = Path()
     var hasContent = false
@@ -168,15 +232,16 @@ struct StrokeOrderSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // Section header
             HStack {
-                Text("Stroke Order")
-                    .font(.headline).fontWeight(.semibold)
+                CJSectionHeader(label: "Stroke Order", marker: "Ⅰ")
                 Spacer()
                 Button(showingStrokes ? "Hide" : "Show") {
                     withAnimation { showingStrokes.toggle() }
                     if !showingStrokes { reset() }
                 }
-                .font(.subheadline).foregroundColor(.blue)
+                .font(.system(size: 13))
+                .foregroundColor(CJColors.vermillionDynamic)
             }
 
             if showingStrokes {
@@ -184,9 +249,9 @@ struct StrokeOrderSection: View {
                     GeometryReader { geo in
                         let side = geo.size.width
                         ZStack {
-                            // White background
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color(UIColor.systemBackground))
+                            // Card background
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(CJColors.paperCardDynamic)
 
                             // Dashed crosshair guides
                             Canvas { ctx, size in
@@ -195,22 +260,19 @@ struct StrokeOrderSection: View {
                                 p.addLine(to: CGPoint(x: size.width/2, y: size.height-8))
                                 p.move(to: CGPoint(x: 8, y: size.height/2))
                                 p.addLine(to: CGPoint(x: size.width-8, y: size.height/2))
-                                ctx.stroke(p, with: .color(.gray.opacity(0.18)),
-                                           style: StrokeStyle(lineWidth: 1, dash: [5,4]))
+                                ctx.stroke(p, with: .color(CJColors.ruleDynamic.opacity(0.7)),
+                                           style: StrokeStyle(lineWidth: 0.5, dash: [5, 4]))
                             }
 
-                            // All subpaths: previously revealed = dark, current = red, future = faint ghost
+                            // Stroke rendering
                             Canvas { ctx, _ in
                                 for (i, path) in subpaths.enumerated() {
                                     if i < revealedCount - 1 {
-                                        // Already drawn strokes
-                                        ctx.fill(path, with: .color(.primary.opacity(0.85)))
+                                        ctx.fill(path, with: .color(CJColors.inkDynamic.opacity(0.85)))
                                     } else if i == revealedCount - 1 {
-                                        // Current stroke — red highlight
-                                        ctx.fill(path, with: .color(.red.opacity(0.9)))
+                                        ctx.fill(path, with: .color(CJColors.vermillionDynamic.opacity(0.9)))
                                     } else {
-                                        // Upcoming strokes — ghost
-                                        ctx.fill(path, with: .color(.blue.opacity(0.06)))
+                                        ctx.fill(path, with: .color(CJColors.ruleDynamic.opacity(0.3)))
                                     }
                                 }
                             }
@@ -221,21 +283,22 @@ struct StrokeOrderSection: View {
                                 HStack {
                                     Spacer()
                                     Text("\(revealedCount) / \(subpaths.count)")
-                                        .font(.caption2).fontWeight(.bold)
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 8).padding(.vertical, 4)
-                                        .background(Color.blue.opacity(0.7))
+                                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                        .foregroundColor(CJColors.inkSoftDynamic)
+                                        .padding(.horizontal, 9).padding(.vertical, 4)
+                                        .background(CJColors.paperDeepDynamic)
                                         .clipShape(Capsule())
-                                        .padding(10)
+                                        .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+                                        .padding(12)
                                 }
                                 Spacer()
                             }
                             .frame(width: side, height: side)
                         }
                         .frame(width: side, height: side)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(Color.gray.opacity(0.2)))
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                         .onAppear {
                             if canvasSize != side {
                                 canvasSize = side
@@ -251,46 +314,48 @@ struct StrokeOrderSection: View {
                         : ""
                     if !strokeName.isEmpty {
                         Text("Stroke \(revealedCount): \(strokeName)")
-                            .font(.subheadline).foregroundColor(.secondary)
+                            .font(.system(size: 13))
+                            .foregroundColor(CJColors.inkMidDynamic)
                     }
 
-                    // Controls
-                    HStack(spacing: 24) {
+                    // Playback controls
+                    HStack(spacing: 28) {
                         Button { reset() } label: {
-                            Image(systemName: "arrow.counterclockwise.circle.fill")
-                                .font(.title2).foregroundColor(.orange)
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 18))
+                                .foregroundColor(CJColors.inkMuteDynamic)
                         }
                         Button {
                             stopPlayback()
                             if revealedCount > 0 { revealedCount -= 1 }
                         } label: {
-                            Image(systemName: "chevron.left.circle.fill")
-                                .font(.title2)
-                                .foregroundColor(revealedCount > 0 ? .blue : .gray)
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 18))
+                                .foregroundColor(revealedCount > 0 ? CJColors.inkDynamic : CJColors.inkFaintDynamic)
                         }
                         .disabled(revealedCount == 0)
 
                         Button { isPlaying ? stopPlayback() : startPlayback() } label: {
                             Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                                .font(.title).foregroundColor(.blue)
+                                .font(.system(size: 34))
+                                .foregroundColor(CJColors.vermillionDynamic)
                         }
 
                         Button {
                             stopPlayback()
                             if revealedCount < subpaths.count { revealedCount += 1 }
                         } label: {
-                            Image(systemName: "chevron.right.circle.fill")
-                                .font(.title2)
-                                .foregroundColor(revealedCount < subpaths.count ? .blue : .gray)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 18))
+                                .foregroundColor(revealedCount < subpaths.count ? CJColors.inkDynamic : CJColors.inkFaintDynamic)
                         }
                         .disabled(revealedCount >= subpaths.count)
                     }
                 }
             }
         }
-        .padding()
-        .background(Color(UIColor.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(16)
+        .cjCard(cornerRadius: 14)
         .onDisappear { stopPlayback() }
     }
 
@@ -318,47 +383,7 @@ struct StrokeOrderSection: View {
     }
 }
 
-// MARK: - Info section
-
-struct CharacterInfoSection: View {
-    let character: ChineseCharacter
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Character Information")
-                .font(.headline).fontWeight(.semibold)
-
-            InfoRow(title: "HSK Level", value: "HSK \(character.hskLevel)")
-            InfoRow(title: "Strokes", value: "\(character.strokes.count)")
-            if !character.radicals.isEmpty {
-                InfoRow(title: "Radicals", value: character.radicals.joined(separator: "  "))
-            }
-            if let trad = character.traditional {
-                InfoRow(title: "Traditional", value: trad)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(UIColor.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-}
-
-struct InfoRow: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        HStack {
-            Text(title).foregroundColor(.secondary).fontWeight(.medium)
-            Spacer()
-            Text(value).fontWeight(.semibold)
-        }
-        .font(.subheadline)
-    }
-}
-
-// MARK: - Examples with pinyin + meaning
+// MARK: - Examples section
 
 struct ExamplesSection: View {
     let examples: [Example]
@@ -366,19 +391,22 @@ struct ExamplesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Example Usage")
-                .font(.headline).fontWeight(.semibold)
+            CJSectionHeader(label: "In Compound", marker: "Ⅱ")
+                .padding(.bottom, 2)
 
-            VStack(spacing: 10) {
-                ForEach(examples) { example in
+            VStack(spacing: 0) {
+                ForEach(Array(examples.enumerated()), id: \.element.id) { index, example in
                     ExampleRow(example: example, speechSynthesizer: speechSynthesizer)
+                    if index < examples.count - 1 {
+                        HairlineRule()
+                            .padding(.leading, 16)
+                    }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(UIColor.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(16)
+        .cjCard(cornerRadius: 14)
     }
 }
 
@@ -398,29 +426,25 @@ private struct ExampleRow: View {
             speechSynthesizer.speak(example.phrase)
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(example.phrase)
-                        .font(.title3).fontWeight(.medium)
-                        .foregroundColor(.primary)
+                        .font(CJFont.hanSmall(20))
+                        .foregroundColor(CJColors.inkDynamic)
                     if !pinyin.isEmpty {
-                        Text(pinyin)
-                            .font(.caption)
-                            .foregroundColor(.blue)
+                        PinyinText(text: pinyin, size: 12)
                     }
                     Text(example.meaning)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(Font.custom("Georgia", size: 12).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
                 Spacer()
-                Image(systemName: "speaker.wave.2")
-                    .font(.caption)
-                    .foregroundColor(.blue.opacity(0.5))
+                Image(systemName: "speaker.wave.1")
+                    .font(.system(size: 12))
+                    .foregroundColor(CJColors.inkFaintDynamic)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 4)
             .padding(.vertical, 10)
-            .background(Color.blue.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.blue.opacity(0.2)))
+            .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -434,15 +458,17 @@ struct PracticeButton: View {
 
     var body: some View {
         Button { isShowingPractice = true } label: {
-            Label("Practice Writing", systemImage: "pencil.and.scribble")
-                .font(.headline)
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(
-                    LinearGradient(colors: [.blue, .purple], startPoint: .leading, endPoint: .trailing)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+            HStack(spacing: 8) {
+                Image(systemName: "pencil.and.scribble")
+                    .font(.system(size: 15))
+                Text("Practice Writing")
+                    .font(.system(size: 15, weight: .medium))
+            }
+            .foregroundColor(CJColors.paperDynamic)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(CJColors.inkDynamic)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .sheet(isPresented: $isShowingPractice) {
             CharacterPracticeView(character: character)
