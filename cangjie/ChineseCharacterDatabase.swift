@@ -144,6 +144,16 @@ class ChineseCharacterDatabase: ObservableObject {
         return toChineseCharacter(record: record, strokes: strokes, examples: examples)
     }
 
+    func fetchSentences(for wordId: String) -> [WordSentence] {
+        let records = (try? db.read { db in
+            try SentenceRecord
+                .filter(Column("word_id") == wordId)
+                .order(Column("sort_order"))
+                .fetchAll(db)
+        }) ?? []
+        return records.map { WordSentence(id: UUID(), chinese: $0.chinese, english: $0.english) }
+    }
+
     private func fetchWords() -> [ChineseWord] {
         let records = (try? db.read { db in
             try WordRecord.order(WordRecord.Columns.hskLevel, WordRecord.Columns.word).fetchAll(db)
@@ -155,8 +165,10 @@ class ChineseCharacterDatabase: ObservableObject {
 
     private func toChineseWord(_ record: WordRecord) -> ChineseWord {
         ChineseWord(
-            id: UUID(),
+            id: UUID(uuidString: record.id) ?? UUID(),
+            dbId: record.id,
             word: record.word,
+            traditional: record.traditional,
             pinyin: record.pinyin,
             meaning: record.meaning,
             difficulty: ChineseCharacter.DifficultyLevel(rawValue: record.difficulty) ?? .beginner,

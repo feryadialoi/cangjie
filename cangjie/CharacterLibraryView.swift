@@ -21,6 +21,7 @@ struct CharacterLibraryView: View {
     @State private var searchText = ""
     @State private var selectedHSK: Int? = nil
     @State private var selectedCharacter: ChineseCharacter?
+    @State private var selectedWord: ChineseWord?
     @State private var showingWiki = false
     @State private var showingSettings = false
 
@@ -116,7 +117,11 @@ struct CharacterLibraryView: View {
                         GridItem(.flexible())
                     ], spacing: 16) {
                         ForEach(filteredWords) { word in
-                            WordCard(word: word, onSpeak: { speechSynthesizer.speak(word.word) })
+                            WordCard(
+                                word: word,
+                                onTap: { selectedWord = word },
+                                onSpeak: { speechSynthesizer.speak(word.word) }
+                            )
                         }
                     }
                     .padding()
@@ -125,6 +130,12 @@ struct CharacterLibraryView: View {
         }
         .sheet(isPresented: $showingWiki) { WikiView() }
         .sheet(isPresented: $showingSettings) { SettingsView() }
+        .sheet(item: $selectedWord) { word in
+            NavigationView {
+                WordDetailView(word: word, speechSynthesizer: speechSynthesizer)
+            }
+            .presentationBackground(Color(UIColor.systemGroupedBackground))
+        }
         .sheet(item: $selectedCharacter) { character in
             NavigationView {
                 CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
@@ -360,6 +371,7 @@ struct CharacterCard: View {
 
 struct WordCard: View {
     let word: ChineseWord
+    let onTap: () -> Void
     let onSpeak: () -> Void
 
     private let hskColors: [Int: Color] = [
@@ -405,6 +417,7 @@ struct WordCard: View {
                 .fill(Color.white)
                 .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
         )
+        .onTapGesture { onTap() }
     }
 }
 

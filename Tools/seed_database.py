@@ -41,6 +41,15 @@ WORDS_CACHE   = "/tmp/hsk30_words.csv"
 CEDICT_CACHE  = "/tmp/cedict.txt.gz"
 PRIMATA_CACHE = {i: f"/tmp/hsk{i}.txt" for i in range(1, 7)}
 
+SENTENCES_URLS = {
+    1: "https://raw.githubusercontent.com/RayanAliPachisa/ExampleSentencesForChineseWordsJson/main/HSK1.json",
+    2: "https://raw.githubusercontent.com/RayanAliPachisa/ExampleSentencesForChineseWordsJson/main/HSK2..json",
+    3: "https://raw.githubusercontent.com/RayanAliPachisa/ExampleSentencesForChineseWordsJson/main/HSK3.json",
+    4: "https://raw.githubusercontent.com/RayanAliPachisa/ExampleSentencesForChineseWordsJson/main/HSK4.json",
+    5: "https://raw.githubusercontent.com/RayanAliPachisa/ExampleSentencesForChineseWordsJson/main/HSK5.json",
+}
+SENTENCES_CACHE = {i: f"/tmp/hsk{i}_sentences.json" for i in range(1, 6)}
+
 
 # ── IDs ───────────────────────────────────────────────────────────────────────
 
@@ -170,6 +179,15 @@ CREATE TABLE IF NOT EXISTS words (
     hsk_level    INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS words_hsk_level ON words(hsk_level);
+
+CREATE TABLE IF NOT EXISTS sentences (
+    id        TEXT NOT NULL PRIMARY KEY,
+    word_id   TEXT NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    chinese   TEXT NOT NULL,
+    english   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sentences_word_id ON sentences(word_id);
 """
 
 
@@ -204,6 +222,29 @@ def fetch_cedict() -> dict:
             traditional = trad if trad != simp else None
             result[simp] = (traditional, pinyin, meaning)
     print(f"  CC-CEDICT: {len(result)} entries")
+    return result
+
+def fetch_sentences() -> dict:
+    """Returns dict: word → [(chinese, english), ...] — max 3 sentences per word."""
+    import json
+    result = {}
+    for level, url in SENTENCES_URLS.items():
+        text = fetch_file(url, SENTENCES_CACHE[level])
+        data = json.loads(text)
+        for entry in data:
+            word = entry["word"].replace(" ", "").strip()
+            cn_list = entry.get("cn_sentences", [])
+            en_list = entry.get("en_sentences", [])
+            pairs = []
+            for cn, en in zip(cn_list, en_list):
+                cn_clean = cn.replace(" ", "").strip()
+                en_clean = en.strip()
+                if cn_clean and en_clean:
+                    pairs.append((cn_clean, en_clean))
+            if pairs and word not in result:
+                result[word] = pairs[:3]  # max 3 per word
+    total = sum(len(v) for v in result.values())
+    print(f"  Sentences: {len(result)} words, {total} sentence pairs")
     return result
 
 def fetch_primata_meanings() -> dict:
@@ -270,10 +311,11 @@ def seed():
         print("Removed existing database.")
 
     print("\nFetching data sources...")
-    cedict   = fetch_cedict()
-    primata  = fetch_primata_meanings()
-    chars    = fetch_chars()
-    words    = fetch_words()
+    cedict    = fetch_cedict()
+    primata   = fetch_primata_meanings()
+    sentences = fetch_sentences()
+    chars     = fetch_chars()
+    words     = fetch_words()
 
     print(f"\n  字表:  {len(chars)} characters (HSK1-6)")
     print(f"  词汇表: {len(words)} words (HSK1-6)")
@@ -334,14 +376,23 @@ def seed():
         if not trad and cedict_entry:
             trad = cedict_entry[0]
 
+        word_id = new_id()
         con.execute(
             "INSERT OR IGNORE INTO words "
             "(id, word, traditional, pinyin, pinyin_plain, meaning, difficulty, hsk_level) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (new_id(), simp, trad, pinyin, strip_tones(pinyin),
+            (word_id, simp, trad, pinyin, strip_tones(pinyin),
              meaning, difficulty(level), level)
         )
         words_inserted += 1
+
+        # Insert sentences for this word
+        for sort_order, (cn, en) in enumerate(sentences.get(simp, [])):
+            con.execute(
+                "INSERT INTO sentences (id, word_id, sort_order, chinese, english) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (new_id(), word_id, sort_order, cn, en)
+            )
 
         # Link word as example for each constituent char already in DB
         if len(simp) >= 2:
@@ -375,9 +426,11 @@ def seed():
     total_c = con.execute("SELECT COUNT(*) FROM characters").fetchone()[0]
     total_w = con.execute("SELECT COUNT(*) FROM words").fetchone()[0]
     total_e = con.execute("SELECT COUNT(*) FROM examples").fetchone()[0]
+    total_s = con.execute("SELECT COUNT(*) FROM sentences").fetchone()[0]
     print(f"  Total characters: {total_c}")
     print(f"  Total words:      {total_w}")
     print(f"  Total examples:   {total_e}")
+    print(f"  Total sentences:  {total_s}")
 
     con.close()
     print("\nDone.")

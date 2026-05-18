@@ -108,10 +108,19 @@ struct StrokeData: Identifiable, Codable, Hashable {
     }
 }
 
+// MARK: - Word Sentence
+struct WordSentence: Identifiable, Codable, Hashable {
+    let id: UUID
+    let chinese: String
+    let english: String
+}
+
 // MARK: - Word Model
 struct ChineseWord: Identifiable, Codable, Hashable {
     let id: UUID
+    let dbId: String
     let word: String
+    let traditional: String?
     let pinyin: String
     let meaning: String
     let difficulty: ChineseCharacter.DifficultyLevel

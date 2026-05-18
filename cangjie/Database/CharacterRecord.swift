@@ -93,6 +93,7 @@ struct WordRecord: Codable, FetchableRecord, PersistableRecord {
 
     var id: String
     var word: String
+    var traditional: String?
     var pinyin: String
     var pinyinPlain: String
     var meaning: String
@@ -100,7 +101,7 @@ struct WordRecord: Codable, FetchableRecord, PersistableRecord {
     var hskLevel: Int
 
     enum CodingKeys: String, CodingKey {
-        case id, word, pinyin, meaning, difficulty
+        case id, word, traditional, pinyin, meaning, difficulty
         case pinyinPlain = "pinyin_plain"
         case hskLevel    = "hsk_level"
     }
@@ -111,5 +112,23 @@ struct WordRecord: Codable, FetchableRecord, PersistableRecord {
         static let meaning    = Column("meaning")
         static let difficulty = Column("difficulty")
         static let hskLevel   = Column("hsk_level")
+    }
+}
+
+// MARK: - sentences table
+
+struct SentenceRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "sentences"
+
+    var id: String
+    var wordId: String
+    var sortOrder: Int
+    var chinese: String
+    var english: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, chinese, english
+        case wordId    = "word_id"
+        case sortOrder = "sort_order"
     }
 }
