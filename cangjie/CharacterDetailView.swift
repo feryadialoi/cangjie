@@ -73,14 +73,6 @@ struct CharacterDisplaySection: View {
                 speechSynthesizer.speak(character.character)
             }
 
-            // Difficulty badge
-            Label(character.difficulty.rawValue, systemImage: "star.fill")
-                .fontWeight(.semibold)
-                .foregroundColor(character.difficulty.color)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 5)
-                .background(character.difficulty.color.opacity(0.15))
-                .clipShape(Capsule())
         }
     }
 }
@@ -337,7 +329,6 @@ struct CharacterInfoSection: View {
                 .font(.headline).fontWeight(.semibold)
 
             InfoRow(title: "HSK Level", value: "HSK \(character.hskLevel)")
-            InfoRow(title: "Difficulty", value: character.difficulty.rawValue)
             InfoRow(title: "Strokes", value: "\(character.strokes.count)")
             if !character.radicals.isEmpty {
                 InfoRow(title: "Radicals", value: character.radicals.joined(separator: "  "))

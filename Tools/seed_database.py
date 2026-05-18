@@ -31,10 +31,15 @@ OUTPUT_PATH = os.path.join(os.path.dirname(__file__), "../cangjie/cangjie.sqlite
 CHARS_URL  = "https://raw.githubusercontent.com/ivankra/hsk30/master/hsk30-chars.csv"
 WORDS_URL  = "https://raw.githubusercontent.com/ivankra/hsk30/master/hsk30.csv"
 CEDICT_URL = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz"
+PRIMATA_URLS = {
+    i: f"https://raw.githubusercontent.com/Primata/new-hsk-words-2021/master/complete{i}.txt"
+    for i in range(1, 7)
+}
 
-CHARS_CACHE  = "/tmp/hsk30_chars.csv"
-WORDS_CACHE  = "/tmp/hsk30_words.csv"
-CEDICT_CACHE = "/tmp/cedict.txt.gz"
+CHARS_CACHE   = "/tmp/hsk30_chars.csv"
+WORDS_CACHE   = "/tmp/hsk30_words.csv"
+CEDICT_CACHE  = "/tmp/cedict.txt.gz"
+PRIMATA_CACHE = {i: f"/tmp/hsk{i}.txt" for i in range(1, 7)}
 
 
 # ── IDs ───────────────────────────────────────────────────────────────────────
@@ -201,6 +206,19 @@ def fetch_cedict() -> dict:
     print(f"  CC-CEDICT: {len(result)} entries")
     return result
 
+def fetch_primata_meanings() -> dict:
+    """Returns dict: hanzi → meaning from Primata HSK word list (all levels)."""
+    result = {}
+    for level, url in PRIMATA_URLS.items():
+        text = fetch_file(url, PRIMATA_CACHE[level])
+        for row in csv.DictReader(io.StringIO(text)):
+            hanzi = row["hanzi"].strip()
+            meaning = row["translation"].strip()
+            if hanzi and meaning and hanzi not in result:
+                result[hanzi] = meaning
+    print(f"  Primata meanings: {len(result)} entries")
+    return result
+
 def fetch_chars() -> list:
     """Returns list of (hanzi, traditional, hsk_level) from 字表, HSK1-6 only."""
     text = fetch_file(CHARS_URL, CHARS_CACHE)
@@ -253,6 +271,7 @@ def seed():
 
     print("\nFetching data sources...")
     cedict   = fetch_cedict()
+    primata  = fetch_primata_meanings()
     chars    = fetch_chars()
     words    = fetch_words()
 
@@ -302,10 +321,15 @@ def seed():
     seen_examples: set = set()
 
     for simp, trad, pinyin, level in words:
-        # Get meaning from CEDICT if available, else skip meaning (pinyin we have)
+        # Meaning priority: CC-CEDICT → Primata → CC-CEDICT base char → empty
         cedict_entry = cedict.get(simp)
-        meaning = cedict_entry[2] if cedict_entry else ""
-        # For multi-char words CEDICT often has no entry — meaning stays empty for now
+        meaning = cedict_entry[2] if cedict_entry else primata.get(simp, "")
+        if not meaning:
+            # Strip parentheticals/numbers (e.g. "面1" → "面", "第（第二）" → "第")
+            base = re.split(r"[（(1-9]", simp)[0].strip()
+            base_entry = cedict.get(base)
+            if base_entry:
+                meaning = base_entry[2]
         # Traditional: use 词汇表 value first, fall back to CEDICT
         if not trad and cedict_entry:
             trad = cedict_entry[0]
