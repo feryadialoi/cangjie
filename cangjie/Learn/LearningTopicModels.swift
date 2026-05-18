@@ -66,13 +66,14 @@ struct LearningTopic: Identifiable {
     let estimatedMinutes: Int
     let sfSymbol: String?
     let emoji: String
-    let freeAccess: Bool  // all lessons unlocked regardless of completion order
+    let hanzi: String       // representative character shown as seal stamp
+    let freeAccess: Bool    // all lessons unlocked regardless of completion order
 
     var color: Color { category.color }
 
     init(slug: String, title: String, subtitle: String, category: TopicCategory,
          lessons: [Lesson], estimatedMinutes: Int, sfSymbol: String? = nil, emoji: String,
-         freeAccess: Bool = false) {
+         hanzi: String = "字", freeAccess: Bool = false) {
         self.id = UUID()
         self.slug = slug
         self.title = title
@@ -82,6 +83,7 @@ struct LearningTopic: Identifiable {
         self.estimatedMinutes = estimatedMinutes
         self.sfSymbol = sfSymbol
         self.emoji = emoji
+        self.hanzi = hanzi
         self.freeAccess = freeAccess
     }
 }

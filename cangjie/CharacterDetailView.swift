@@ -429,9 +429,7 @@ private struct ExampleRow: View {
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
                 Spacer()
-                Image(systemName: "speaker.wave.1")
-                    .font(.system(size: 12))
-                    .foregroundColor(CJColors.inkFaintDynamic)
+                SpeakerButton(action: { speechSynthesizer.speak(example.phrase) }, size: 30)
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 10)

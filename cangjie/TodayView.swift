@@ -69,7 +69,7 @@ struct TodayView: View {
 
             HStack(alignment: .lastTextBaseline, spacing: 0) {
                 Text("Cangjie")
-                    .font(Font.custom("Georgia", size: 42).weight(.medium))
+                    .font(Font.custom("Georgia", size: 42))
                     .kerning(-0.5)
                     .foregroundColor(CJColors.inkDynamic)
                 Text(" 倉頡")

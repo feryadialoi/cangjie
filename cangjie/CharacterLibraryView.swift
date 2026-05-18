@@ -81,7 +81,7 @@ struct CharacterLibraryView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .bottom) {
                 Text("Library")
-                    .font(Font.custom("Georgia", size: 38).weight(.medium))
+                    .font(Font.custom("Georgia", size: 38))
                     .kerning(-0.5)
                     .foregroundColor(CJColors.inkDynamic)
                 Spacer()
@@ -338,13 +338,7 @@ struct CharacterListRow: View {
                         .foregroundColor(CJColors.mossDynamic)
                 }
 
-                // Speak button
-                Button(action: onSpeak) {
-                    Image(systemName: "speaker.wave.1")
-                        .font(.system(size: 13))
-                        .foregroundColor(CJColors.inkMuteDynamic)
-                }
-                .padding(.leading, 4)
+                SpeakerButton(action: onSpeak, size: 30)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -392,13 +386,7 @@ struct WordListRow: View {
                 // HSK badge
                 HSKBadge(level: word.hskLevel)
 
-                // Speak
-                Button(action: onSpeak) {
-                    Image(systemName: "speaker.wave.1")
-                        .font(.system(size: 13))
-                        .foregroundColor(CJColors.inkMuteDynamic)
-                }
-                .padding(.leading, 4)
+                SpeakerButton(action: onSpeak, size: 30)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)

@@ -181,7 +181,7 @@ class LearningTopicDatabase: ObservableObject {
 
         return LearningTopic(slug: "greetings", title: "Greetings", subtitle: "Say hello and introduce yourself",
                              category: .dailyLife, lessons: [lesson1, lesson2, lesson3, lesson4, lesson5, lesson6],
-                             estimatedMinutes: 20, sfSymbol: "hand.wave.fill", emoji: "👋",
+                             estimatedMinutes: 20, sfSymbol: "hand.wave.fill", emoji: "👋", hanzi: "你",
                              freeAccess: true)
     }
 
@@ -212,7 +212,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "home-objects", title: "Home & Appliances", subtitle: "Furniture, electronics and everyday objects",
                              category: .dailyLife, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 10, sfSymbol: "house.fill", emoji: "🏠")
+                             estimatedMinutes: 10, sfSymbol: "house.fill", emoji: "🏠", hanzi: "家")
     }
 
     private func dailyRoutine() -> LearningTopic {
@@ -230,7 +230,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "daily-routine", title: "Daily Routine", subtitle: "Morning to night — daily actions",
                              category: .dailyLife, lessons: [lesson1],
-                             estimatedMinutes: 6, sfSymbol: "clock.fill", emoji: "⏰")
+                             estimatedMinutes: 6, sfSymbol: "clock.fill", emoji: "⏰", hanzi: "日")
     }
 
     // MARK: - People & Family
@@ -265,7 +265,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "family", title: "Family Members", subtitle: "Parents, siblings and relatives",
                              category: .people, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 10, sfSymbol: "person.3.fill", emoji: "👨‍👩‍👧‍👦")
+                             estimatedMinutes: 10, sfSymbol: "person.3.fill", emoji: "👨‍👩‍👧‍👦", hanzi: "家")
     }
 
     private func describingPeople() -> LearningTopic {
@@ -283,7 +283,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "describing-people", title: "Describing People", subtitle: "Appearance, age and personality",
                              category: .people, lessons: [lesson1],
-                             estimatedMinutes: 6, sfSymbol: "person.crop.circle.badge.checkmark", emoji: "🪞")
+                             estimatedMinutes: 6, sfSymbol: "person.crop.circle.badge.checkmark", emoji: "🪞", hanzi: "人")
     }
 
     // MARK: - Food & Drink
@@ -321,7 +321,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "restaurant", title: "Restaurant", subtitle: "Order food, ask for the bill",
                              category: .food, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 10, sfSymbol: "fork.knife.circle.fill", emoji: "🍜")
+                             estimatedMinutes: 10, sfSymbol: "fork.knife.circle.fill", emoji: "🍜", hanzi: "食")
     }
 
     private func foodIngredients() -> LearningTopic {
@@ -351,7 +351,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "food-ingredients", title: "Food & Ingredients", subtitle: "Common foods, drinks and ingredients",
                              category: .food, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 10, sfSymbol: "cart.fill", emoji: "🥘")
+                             estimatedMinutes: 10, sfSymbol: "cart.fill", emoji: "🥘", hanzi: "吃")
     }
 
     private func tastesPreferences() -> LearningTopic {
@@ -371,7 +371,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "tastes", title: "Tastes & Preferences", subtitle: "Express what you like and dislike",
                              category: .food, lessons: [lesson1],
-                             estimatedMinutes: 6, sfSymbol: "hand.thumbsup.fill", emoji: "👅")
+                             estimatedMinutes: 6, sfSymbol: "hand.thumbsup.fill", emoji: "👅", hanzi: "味")
     }
 
     // MARK: - Travel & Places
@@ -392,7 +392,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "getting-around", title: "Getting Around", subtitle: "Taxis, subway, and airports",
                              category: .travel, lessons: [lesson1],
-                             estimatedMinutes: 8, sfSymbol: "airplane", emoji: "✈️")
+                             estimatedMinutes: 8, sfSymbol: "airplane", emoji: "✈️", hanzi: "路")
     }
 
     private func askingDirections() -> LearningTopic {
@@ -411,7 +411,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "directions", title: "Asking Directions", subtitle: "Left, right, nearby — find your way",
                              category: .travel, lessons: [lesson1],
-                             estimatedMinutes: 7, sfSymbol: "map.fill", emoji: "🗺️")
+                             estimatedMinutes: 7, sfSymbol: "map.fill", emoji: "🗺️", hanzi: "方")
     }
 
     private func atTheHotel() -> LearningTopic {
@@ -431,7 +431,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "hotel", title: "At the Hotel", subtitle: "Check in, rooms and hotel services",
                              category: .travel, lessons: [lesson1],
-                             estimatedMinutes: 7, sfSymbol: "building.2.fill", emoji: "🏨")
+                             estimatedMinutes: 7, sfSymbol: "building.2.fill", emoji: "🏨", hanzi: "住")
     }
 
     // MARK: - Shopping
@@ -465,7 +465,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "shopping", title: "Shopping", subtitle: "Prices, bargaining and payment",
                              category: .commerce, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 10, sfSymbol: "cart.fill", emoji: "🛍️")
+                             estimatedMinutes: 10, sfSymbol: "cart.fill", emoji: "🛍️", hanzi: "买")
     }
 
     private func colorsClothing() -> LearningTopic {
@@ -491,7 +491,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "colors-clothing", title: "Colors & Clothing", subtitle: "Colors and fashion vocabulary",
                              category: .commerce, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 8, sfSymbol: "tshirt.fill", emoji: "👗")
+                             estimatedMinutes: 8, sfSymbol: "tshirt.fill", emoji: "👗", hanzi: "衣")
     }
 
     // MARK: - Nature & Time
@@ -521,7 +521,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "weather-seasons", title: "Weather & Seasons", subtitle: "Hot, cold, rain and the four seasons",
                              category: .nature, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 9, sfSymbol: "cloud.sun.fill", emoji: "🌤️")
+                             estimatedMinutes: 9, sfSymbol: "cloud.sun.fill", emoji: "🌤️", hanzi: "天")
     }
 
     private func timeCalendar() -> LearningTopic {
@@ -539,7 +539,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "time-calendar", title: "Time & Calendar", subtitle: "Days, weeks and telling the time",
                              category: .nature, lessons: [lesson1],
-                             estimatedMinutes: 6, sfSymbol: "calendar", emoji: "📅")
+                             estimatedMinutes: 6, sfSymbol: "calendar", emoji: "📅", hanzi: "时")
     }
 
     // MARK: - Numbers
@@ -731,7 +731,7 @@ class LearningTopicDatabase: ObservableObject {
 
         return LearningTopic(slug: "numbers", title: "Numbers & Counting", subtitle: "Count, 二 vs 两, and measure words",
                              category: .numbers, lessons: [lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8],
-                             estimatedMinutes: 40, sfSymbol: "number.circle.fill", emoji: "🔢",
+                             estimatedMinutes: 40, sfSymbol: "number.circle.fill", emoji: "🔢", hanzi: "数",
                              freeAccess: true)
     }
 
@@ -768,7 +768,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "dates-money", title: "Dates & Money", subtitle: "Prices, dates and phone numbers",
                              category: .numbers, lessons: [lesson1, lesson2],
-                             estimatedMinutes: 10, sfSymbol: "calendar.badge.clock", emoji: "📅")
+                             estimatedMinutes: 10, sfSymbol: "calendar.badge.clock", emoji: "📅", hanzi: "钱")
     }
 
     // MARK: - Conversation Phrases
@@ -794,7 +794,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "phrases-restaurant", title: "Restaurant Phrases", subtitle: "Order, ask questions, pay the bill",
                              category: .phrases, lessons: [lesson1],
-                             estimatedMinutes: 7, sfSymbol: "bubble.left.and.bubble.right.fill", emoji: "🍜")
+                             estimatedMinutes: 7, sfSymbol: "bubble.left.and.bubble.right.fill", emoji: "🍜", hanzi: "问")
     }
 
     private func phrasesShopping() -> LearningTopic {
@@ -819,7 +819,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "phrases-shopping", title: "Shopping Phrases", subtitle: "Ask prices, bargain and pay",
                              category: .phrases, lessons: [lesson1],
-                             estimatedMinutes: 7, sfSymbol: "bubble.left.and.bubble.right.fill", emoji: "🛍️")
+                             estimatedMinutes: 7, sfSymbol: "bubble.left.and.bubble.right.fill", emoji: "🛍️", hanzi: "价")
     }
 
     private func phrasesEmergency() -> LearningTopic {
@@ -842,7 +842,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "phrases-emergency", title: "Emergency Phrases", subtitle: "Lost, sick and urgent situations",
                              category: .phrases, lessons: [lesson1],
-                             estimatedMinutes: 6, sfSymbol: "cross.circle.fill", emoji: "🆘")
+                             estimatedMinutes: 6, sfSymbol: "cross.circle.fill", emoji: "🆘", hanzi: "急")
     }
 
     // MARK: - Tech & Computing
@@ -1047,7 +1047,7 @@ class LearningTopicDatabase: ObservableObject {
             lessons: [lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8, lesson9, lesson10],
             estimatedMinutes: 50,
             sfSymbol: "cpu.fill",
-            emoji: "💻",
+            emoji: "💻", hanzi: "码",
             freeAccess: true)
     }
 
@@ -1138,7 +1138,7 @@ class LearningTopicDatabase: ObservableObject {
 
         return LearningTopic(slug: "chinese-surnames", title: "Chinese Surnames", subtitle: "Family names, marga, and how to address people",
                              category: .culture, lessons: [lesson1, lesson2, lesson3, lesson4],
-                             estimatedMinutes: 20, sfSymbol: "building.columns.fill", emoji: "🏮",
+                             estimatedMinutes: 20, sfSymbol: "building.columns.fill", emoji: "🏮", hanzi: "姓",
                              freeAccess: true)
     }
 
@@ -1162,7 +1162,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "hsk6-debate", title: "Formal Debate & Argument", subtitle: "Express opposition, refute and clarify formally",
                              category: .advanced, lessons: [lesson1],
-                             estimatedMinutes: 8, sfSymbol: "bubble.left.and.bubble.right.fill", emoji: "⚖️",
+                             estimatedMinutes: 8, sfSymbol: "bubble.left.and.bubble.right.fill", emoji: "⚖️", hanzi: "论",
                              freeAccess: true)
     }
 
@@ -1183,7 +1183,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "hsk6-leadership", title: "Leadership & Governance", subtitle: "Formal vocabulary for authority and decision-making",
                              category: .advanced, lessons: [lesson1],
-                             estimatedMinutes: 8, sfSymbol: "building.columns.fill", emoji: "🏛️",
+                             estimatedMinutes: 8, sfSymbol: "building.columns.fill", emoji: "🏛️", hanzi: "政",
                              freeAccess: true)
     }
 
@@ -1204,7 +1204,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "hsk6-ethics", title: "Character & Ethics", subtitle: "Personal values, integrity and moral vocabulary",
                              category: .advanced, lessons: [lesson1],
-                             estimatedMinutes: 8, sfSymbol: "heart.fill", emoji: "💎",
+                             estimatedMinutes: 8, sfSymbol: "heart.fill", emoji: "💎", hanzi: "德",
                              freeAccess: true)
     }
 
@@ -1225,7 +1225,7 @@ class LearningTopicDatabase: ObservableObject {
         ])
         return LearningTopic(slug: "hsk6-crisis", title: "Crisis & Conflict", subtitle: "Describing difficult situations and overcoming them",
                              category: .advanced, lessons: [lesson1],
-                             estimatedMinutes: 8, sfSymbol: "exclamationmark.triangle.fill", emoji: "🌊",
+                             estimatedMinutes: 8, sfSymbol: "exclamationmark.triangle.fill", emoji: "🌊", hanzi: "危",
                              freeAccess: true)
     }
 

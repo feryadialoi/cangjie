@@ -72,12 +72,7 @@ private struct TopicHeaderView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 16) {
                 // Emoji in topic-colored bg circle
-                ZStack {
-                    Circle()
-                        .fill(topic.color.opacity(0.12))
-                        .frame(width: 64, height: 64)
-                    Text(topic.emoji).font(.largeTitle)
-                }
+                SealStamp(hanzi: topic.hanzi, size: 52)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(topic.subtitle)

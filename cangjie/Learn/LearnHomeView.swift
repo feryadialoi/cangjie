@@ -88,7 +88,7 @@ private struct ContinueCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(topic.emoji).font(.title)
+                SealStamp(hanzi: topic.hanzi, size: 40)
                 Spacer()
                 Text("\(Int(progress * 100))%")
                     .font(.caption).fontWeight(.bold)
@@ -157,7 +157,7 @@ struct TopicCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
-                Text(topic.emoji).font(.title2)
+                SealStamp(hanzi: topic.hanzi, size: 40)
                 Spacer()
                 if isCompleted {
                     Image(systemName: "checkmark.circle.fill")

@@ -537,6 +537,20 @@ struct WikiRowView: View {
 
     var body: some View {
         HStack(spacing: 14) {
+            // Icon — paperDeep rounded square, inkMid symbol
+            ZStack {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(CJColors.paperDeepDynamic)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+                Image(systemName: article.icon)
+                    .font(.system(size: 16, weight: .light))
+                    .foregroundColor(CJColors.inkMidDynamic)
+            }
+            .frame(width: 40, height: 40)
+
             VStack(alignment: .leading, spacing: 3) {
                 Text(article.title)
                     .font(Font.custom("Georgia", size: 17))
@@ -544,9 +558,6 @@ struct WikiRowView: View {
                 Text(article.subtitle)
                     .font(Font.custom("Georgia", size: 13).italic())
                     .foregroundColor(CJColors.inkMidDynamic)
-                Text("\(article.sections.count) sections")
-                    .font(.caption2)
-                    .foregroundColor(CJColors.inkFaintDynamic)
             }
             Spacer()
             Image(systemName: "chevron.right")
@@ -554,7 +565,7 @@ struct WikiRowView: View {
                 .foregroundColor(CJColors.inkFaintDynamic)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
         .background(CJColors.paperDynamic)
     }
 }

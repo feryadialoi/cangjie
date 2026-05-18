@@ -283,6 +283,44 @@ struct HanText: View {
     }
 }
 
+/// Vermillion seal stamp — tilted red square with white hanzi, matches Claude Design
+struct SealStamp: View {
+    let hanzi: String
+    var size: CGFloat = 44
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.18)
+                .fill(CJColors.vermillionDynamic)
+                .shadow(color: CJColors.vermillionDynamic.opacity(0.35), radius: 4, x: 0, y: 2)
+            Text(hanzi)
+                .font(CJFont.hanLarge(size * 0.60))
+                .foregroundColor(.white)
+        }
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(-3))
+    }
+}
+
+/// Ghost circle speaker button — hairline border, transparent bg, inkMid icon
+struct SpeakerButton: View {
+    let action: () -> Void
+    var size: CGFloat = 32
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "speaker.wave.2")
+                .font(.system(size: size * 0.38, weight: .light))
+                .foregroundColor(CJColors.inkMidDynamic)
+                .frame(width: size, height: size)
+                .background(Color.clear)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
 /// Crosshair grid canvas for large character display
 struct CrosshairGrid: View {
     var body: some View {

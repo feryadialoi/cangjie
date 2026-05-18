@@ -81,11 +81,11 @@ struct QuizView: View {
             VStack(spacing: 8) {
                 HStack {
                     Text("Question \(currentIndex + 1) of \(questions.count)")
-                        .font(.caption)
+                        .font(Font.custom("Georgia", size: 12).italic())
                         .foregroundColor(CJColors.inkMuteDynamic)
                     Spacer()
                     Text("\(correctCount) correct")
-                        .font(.caption)
+                        .font(Font.custom("Georgia", size: 12).italic())
                         .foregroundColor(CJColors.mossDynamic)
                 }
                 GeometryReader { geo in
@@ -118,7 +118,7 @@ struct QuizView: View {
                                 PinyinText(text: question.promptPinyin, size: 18)
                             }
                             Text(question.questionLabel)
-                                .font(.caption)
+                                .font(Font.custom("Georgia", size: 12).italic())
                                 .foregroundColor(CJColors.inkMuteDynamic)
                         }
                         .frame(maxWidth: .infinity)
@@ -279,21 +279,23 @@ struct AnswerButton: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(text)
-                        .font(.subheadline).fontWeight(.medium)
+                        .font(Font.custom("Georgia", size: 16))
                         .foregroundColor(textColor)
                         .multilineTextAlignment(.leading)
                     if let py = pinyin, !py.isEmpty {
                         Text(py)
-                            .font(.caption2)
+                            .font(Font.custom("Georgia", size: 12).italic())
                             .foregroundColor(state == .normal ? CJColors.inkMuteDynamic : textColor.opacity(0.7))
                     }
                 }
                 Spacer()
                 if state == .correct {
-                    Image(systemName: "checkmark.circle.fill")
+                    Text("✓")
+                        .font(Font.custom("Georgia", size: 16))
                         .foregroundColor(CJColors.mossDynamic)
                 } else if state == .wrong {
-                    Image(systemName: "xmark.circle.fill")
+                    Text("✗")
+                        .font(Font.custom("Georgia", size: 16))
                         .foregroundColor(CJColors.vermillionDynamic)
                 }
             }
@@ -312,7 +314,7 @@ struct AnswerButton: View {
     private var textColor: Color {
         switch state {
         case .normal:  return CJColors.inkDynamic
-        case .correct: return CJColors.inkDynamic
+        case .correct: return CJColors.mossDynamic
         case .wrong:   return CJColors.vermillionDynamic
         }
     }
@@ -320,7 +322,7 @@ struct AnswerButton: View {
     private var bgColor: Color {
         switch state {
         case .normal:  return CJColors.paperCardDynamic
-        case .correct: return CJColors.vermillionDynamic
+        case .correct: return CJColors.mossBgDynamic
         case .wrong:   return CJColors.vermBgDynamic
         }
     }
@@ -328,8 +330,8 @@ struct AnswerButton: View {
     private var borderColor: Color {
         switch state {
         case .normal:  return CJColors.ruleDynamic
-        case .correct: return CJColors.vermillionDynamic
-        case .wrong:   return CJColors.vermillionDynamic.opacity(0.5)
+        case .correct: return CJColors.mossDynamic
+        case .wrong:   return CJColors.vermillionDynamic
         }
     }
 }
@@ -387,7 +389,7 @@ struct ResultView: View {
                     if !passed {
                         Button(action: onDismiss) {
                             Text("Exit anyway")
-                                .font(.subheadline)
+                                .font(Font.custom("Georgia", size: 14).italic())
                                 .foregroundColor(CJColors.inkMuteDynamic)
                         }
                     }

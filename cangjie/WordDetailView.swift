@@ -225,18 +225,7 @@ private struct SentenceRow: View {
                     .multilineTextAlignment(.leading)
             }
             Spacer()
-            Button { speechSynthesizer.speak(sentence.chinese) } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "speaker.wave.1")
-                        .font(.system(size: 12))
-                }
-                .foregroundColor(CJColors.inkMuteDynamic)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Color.clear)
-                .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
-            }
+            SpeakerButton(action: { speechSynthesizer.speak(sentence.chinese) }, size: 30)
             .padding(.top, 2)
         }
         .padding(.vertical, 10)

@@ -129,7 +129,7 @@ struct LearningProgressView: View {
                 // Title
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Progress")
-                        .font(Font.custom("Georgia", size: 38).weight(.medium))
+                        .font(Font.custom("Georgia", size: 38))
                         .kerning(-0.5)
                         .foregroundColor(CJColors.inkDynamic)
                     Text("Your learning journey")
