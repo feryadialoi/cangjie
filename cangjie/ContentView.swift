@@ -36,13 +36,22 @@ struct ContentView: View {
                 }
                 .tag(1)
 
+            // Learn Tab
+            LearnHomeView()
+                .environmentObject(userProgress)
+                .tabItem {
+                    Image(systemName: "graduationcap.fill")
+                    Text("Learn")
+                }
+                .tag(2)
+
             // Handwriting Practice Tab
             HandwritingView()
                 .tabItem {
                     Image(systemName: "pencil.and.scribble")
                     Text("Write")
                 }
-                .tag(2)
+                .tag(3)
 
             // Progress Tab
             LearningProgressView()
@@ -50,14 +59,6 @@ struct ContentView: View {
                 .tabItem {
                     Image(systemName: "chart.line.uptrend.xyaxis")
                     Text("Progress")
-                }
-                .tag(3)
-
-            // Settings Tab
-            SettingsView()
-                .tabItem {
-                    Image(systemName: "gear")
-                    Text("Settings")
                 }
                 .tag(4)
         }
@@ -94,25 +95,22 @@ struct LearningProgressView: View {
     @ObservedObject private var database = ChineseCharacterDatabase.shared
     
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // Overall Progress Card
-                    OverallProgressCard(userProgress: userProgress, database: database)
-                    
-                    // Learning Streak Card
-                    LearningStreakCard(userProgress: userProgress)
-                    
-                    // Difficulty Progress
-                    DifficultyProgressSection(userProgress: userProgress, database: database)
-                    
-                    // Recent Activity
-                    RecentActivitySection(userProgress: userProgress, database: database)
-                }
-                .padding()
+        ScrollView {
+            VStack(spacing: 24) {
+                Text("Your Progress")
+                    .font(.largeTitle).bold()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+
+                OverallProgressCard(userProgress: userProgress, database: database)
+                LearningStreakCard(userProgress: userProgress)
+                DifficultyProgressSection(userProgress: userProgress, database: database)
+                RecentActivitySection(userProgress: userProgress, database: database)
             }
-            .navigationTitle("Your Progress")
+            .padding(.horizontal, 16)
+            .padding(.bottom, 32)
         }
+        .background(Color(UIColor.systemGroupedBackground))
     }
 }
 

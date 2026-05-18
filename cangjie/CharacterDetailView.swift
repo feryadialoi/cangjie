@@ -336,11 +336,12 @@ struct CharacterInfoSection: View {
             Text("Character Information")
                 .font(.headline).fontWeight(.semibold)
 
+            InfoRow(title: "HSK Level", value: "HSK \(character.hskLevel)")
+            InfoRow(title: "Difficulty", value: character.difficulty.rawValue)
             InfoRow(title: "Strokes", value: "\(character.strokes.count)")
             if !character.radicals.isEmpty {
                 InfoRow(title: "Radicals", value: character.radicals.joined(separator: "  "))
             }
-            InfoRow(title: "Difficulty", value: character.difficulty.rawValue)
             if let trad = character.traditional {
                 InfoRow(title: "Traditional", value: trad)
             }
@@ -462,8 +463,9 @@ struct PracticeButton: View {
     NavigationView {
         CharacterDetailView(
             character: ChineseCharacterDatabase.shared.characters.first ?? ChineseCharacter(
+                id: UUID.characterID(for: "你"),
                 character: "你", traditional: nil, pinyin: "nǐ", meaning: "you",
-                strokes: [], radicals: [], examples: [Example(phrase: "你好", meaning: "hello"), Example(phrase: "你们", meaning: "you all")], difficulty: .beginner
+                strokes: [], radicals: [], examples: [Example(phrase: "你好", meaning: "hello"), Example(phrase: "你们", meaning: "you all")], difficulty: .beginner, hskLevel: 1
             ),
             speechSynthesizer: ChineseSpeechSynthesizer()
         )

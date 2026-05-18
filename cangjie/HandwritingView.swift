@@ -18,7 +18,14 @@ struct HandwritingView: View {
     @State private var showingCharacterDetail = false
     
     var body: some View {
-        NavigationView {
+        VStack(spacing: 0) {
+            Text("Handwriting")
+                .font(.largeTitle).bold()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+
             VStack(spacing: 0) {
                 // Canvas area
                 CanvasView(canvasView: $canvasView, onDrawingChanged: analyzeDrawing)
@@ -62,7 +69,6 @@ struct HandwritingView: View {
                     onAnalyze: { analyzeDrawing() }
                 )
             }
-            .navigationTitle("Handwriting Practice")
             .sheet(isPresented: $showingCharacterDetail) {
                 if let character = selectedCharacter {
                     NavigationView {

@@ -21,7 +21,7 @@ class ChineseSpeechSynthesizer: NSObject, ObservableObject {
         return _synthesizer!
     }
     @Published var isPlaying = false
-    @Published var speechRate: Float = 0.5
+    @Published var speechRate: Float = 0.4
     @Published var voiceLanguage: String = "zh-CN"
 
     override init() {
@@ -29,17 +29,27 @@ class ChineseSpeechSynthesizer: NSObject, ObservableObject {
         // synthesizer created lazily on first speak
     }
     
+    // Pick the best available zh-CN voice: Premium > Enhanced > default
+    private func bestChineseVoice(for language: String) -> AVSpeechSynthesisVoice? {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language == language }
+        // Quality: 3 = premium, 2 = enhanced, 1 = default
+        if let premium = voices.first(where: { $0.quality.rawValue == 3 }) { return premium }
+        if let enhanced = voices.first(where: { $0.quality.rawValue == 2 }) { return enhanced }
+        return AVSpeechSynthesisVoice(language: language)
+    }
+
     func speak(character: String, pinyin: String? = nil) {
         guard !character.isEmpty else { return }
-        
+
         // Stop any current speech
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
-        
+
         // Create utterance
         let utterance = AVSpeechUtterance(string: character)
-        utterance.voice = AVSpeechSynthesisVoice(language: voiceLanguage)
+        utterance.voice = bestChineseVoice(for: voiceLanguage)
         utterance.rate = speechRate
         utterance.pitchMultiplier = 1.0
         utterance.volume = 1.0
