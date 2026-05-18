@@ -30,18 +30,8 @@ struct CharacterDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                HStack(spacing: 14) {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            isBookmarked.toggle()
-                        }
-                    } label: {
-                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                            .foregroundColor(isBookmarked ? CJColors.vermillionDynamic : CJColors.inkMidDynamic)
-                    }
-                    Button("Done") { dismiss() }
-                        .foregroundColor(CJColors.inkMidDynamic)
-                }
+                Button("Done") { dismiss() }
+                    .foregroundColor(CJColors.inkMidDynamic)
             }
         }
     }
@@ -56,16 +46,17 @@ struct CharacterHeroSection: View {
     var body: some View {
         VStack(spacing: 16) {
             // Large hanzi with crosshair grid
+            let hasTrad = character.traditional != nil && character.traditional != character.character
             ZStack {
                 CrosshairGrid()
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     Text(character.character)
-                        .font(CJFont.hanLarge(160))
+                        .font(CJFont.hanLarge(hasTrad ? 120 : 160))
                         .foregroundColor(CJColors.inkDynamic)
                     if let trad = character.traditional, trad != character.character {
                         VStack(spacing: 2) {
                             Text(trad)
-                                .font(CJFont.hanLarge(42))
+                                .font(CJFont.hanLarge(48))
                                 .foregroundColor(CJColors.inkMuteDynamic)
                             Text("TRADITIONAL")
                                 .font(.system(size: 8, weight: .semibold))
@@ -74,9 +65,9 @@ struct CharacterHeroSection: View {
                         }
                     }
                 }
+                .padding(.vertical, 24)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 220)
             .cjCard(cornerRadius: 16)
 
             // Pinyin
