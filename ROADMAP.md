@@ -25,6 +25,15 @@
 
 ---
 
+- [x] Editorial paper-tones design system (DesignSystem.swift) — warm paper + ink + vermillion
+- [x] Noto Serif SC bundled font — Song-style brush hanzi across all views
+- [x] Today tab — newspaper masthead, daily character, quick actions, collections
+- [x] Library redesign — 字表/词汇表 segmented, dictionary-style list rows
+- [x] Character detail redesign — crosshair grid hero, fact strip, ghost buttons
+- [x] Word detail sheet — hero word, example sentences with pinyin, constituent chars
+- [x] Learn redesign — paper background, hairline cards, vermillion CTAs
+- [x] Wiki + Settings redesign — paper palette throughout
+
 ## Next — High Priority
 
 - [ ] Word detail sheet — tap a word in 词汇表 → show pinyin, meaning, constituent characters
@@ -75,6 +84,7 @@
 
 ## Tech & Infrastructure
 
+- [ ] Dark mode — design tokens already defined in DesignSystem.swift (CJ.dk palette from Claude Design)
 - [ ] iCloud sync — progress across devices
 - [ ] iPad optimized layout
 - [ ] Azure Neural TTS (`zh-CN-XiaoxiaoNeural`) — better tone accuracy than AVSpeechSynthesizer

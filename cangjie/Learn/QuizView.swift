@@ -57,6 +57,8 @@ struct QuizView: View {
                     quizContent
                 } else {
                     ProgressView("Loading quiz...")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(CJColors.paperDynamic)
                 }
             }
             .navigationTitle("Quiz")
@@ -64,7 +66,7 @@ struct QuizView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Exit") { onFinish() }
-                        .foregroundColor(topic.color)
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
         }
@@ -75,49 +77,63 @@ struct QuizView: View {
     private var quizContent: some View {
         let question = questions[currentIndex]
         return VStack(spacing: 0) {
-            // Progress
+            // Progress bar: 3pt, vermillion
             VStack(spacing: 8) {
                 HStack {
                     Text("Question \(currentIndex + 1) of \(questions.count)")
-                        .font(.caption).foregroundColor(.secondary)
+                        .font(.caption)
+                        .foregroundColor(CJColors.inkMuteDynamic)
                     Spacer()
                     Text("\(correctCount) correct")
-                        .font(.caption).foregroundColor(.green)
+                        .font(.caption)
+                        .foregroundColor(CJColors.mossDynamic)
                 }
-                ProgressView(value: Double(currentIndex + 1), total: Double(questions.count))
-                    .tint(topic.color)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(CJColors.paperDeepDynamic)
+                            .frame(height: 3)
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(CJColors.vermillionDynamic)
+                            .frame(width: geo.size.width * CGFloat(currentIndex + 1) / CGFloat(questions.count),
+                                   height: 3)
+                    }
+                }
+                .frame(height: 3)
             }
             .padding(.horizontal).padding(.top, 16).padding(.bottom, 12)
 
             ScrollView {
                 VStack(spacing: 20) {
-                    // Prompt card
-                    VStack(spacing: 8) {
-                        Text(question.prompt)
-                            .font(.system(size: question.promptPinyin.isEmpty ? 28 : 52,
-                                          weight: .light, design: .serif))
-                            .multilineTextAlignment(.center)
-                        if !question.promptPinyin.isEmpty {
-                            Text(question.promptPinyin)
-                                .font(.title3).foregroundColor(topic.color)
+                    // Prompt card: cjCard with crosshair grid behind hanzi
+                    ZStack {
+                        CrosshairGrid()
+
+                        VStack(spacing: 8) {
+                            Text(question.prompt)
+                                .font(CJFont.hanLarge(question.promptPinyin.isEmpty ? 28 : 52))
+                                .foregroundColor(CJColors.inkDynamic)
+                                .multilineTextAlignment(.center)
+                            if !question.promptPinyin.isEmpty {
+                                PinyinText(text: question.promptPinyin, size: 18)
+                            }
+                            Text(question.questionLabel)
+                                .font(.caption)
+                                .foregroundColor(CJColors.inkMuteDynamic)
                         }
-                        Text(question.questionLabel)
-                            .font(.caption).foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(24)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(24)
-                    .background(topic.color.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .cjCard(cornerRadius: 16)
                     .padding(.horizontal)
 
-                    // Options — driven directly by QuizOption model
+                    // Options
                     VStack(spacing: 10) {
                         ForEach(question.options, id: \.text) { option in
                             AnswerButton(
                                 text: option.text,
                                 pinyin: option.pinyin.isEmpty ? nil : option.pinyin,
-                                state: optionState(option),
-                                color: topic.color
+                                state: optionState(option)
                             ) {
                                 guard !isAnswered else { return }
                                 selectedAnswer = option.text
@@ -134,11 +150,13 @@ struct QuizView: View {
                     .padding(.horizontal)
 
                     if isAnswered {
+                        // Next / See Results — vermillion filled pill
                         Button(action: next) {
-                            Text(currentIndex == questions.count - 1 ? "See Results" : "Next →")
-                                .font(.headline).foregroundColor(.white)
+                            Text(currentIndex == questions.count - 1 ? "See Results →" : "Next →")
+                                .font(Font.custom("Georgia", size: 16))
+                                .foregroundColor(.white)
                                 .frame(maxWidth: .infinity).padding()
-                                .background(topic.color)
+                                .background(CJColors.vermillionDynamic)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
                         .padding(.horizontal)
@@ -149,7 +167,7 @@ struct QuizView: View {
             }
             .animation(.easeInOut(duration: 0.2), value: isAnswered)
         }
-        .background(Color(UIColor.systemGroupedBackground))
+        .background(CJColors.paperDynamic)
     }
 
     private func optionState(_ option: QuizOption) -> AnswerButton.State {
@@ -254,7 +272,6 @@ struct AnswerButton: View {
     let text: String
     var pinyin: String? = nil
     let state: State
-    let color: Color
     let action: () -> Void
 
     var body: some View {
@@ -268,14 +285,16 @@ struct AnswerButton: View {
                     if let py = pinyin, !py.isEmpty {
                         Text(py)
                             .font(.caption2)
-                            .foregroundColor(state == .normal ? color : textColor.opacity(0.7))
+                            .foregroundColor(state == .normal ? CJColors.inkMuteDynamic : textColor.opacity(0.7))
                     }
                 }
                 Spacer()
                 if state == .correct {
-                    Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(CJColors.mossDynamic)
                 } else if state == .wrong {
-                    Image(systemName: "xmark.circle.fill").foregroundColor(.red)
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(CJColors.vermillionDynamic)
                 }
             }
             .padding(14)
@@ -283,7 +302,7 @@ struct AnswerButton: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(borderColor, lineWidth: 1.5)
+                    .strokeBorder(borderColor, lineWidth: state == .normal ? 0.5 : 1.5)
             )
         }
         .buttonStyle(PlainButtonStyle())
@@ -292,25 +311,25 @@ struct AnswerButton: View {
 
     private var textColor: Color {
         switch state {
-        case .normal:  return .primary
-        case .correct: return .green
-        case .wrong:   return .red
+        case .normal:  return CJColors.inkDynamic
+        case .correct: return CJColors.inkDynamic
+        case .wrong:   return CJColors.vermillionDynamic
         }
     }
 
     private var bgColor: Color {
         switch state {
-        case .normal:  return Color(UIColor.systemBackground)
-        case .correct: return Color.green.opacity(0.1)
-        case .wrong:   return Color.red.opacity(0.1)
+        case .normal:  return CJColors.paperCardDynamic
+        case .correct: return CJColors.vermillionDynamic
+        case .wrong:   return CJColors.vermBgDynamic
         }
     }
 
     private var borderColor: Color {
         switch state {
-        case .normal:  return Color.gray.opacity(0.2)
-        case .correct: return Color.green.opacity(0.5)
-        case .wrong:   return Color.red.opacity(0.5)
+        case .normal:  return CJColors.ruleDynamic
+        case .correct: return CJColors.vermillionDynamic
+        case .wrong:   return CJColors.vermillionDynamic.opacity(0.5)
         }
     }
 }
@@ -328,68 +347,63 @@ struct ResultView: View {
     private var passed: Bool { score >= 0.8 }
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
+        ScrollView {
+            VStack(spacing: 32) {
+                Spacer().frame(height: 24)
 
-            // Score circle
-            ZStack {
-                Circle()
-                    .stroke(Color.gray.opacity(0.1), lineWidth: 12)
-                    .frame(width: 140, height: 140)
-                Circle()
-                    .trim(from: 0, to: score)
-                    .stroke(passed ? Color.green : Color.orange,
-                            style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: 140, height: 140)
-                    .animation(.easeInOut(duration: 1.0), value: score)
-                VStack(spacing: 2) {
+                // Score display — large Georgia serif
+                VStack(spacing: 12) {
                     Text("\(Int(score * 100))%")
-                        .font(.largeTitle).bold()
-                    Text(passed ? "Passed!" : "Keep trying")
-                        .font(.caption).foregroundColor(.secondary)
-                }
-            }
+                        .font(Font.custom("Georgia", size: 72))
+                        .foregroundColor(passed ? CJColors.mossDynamic : CJColors.vermillionDynamic)
 
-            VStack(spacing: 8) {
-                Text(passed ? "Lesson Complete! 🎉" : "Almost There!")
-                    .font(.title2).bold()
+                    Text(passed ? "Passed" : "Keep trying")
+                        .font(Font.custom("Georgia", size: 20).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
+                }
+
+                HairlineRule().padding(.horizontal, 32)
+
+                CJSectionHeader(label: passed ? "Lesson Complete" : "Almost There", marker: "§")
+                    .padding(.horizontal, 32)
+
                 Text(passed
                      ? "You've mastered \"\(lesson.title)\". The next lesson is now unlocked."
-                     : "You need 80% to pass. Review and try again.")
-                    .font(.subheadline).foregroundColor(.secondary)
+                     : "You need 80% to pass. Review the cards and try again.")
+                    .font(Font.custom("Georgia", size: 15).italic())
+                    .foregroundColor(CJColors.inkMidDynamic)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
-            }
 
-            VStack(spacing: 12) {
-                Button(action: onDismiss) {
-                    Text(passed ? "Continue" : "Back to Lessons")
-                        .font(.headline).foregroundColor(.white)
-                        .frame(maxWidth: .infinity).padding()
-                        .background(passed ? Color.green : topic.color)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                if !passed {
+                VStack(spacing: 12) {
                     Button(action: onDismiss) {
-                        Text("Exit anyway")
-                            .font(.subheadline).foregroundColor(.secondary)
+                        Text(passed ? "Continue" : "Back to Lessons")
+                            .font(Font.custom("Georgia", size: 16))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity).padding()
+                            .background(CJColors.vermillionDynamic)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    if !passed {
+                        Button(action: onDismiss) {
+                            Text("Exit anyway")
+                                .font(.subheadline)
+                                .foregroundColor(CJColors.inkMuteDynamic)
+                        }
                     }
                 }
-            }
-            .padding(.horizontal, 32)
+                .padding(.horizontal, 32)
 
-            Spacer()
+                Spacer().frame(height: 32)
+            }
         }
-        .background(Color(UIColor.systemGroupedBackground))
+        .background(CJColors.paperDynamic)
         .onAppear { if passed { celebrate() } }
     }
 
     private func celebrate() {
-        // Success haptic
         let haptic = UINotificationFeedbackGenerator()
         haptic.notificationOccurred(.success)
-
         AudioServicesPlaySystemSound(1394)
     }
 }

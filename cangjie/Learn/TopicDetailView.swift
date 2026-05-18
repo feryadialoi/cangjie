@@ -28,7 +28,7 @@ struct TopicDetailView: View {
                             let isUnlocked = progress.isLessonUnlocked(lesson, in: topic)
                             let isCompleted = progress.completedLessonIds.contains(lesson.id)
                             LessonRow(lesson: lesson, isUnlocked: isUnlocked,
-                                      isCompleted: isCompleted, color: topic.color)
+                                      isCompleted: isCompleted)
                                 .onTapGesture {
                                     if isUnlocked { selectedLesson = lesson }
                                 }
@@ -39,12 +39,13 @@ struct TopicDetailView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 32)
             }
-            .background(Color(UIColor.systemGroupedBackground))
+            .background(CJColors.paperDynamic)
             .navigationTitle(topic.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
         }
@@ -68,43 +69,55 @@ private struct TopicHeaderView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 20) {
-                // Emoji + progress ring
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+                // Emoji in topic-colored bg circle
                 ZStack {
                     Circle()
-                        .stroke(topic.color.opacity(0.15), lineWidth: 8)
-                        .frame(width: 80, height: 80)
-                    Circle()
-                        .trim(from: 0, to: completionRatio)
-                        .stroke(topic.color, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .frame(width: 80, height: 80)
-                        .animation(.easeInOut, value: completionRatio)
+                        .fill(topic.color.opacity(0.12))
+                        .frame(width: 64, height: 64)
                     Text(topic.emoji).font(.largeTitle)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(topic.subtitle)
-                        .font(.subheadline).foregroundColor(.secondary)
+                        .font(Font.custom("Georgia", size: 13).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
+
                     HStack(spacing: 12) {
                         Label("\(topic.lessons.count) lessons", systemImage: "book.fill")
                         Label("~\(topic.estimatedMinutes) min", systemImage: "clock.fill")
                     }
-                    .font(.caption).foregroundColor(topic.color)
+                    .font(.caption)
+                    .foregroundColor(CJColors.inkMuteDynamic)
 
                     if completionRatio > 0 {
                         Text("\(progress.completedLessonIds.count) of \(topic.lessons.count) complete")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.caption)
+                            .foregroundColor(CJColors.inkMuteDynamic)
                     }
                 }
                 Spacer()
             }
+
+            // Linear progress bar: 4pt, moss fill, paperDeep track
+            if completionRatio > 0 {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(CJColors.paperDeepDynamic)
+                            .frame(height: 4)
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(CJColors.mossDynamic)
+                            .frame(width: geo.size.width * CGFloat(completionRatio), height: 4)
+                            .animation(.easeInOut, value: completionRatio)
+                    }
+                }
+                .frame(height: 4)
+            }
         }
         .padding()
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+        .cjCard(cornerRadius: 16)
         .padding(.horizontal)
     }
 }
@@ -115,41 +128,59 @@ private struct LessonRow: View {
     let lesson: Lesson
     let isUnlocked: Bool
     let isCompleted: Bool
-    let color: Color
 
     var body: some View {
         HStack(spacing: 14) {
             // Status icon
             ZStack {
                 Circle()
-                    .fill(isCompleted ? color : (isUnlocked ? color.opacity(0.12) : Color.gray.opacity(0.1)))
+                    .fill(statusBg)
                     .frame(width: 44, height: 44)
-                Image(systemName: isCompleted ? "checkmark" : (isUnlocked ? "play.fill" : "lock.fill"))
+                Image(systemName: statusIcon)
                     .font(isCompleted ? .subheadline.bold() : .subheadline)
-                    .foregroundColor(isCompleted ? .white : (isUnlocked ? color : .gray))
+                    .foregroundColor(statusFg)
             }
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("Lesson \(lesson.order)")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.caption)
+                    .foregroundColor(CJColors.inkMuteDynamic)
                 Text(lesson.title)
-                    .font(.subheadline).fontWeight(.semibold)
-                    .foregroundColor(isUnlocked ? .primary : .secondary)
+                    .font(Font.custom("Georgia", size: 15))
+                    .foregroundColor(isUnlocked ? CJColors.inkDynamic : CJColors.inkMuteDynamic)
                 Text("\(lesson.cards.count) cards")
-                    .font(.caption2).foregroundColor(.secondary)
+                    .font(.caption2)
+                    .foregroundColor(CJColors.inkFaintDynamic)
             }
 
             Spacer()
 
             if isUnlocked && !isCompleted {
                 Image(systemName: "chevron.right")
-                    .font(.caption).foregroundColor(.secondary)
+                    .font(.caption)
+                    .foregroundColor(CJColors.inkFaintDynamic)
             }
         }
         .padding(14)
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 1)
+        .cjCard(cornerRadius: 12)
         .opacity(isUnlocked ? 1.0 : 0.5)
+    }
+
+    private var statusBg: Color {
+        if isCompleted { return CJColors.mossDynamic.opacity(0.15) }
+        if isUnlocked  { return CJColors.vermillionDynamic.opacity(0.10) }
+        return CJColors.inkFaintDynamic.opacity(0.10)
+    }
+
+    private var statusIcon: String {
+        if isCompleted { return "checkmark" }
+        if isUnlocked  { return "play.fill" }
+        return "lock.fill"
+    }
+
+    private var statusFg: Color {
+        if isCompleted { return CJColors.mossDynamic }
+        if isUnlocked  { return CJColors.vermillionDynamic }
+        return CJColors.inkFaintDynamic
     }
 }

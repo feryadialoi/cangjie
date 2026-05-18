@@ -17,20 +17,30 @@ struct LearnHomeView: View {
         }
     }
 
+    private var totalTopics: Int { db.topics.count }
+    private var totalCategories: Int { TopicCategory.allCases.filter { !db.topics(in: $0).isEmpty }.count }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                // Page title — same style as Library's large title
-                Text("Learn")
-                    .font(.largeTitle).bold()
-                    .padding(.horizontal)
-                    .padding(.top, 8)
+                // Page title
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Learn")
+                        .font(Font.custom("Georgia", size: 38))
+                        .foregroundColor(CJColors.inkDynamic)
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+
+                    Text("\(totalTopics) topics across \(totalCategories) categories")
+                        .font(Font.custom("Georgia", size: 14).italic())
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                        .padding(.horizontal)
+                }
 
                 // Continue section
                 if !inProgressTopics.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Continue Learning")
-                            .font(.headline).fontWeight(.semibold)
+                        CJSectionHeader(label: "Continue Learning", marker: "§")
                             .padding(.horizontal)
 
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -57,7 +67,7 @@ struct LearnHomeView: View {
             }
             .padding(.bottom, 32)
         }
-        .background(Color(UIColor.systemGroupedBackground))
+        .background(CJColors.paperDynamic)
         .sheet(item: $selectedTopic) { topic in
             TopicDetailView(topic: topic)
                 .environmentObject(userProgress)
@@ -82,19 +92,29 @@ private struct ContinueCard: View {
                 Spacer()
                 Text("\(Int(progress * 100))%")
                     .font(.caption).fontWeight(.bold)
-                    .foregroundColor(topic.color)
+                    .foregroundColor(CJColors.vermillionDynamic)
             }
             Text(topic.title)
-                .font(.subheadline).fontWeight(.semibold)
+                .font(Font.custom("Georgia", size: 15))
+                .foregroundColor(CJColors.inkDynamic)
                 .lineLimit(1)
-            ProgressView(value: progress)
-                .tint(topic.color)
+
+            // Progress bar: 4pt height, moss fill, paperDeep track
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(CJColors.paperDeepDynamic)
+                        .frame(height: 4)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(CJColors.mossDynamic)
+                        .frame(width: geo.size.width * CGFloat(progress), height: 4)
+                }
+            }
+            .frame(height: 4)
         }
         .padding(14)
         .frame(width: 160)
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 2)
+        .cjCard(cornerRadius: 14)
     }
 }
 
@@ -108,15 +128,8 @@ private struct CategorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: category.sfSymbol)
-                    .foregroundColor(category.color)
-                    .font(.subheadline)
-                Text(category.rawValue)
-                    .font(.subheadline).fontWeight(.semibold)
-                    .foregroundColor(category.color)
-            }
-            .padding(.horizontal)
+            CJSectionHeader(label: category.rawValue, marker: "§")
+                .padding(.horizontal)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 ForEach(topics, id: \.id) { topic in
@@ -148,45 +161,50 @@ struct TopicCard: View {
                 Spacer()
                 if isCompleted {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green).font(.callout)
+                        .foregroundColor(CJColors.mossDynamic).font(.callout)
                 } else if progress > 0 {
                     Text("\(Int(progress * 100))%")
                         .font(.caption2).fontWeight(.bold)
-                        .foregroundColor(topic.color)
+                        .foregroundColor(CJColors.vermillionDynamic)
                 }
             }
 
             Text(topic.title)
-                .font(.subheadline).fontWeight(.semibold)
+                .font(Font.custom("Georgia", size: 14))
+                .foregroundColor(CJColors.inkDynamic)
                 .lineLimit(1)
 
             Text(topic.subtitle)
-                .font(.caption2).foregroundColor(.secondary)
+                .font(.caption2)
+                .foregroundColor(CJColors.inkMuteDynamic)
                 .lineLimit(2)
 
             HStack(spacing: 4) {
                 Image(systemName: "clock")
-                    .font(.caption2).foregroundColor(.secondary)
+                    .font(.caption2).foregroundColor(CJColors.inkFaintDynamic)
                 Text("~\(topic.estimatedMinutes) min")
-                    .font(.caption2).foregroundColor(.secondary)
+                    .font(.caption2).foregroundColor(CJColors.inkFaintDynamic)
                 Spacer()
                 Text("\(topic.lessons.count) lessons")
-                    .font(.caption2).foregroundColor(topic.color)
+                    .font(.caption2).foregroundColor(CJColors.inkMidDynamic)
             }
 
             if progress > 0 {
-                ProgressView(value: progress)
-                    .tint(topic.color)
-                    .scaleEffect(y: 0.8)
+                // Progress bar: 4pt height, moss fill, paperDeep track
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(CJColors.paperDeepDynamic)
+                            .frame(height: 4)
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(CJColors.mossDynamic)
+                            .frame(width: geo.size.width * CGFloat(progress), height: 4)
+                    }
+                }
+                .frame(height: 4)
             }
         }
         .padding(14)
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(isCompleted ? Color.green.opacity(0.4) : Color.clear, lineWidth: 1.5)
-        )
+        .cjCard(cornerRadius: 14)
     }
 }

@@ -14,72 +14,158 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationView {
-            List {
-                Section("Speech") {
-                    // Speech rate slider
-                    VStack(alignment: .leading, spacing: 8) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Page title
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Settings")
+                            .font(Font.custom("Georgia", size: 38))
+                            .foregroundColor(CJColors.inkDynamic)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+
+                    // Speech section
+                    sectionLabel("Speech")
+
+                    VStack(spacing: 0) {
+                        // Speech rate row
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text("Speech Rate")
+                                    .font(Font.custom("Georgia", size: 16))
+                                    .foregroundColor(CJColors.inkDynamic)
+                                Spacer()
+                                Text("\(Int(speechRate * 100))%")
+                                    .font(.caption)
+                                    .foregroundColor(CJColors.inkMuteDynamic)
+                            }
+                            HStack {
+                                Image(systemName: "tortoise")
+                                    .foregroundColor(CJColors.inkFaintDynamic)
+                                Slider(value: $speechRate, in: 0.1...1.0)
+                                    .tint(CJColors.vermillionDynamic)
+                                    .onChange(of: speechRate) { rate in
+                                        speechSynthesizer.setSpeechRate(Float(rate))
+                                    }
+                                Image(systemName: "hare")
+                                    .foregroundColor(CJColors.inkFaintDynamic)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(CJColors.paperCardDynamic)
+
+                        HairlineRule().padding(.leading, 16)
+
+                        // Test voice row
+                        Button {
+                            speechSynthesizer.speak("你好，欢迎学习中文！")
+                        } label: {
+                            HStack {
+                                Label("Test Voice", systemImage: "speaker.wave.2.fill")
+                                    .font(Font.custom("Georgia", size: 16))
+                                    .foregroundColor(CJColors.inkDynamic)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundColor(CJColors.inkFaintDynamic)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .background(CJColors.paperCardDynamic)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+
+                    // Data section
+                    sectionLabel("Data")
+
+                    VStack(spacing: 0) {
+                        Button(role: .destructive) {
+                            showingResetAlert = true
+                        } label: {
+                            HStack {
+                                Image(systemName: "arrow.counterclockwise")
+                                    .foregroundColor(CJColors.vermillionDynamic)
+                                Text("Reset All Progress")
+                                    .font(Font.custom("Georgia", size: 16))
+                                    .foregroundColor(CJColors.vermillionDynamic)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .background(CJColors.paperCardDynamic)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .alert("Reset Progress", isPresented: $showingResetAlert) {
+                            Button("Cancel", role: .cancel) { }
+                            Button("Reset", role: .destructive) {
+                                let domain = Bundle.main.bundleIdentifier!
+                                UserDefaults.standard.removePersistentDomain(forName: domain)
+                            }
+                        } message: {
+                            Text("This will permanently delete all your learning progress. This cannot be undone.")
+                        }
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+
+                    // About section
+                    sectionLabel("About")
+
+                    VStack(spacing: 0) {
                         HStack {
-                            Text("Speech Rate")
+                            Text("Version")
+                                .font(Font.custom("Georgia", size: 16))
+                                .foregroundColor(CJColors.inkDynamic)
                             Spacer()
-                            Text("\(Int(speechRate * 100))%")
-                                .foregroundColor(.secondary)
+                            Text("1.0.0")
+                                .font(Font.custom("Georgia", size: 16).italic())
+                                .foregroundColor(CJColors.inkMuteDynamic)
                         }
-                        HStack {
-                            Image(systemName: "tortoise").foregroundColor(.secondary)
-                            Slider(value: $speechRate, in: 0.1...1.0)
-                                .onChange(of: speechRate) { rate in
-                                    speechSynthesizer.setSpeechRate(Float(rate))
-                                }
-                            Image(systemName: "hare").foregroundColor(.secondary)
-                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(CJColors.paperCardDynamic)
                     }
-                    .padding(.vertical, 4)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
 
-                    // Test button
-                    Button {
-                        speechSynthesizer.speak("你好，欢迎学习中文！")
-                    } label: {
-                        Label("Test Voice", systemImage: "speaker.wave.2.fill")
-                    }
-                }
-
-                Section("Data") {
-                    Button(role: .destructive) {
-                        showingResetAlert = true
-                    } label: {
-                        Label("Reset All Progress", systemImage: "arrow.counterclockwise")
-                    }
-                    .alert("Reset Progress", isPresented: $showingResetAlert) {
-                        Button("Cancel", role: .cancel) { }
-                        Button("Reset", role: .destructive) {
-                            // Clear all AppStorage and UserDefaults keys used by the app
-                            let domain = Bundle.main.bundleIdentifier!
-                            UserDefaults.standard.removePersistentDomain(forName: domain)
-                        }
-                    } message: {
-                        Text("This will permanently delete all your learning progress. This cannot be undone.")
-                    }
-                }
-
-                Section("About") {
-                    HStack {
-                        Text("Version")
-                        Spacer()
-                        Text("1.0.0").foregroundColor(.secondary)
-                    }
+                    Spacer().frame(height: 32)
                 }
             }
-            .navigationTitle("Settings")
+            .background(CJColors.paperDynamic)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
             .onAppear {
                 speechSynthesizer.setSpeechRate(Float(speechRate))
             }
         }
+    }
+
+    @ViewBuilder
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(.system(size: 9, weight: .semibold))
+            .kerning(1.5)
+            .foregroundColor(CJColors.inkMuteDynamic)
+            .padding(.horizontal, 16)
+            .padding(.top, 24)
+            .padding(.bottom, 6)
     }
 }
 

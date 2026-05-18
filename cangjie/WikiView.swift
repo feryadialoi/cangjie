@@ -490,16 +490,43 @@ private let wikiArticles: [WikiArticle] = [
 struct WikiView: View {
     var body: some View {
         NavigationView {
-            List(wikiArticles) { article in
-                NavigationLink(destination: WikiArticleView(article: article)) {
-                    WikiRowView(article: article)
+            VStack(spacing: 0) {
+                // Page header
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Wiki")
+                        .font(Font.custom("Georgia", size: 38))
+                        .foregroundColor(CJColors.inkDynamic)
+                    Text("Reference articles on Chinese language")
+                        .font(Font.custom("Georgia", size: 14).italic())
+                        .foregroundColor(CJColors.inkMuteDynamic)
                 }
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 12)
+                .background(CJColors.paperDynamic)
+
+                HairlineRule()
+
+                // Article list — dictionary style with hairline dividers
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(wikiArticles) { article in
+                            NavigationLink(destination: WikiArticleView(article: article)) {
+                                WikiRowView(article: article)
+                            }
+                            .buttonStyle(PlainButtonStyle())
+
+                            HairlineRule()
+                                .padding(.leading, 16)
+                        }
+                    }
+                    .background(CJColors.paperDynamic)
+                }
+                .background(CJColors.paperDynamic)
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("Wiki")
-            .navigationBarTitleDisplayMode(.inline)
-            .padding(.top, -20)
+            .background(CJColors.paperDynamic)
+            .navigationBarHidden(true)
         }
         .navigationViewStyle(.stack)
     }
@@ -509,27 +536,26 @@ struct WikiRowView: View {
     let article: WikiArticle
 
     var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(article.color.opacity(0.15))
-                    .frame(width: 48, height: 48)
-                Image(systemName: article.icon)
-                    .font(.title2)
-                    .foregroundColor(article.color)
-            }
+        HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(article.title)
-                    .font(.headline)
+                    .font(Font.custom("Georgia", size: 17))
+                    .foregroundColor(CJColors.inkDynamic)
                 Text(article.subtitle)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(Font.custom("Georgia", size: 13).italic())
+                    .foregroundColor(CJColors.inkMidDynamic)
                 Text("\(article.sections.count) sections")
                     .font(.caption2)
-                    .foregroundColor(article.color)
+                    .foregroundColor(CJColors.inkFaintDynamic)
             }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .foregroundColor(CJColors.inkFaintDynamic)
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(CJColors.paperDynamic)
     }
 }
 
@@ -541,25 +567,18 @@ struct WikiArticleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                // Header — icon + title + subtitle
-                HStack(spacing: 16) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(article.color.opacity(0.15))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: article.icon)
-                            .font(.largeTitle)
-                            .foregroundColor(article.color)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(article.title)
-                            .font(.largeTitle).bold()
-                        Text(article.subtitle)
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
+                // Header — large Georgia title
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(article.title)
+                        .font(Font.custom("Georgia", size: 38))
+                        .foregroundColor(CJColors.inkDynamic)
+                    Text(article.subtitle)
+                        .font(Font.custom("Georgia", size: 15).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
                 .padding(.top, 8)
+
+                HairlineRule()
 
                 if article.title == "Strokes" {
                     StrokeGalleryView()
@@ -572,6 +591,7 @@ struct WikiArticleView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
+        .background(CJColors.paperDynamic)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -795,9 +815,7 @@ struct StrokeGalleryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Stroke Shapes & Directions")
-                .font(.title3).bold()
-                .foregroundColor(.brown)
+            CJSectionHeader(label: "Stroke Shapes & Directions", marker: "§")
 
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(strokeShapes, id: \.name) { stroke in
@@ -805,7 +823,7 @@ struct StrokeGalleryView: View {
                 }
             }
 
-            Divider()
+            HairlineRule().padding(.top, 4)
         }
     }
 }
@@ -817,22 +835,22 @@ private struct StrokeCell: View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.brown.opacity(0.06))
+                    .fill(CJColors.paperDeepDynamic)
 
                 GeometryReader { geo in
                     // Stroke path
                     stroke.draw(geo.size)
-                        .stroke(Color.brown, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                        .stroke(CJColors.inkDynamic, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
 
-                    // Start dot (green)
+                    // Start dot (moss)
                     Circle()
-                        .fill(Color.green)
+                        .fill(CJColors.mossDynamic)
                         .frame(width: 8, height: 8)
                         .position(startPoint(geo.size))
 
-                    // End arrowhead (red)
+                    // End arrowhead (vermillion)
                     ArrowHead(angle: arrowAngle(geo.size))
-                        .fill(Color.red)
+                        .fill(CJColors.vermillionDynamic)
                         .frame(width: 10, height: 10)
                         .position(stroke.endpoint(geo.size))
                 }
@@ -843,42 +861,36 @@ private struct StrokeCell: View {
             // Name row
             HStack(spacing: 4) {
                 Text(stroke.chinese)
-                    .font(.title3).bold()
-                    .foregroundColor(.brown)
+                    .font(CJFont.hanLarge(18))
+                    .foregroundColor(CJColors.inkDynamic)
                 Text(stroke.name)
                     .font(.caption)
                     .fontWeight(.semibold)
-                    .foregroundColor(.brown.opacity(0.7))
+                    .foregroundColor(CJColors.inkMidDynamic)
             }
 
             // Direction label
             Label(stroke.direction, systemImage: "arrow.right")
                 .font(.caption2)
-                .foregroundColor(.secondary)
+                .foregroundColor(CJColors.inkFaintDynamic)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(10)
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.06), radius: 4, x: 0, y: 2)
+        .cjCard(cornerRadius: 12)
     }
 
     private func startPoint(_ s: CGSize) -> CGPoint {
-        // Extract start by drawing into a path and reading first element
         let path = stroke.draw(s)
         var result = CGPoint(x: s.width * 0.5, y: s.height * 0.5)
         path.forEach { el in
             if case .move(let to) = el { result = to }
         }
-        // Offset by padding (10pt on each side)
         return CGPoint(x: result.x, y: result.y)
     }
 
     private func arrowAngle(_ s: CGSize) -> Double {
-        // Approximate angle: vector from 80% along path to endpoint
         let end = stroke.endpoint(s)
-        // Sample a point slightly before end for direction
         let mid = samplePoint(s, t: 0.75)
         let dx = end.x - mid.x
         let dy = end.y - mid.y
@@ -886,7 +898,6 @@ private struct StrokeCell: View {
     }
 
     private func samplePoint(_ s: CGSize, t: CGFloat) -> CGPoint {
-        // Very rough midpoint for direction estimation
         var pts: [CGPoint] = []
         stroke.draw(s).forEach { el in
             switch el {
@@ -910,7 +921,6 @@ private struct ArrowHead: Shape {
         let cx = rect.midX, cy = rect.midY
         let r = min(rect.width, rect.height) / 2
         var p = Path()
-        // Triangle pointing in `angle` direction
         let tip    = CGPoint(x: cx + r * CGFloat(cos(angle)),       y: cy + r * CGFloat(sin(angle)))
         let left   = CGPoint(x: cx + r * CGFloat(cos(angle + 2.4)), y: cy + r * CGFloat(sin(angle + 2.4)))
         let right  = CGPoint(x: cx + r * CGFloat(cos(angle - 2.4)), y: cy + r * CGFloat(sin(angle - 2.4)))
@@ -928,15 +938,13 @@ struct WikiSectionView: View {
     @StateObject private var speech = ChineseSpeechSynthesizer()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(section.heading)
-                .font(.subheadline).bold()
-                .foregroundColor(accentColor)
+        VStack(alignment: .leading, spacing: 10) {
+            CJSectionHeader(label: section.heading, marker: "§")
 
             if !section.content.isEmpty {
                 Text(section.content)
-                    .font(.subheadline)
-                    .foregroundColor(.primary)
+                    .font(Font.custom("Georgia", size: 15))
+                    .foregroundColor(CJColors.inkSoftDynamic)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -946,11 +954,11 @@ struct WikiSectionView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Text(item.label)
                                 .font(.caption).bold()
-                                .foregroundColor(accentColor)
+                                .foregroundColor(CJColors.inkDynamic)
                                 .fixedSize(horizontal: true, vertical: false)
                             Text(item.description)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(Font.custom("Georgia", size: 13).italic())
+                                .foregroundColor(CJColors.inkMidDynamic)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let text = item.speakable {
                                 Spacer()
@@ -959,20 +967,18 @@ struct WikiSectionView: View {
                                 } label: {
                                     Image(systemName: "speaker.wave.2.fill")
                                         .font(.caption)
-                                        .foregroundColor(accentColor.opacity(0.7))
+                                        .foregroundColor(CJColors.inkFaintDynamic)
                                 }
                             }
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(accentColor.opacity(0.05))
+                        .background(CJColors.paperDeepDynamic)
                         .clipShape(RoundedRectangle(cornerRadius: 7))
                     }
                 }
             }
-
-            Divider().padding(.top, 4)
         }
     }
 }

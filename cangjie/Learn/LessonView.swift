@@ -24,18 +24,29 @@ struct LessonView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                // Progress bar
+                // Progress bar: 3pt, vermillion tint, paperDeep track
                 VStack(spacing: 8) {
                     HStack {
                         Text(lesson.title)
-                            .font(.subheadline).fontWeight(.semibold)
+                            .font(Font.custom("Georgia", size: 15))
+                            .foregroundColor(CJColors.inkDynamic)
                         Spacer()
                         Text("\(currentIndex + 1)/\(lesson.cards.count)")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.caption)
+                            .foregroundColor(CJColors.inkMuteDynamic)
                     }
-                    ProgressView(value: progress)
-                        .tint(topic.color)
-                        .scaleEffect(y: 1.5)
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 1.5)
+                                .fill(CJColors.paperDeepDynamic)
+                                .frame(height: 3)
+                            RoundedRectangle(cornerRadius: 1.5)
+                                .fill(CJColors.vermillionDynamic)
+                                .frame(width: geo.size.width * CGFloat(progress), height: 3)
+                                .animation(.easeInOut, value: progress)
+                        }
+                    }
+                    .frame(height: 3)
                 }
                 .padding(.horizontal).padding(.top, 12).padding(.bottom, 8)
 
@@ -52,38 +63,41 @@ struct LessonView: View {
 
                     // Navigation controls
                     HStack(spacing: 12) {
-                        // Previous
+                        // Previous — ghost pill with hairline border
                         Button(action: goBack) {
                             Image(systemName: "chevron.left")
                                 .font(.headline)
-                                .foregroundColor(currentIndex > 0 ? topic.color : Color.gray.opacity(0.3))
+                                .foregroundColor(currentIndex > 0 ? CJColors.inkMidDynamic : CJColors.inkFaintDynamic)
                                 .frame(width: 48, height: 48)
-                                .background(Color(UIColor.systemBackground))
+                                .background(CJColors.paperCardDynamic)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                                )
                         }
                         .disabled(currentIndex == 0)
 
-                        // Got it / Finish
+                        // Got it / Finish — vermillion filled pill
                         Button(action: advance) {
                             Text(currentIndex == lesson.cards.count - 1 ? "Finish Study" : "Got it →")
-                                .font(.headline)
+                                .font(Font.custom("Georgia", size: 16))
                                 .foregroundColor(.white)
-                            
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(topic.color)
+                                .background(CJColors.vermillionDynamic)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
                     }
                     .padding(.horizontal).padding(.bottom, 24)
                 }
             }
-            .background(Color(UIColor.systemGroupedBackground))
+            .background(CJColors.paperDynamic)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Exit") { dismiss() }
-                        .foregroundColor(topic.color)
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
             .fullScreenCover(isPresented: $showingQuiz) {
@@ -181,19 +195,21 @@ struct VocabCardView: View {
                 VStack(spacing: 2) {
                     HStack(alignment: .lastTextBaseline, spacing: 8) {
                         Text(card.simplified)
-                            .font(.system(size: 56, weight: .light, design: .serif))
+                            .font(CJFont.hanLarge(56))
+                            .foregroundColor(CJColors.inkDynamic)
                         if let trad = card.traditional {
                             Text("(\(trad))")
-                                .font(.system(size: 24, weight: .light, design: .serif))
-                                .foregroundColor(.secondary)
+                                .font(CJFont.hanLarge(24))
+                                .foregroundColor(CJColors.inkMuteDynamic)
                         }
                     }
-                    Text(card.pinyin)
-                        .font(.title3).fontWeight(.medium).foregroundColor(color)
+                    PinyinText(text: card.pinyin, size: 18)
                     Text(card.meaning)
-                        .font(.subheadline).foregroundColor(.secondary)
+                        .font(.subheadline)
+                        .foregroundColor(CJColors.inkSoftDynamic)
                     Text(card.partOfSpeech.rawValue)
-                        .font(.caption2).foregroundColor(.white)
+                        .font(.caption2)
+                        .foregroundColor(.white)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(color.opacity(0.6)).clipShape(Capsule())
                 }
@@ -206,10 +222,10 @@ struct VocabCardView: View {
                         .font(.subheadline).fontWeight(.medium)
                         .foregroundColor(.white)
                         .padding(.horizontal, 20).padding(.vertical, 10)
-                        .background(color).clipShape(Capsule())
+                        .background(CJColors.vermillionDynamic).clipShape(Capsule())
                 }
 
-                Divider()
+                HairlineRule()
 
                 // Example sentence toggle
                 Button {
@@ -217,9 +233,11 @@ struct VocabCardView: View {
                 } label: {
                     HStack {
                         Text("Example")
-                            .font(.caption).fontWeight(.semibold).foregroundColor(color)
+                            .font(.caption).fontWeight(.semibold)
+                            .foregroundColor(CJColors.inkMidDynamic)
                         Image(systemName: showExample ? "chevron.up" : "chevron.down")
-                            .font(.caption2).foregroundColor(color)
+                            .font(.caption2)
+                            .foregroundColor(CJColors.inkMidDynamic)
                     }
                 }
 
@@ -229,31 +247,34 @@ struct VocabCardView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(card.exampleSentence)
                                     .font(.subheadline).fontWeight(.medium)
-                                Text(card.examplePinyin)
-                                    .font(.caption).foregroundColor(color)
+                                    .foregroundColor(CJColors.inkDynamic)
+                                PinyinText(text: card.examplePinyin, size: 13)
                                 Text(card.exampleMeaning)
-                                    .font(.caption).foregroundColor(.secondary)
+                                    .font(.caption)
+                                    .foregroundColor(CJColors.inkMuteDynamic)
                             }
                             Spacer()
                             Button { speech.speak(card.exampleSentence) } label: {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.subheadline)
-                                    .foregroundColor(color)
+                                    .foregroundColor(CJColors.inkMidDynamic)
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
-                    .background(color.opacity(0.06))
+                    .background(CJColors.paperDeepDynamic)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
             .padding(16)
         }
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.07), radius: 10, x: 0, y: 4)
+        .cjCard(cornerRadius: 20)
     }
 }
 
@@ -270,15 +291,17 @@ struct PhraseCardView: View {
             // Scenario header
             ZStack {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(color.opacity(0.1))
+                    .fill(color.opacity(0.08))
                     .frame(height: 100)
                 HStack(spacing: 12) {
                     Text(card.emoji).font(.system(size: 50))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(card.scenario.rawValue)
-                            .font(.caption).fontWeight(.semibold).foregroundColor(color)
+                            .font(.caption).fontWeight(.semibold)
+                            .foregroundColor(color)
                         Text(card.formalityLevel.rawValue)
-                            .font(.caption2).foregroundColor(.secondary)
+                            .font(.caption2)
+                            .foregroundColor(CJColors.inkMuteDynamic)
                     }
                     Spacer()
                 }
@@ -289,15 +312,15 @@ struct PhraseCardView: View {
                 // Main phrase
                 VStack(spacing: 6) {
                     Text(card.chinese)
-                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .font(CJFont.hanLarge(28))
+                        .foregroundColor(CJColors.inkDynamic)
                         .multilineTextAlignment(.center)
-                    Text(card.pinyin)
-                        .font(.subheadline).foregroundColor(color)
+                    PinyinText(text: card.pinyin, size: 15)
                         .multilineTextAlignment(.center)
                     Text(card.english)
-                        .font(.subheadline).foregroundColor(.secondary)
+                        .font(Font.custom("Georgia", size: 14).italic())
+                        .foregroundColor(CJColors.inkMuteDynamic)
                         .multilineTextAlignment(.center)
-                        .italic()
                 }
 
                 // Speak
@@ -306,17 +329,19 @@ struct PhraseCardView: View {
                         .font(.subheadline).fontWeight(.medium)
                         .foregroundColor(.white)
                         .padding(.horizontal, 20).padding(.vertical, 10)
-                        .background(color).clipShape(Capsule())
+                        .background(CJColors.vermillionDynamic).clipShape(Capsule())
                 }
 
                 if !card.wordBreakdown.isEmpty {
-                    Divider()
+                    HairlineRule()
                     Button { withAnimation { showBreakdown.toggle() } } label: {
                         HStack {
                             Text("Word by word")
-                                .font(.caption).fontWeight(.semibold).foregroundColor(color)
+                                .font(.caption).fontWeight(.semibold)
+                                .foregroundColor(CJColors.inkMidDynamic)
                             Image(systemName: showBreakdown ? "chevron.up" : "chevron.down")
-                                .font(.caption2).foregroundColor(color)
+                                .font(.caption2)
+                                .foregroundColor(CJColors.inkMidDynamic)
                         }
                     }
 
@@ -326,17 +351,19 @@ struct PhraseCardView: View {
                                 HStack {
                                     Text(chunk.text)
                                         .font(.subheadline).fontWeight(.semibold)
-                                        .foregroundColor(color)
+                                        .foregroundColor(CJColors.inkDynamic)
                                         .frame(minWidth: 60, alignment: .leading)
                                     Text(chunk.pinyin)
-                                        .font(.caption).foregroundColor(.secondary)
+                                        .font(.caption)
+                                        .foregroundColor(CJColors.inkMuteDynamic)
                                         .frame(minWidth: 80, alignment: .leading)
                                     Text(chunk.meaning)
-                                        .font(.caption).foregroundColor(.secondary)
+                                        .font(.caption)
+                                        .foregroundColor(CJColors.inkMuteDynamic)
                                     Spacer()
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 4)
-                                .background(color.opacity(0.05))
+                                .background(CJColors.paperDeepDynamic)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                             }
                         }
@@ -349,7 +376,8 @@ struct PhraseCardView: View {
                         Image(systemName: "lightbulb.fill")
                             .font(.caption).foregroundColor(.yellow)
                         Text(note)
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.caption)
+                            .foregroundColor(CJColors.inkMidDynamic)
                     }
                     .padding(10)
                     .background(Color.yellow.opacity(0.08))
@@ -358,9 +386,7 @@ struct PhraseCardView: View {
             }
             .padding(16)
         }
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.07), radius: 10, x: 0, y: 4)
+        .cjCard(cornerRadius: 20)
     }
 }
 
@@ -376,16 +402,18 @@ struct NumberContextCardView: View {
             // Rule header
             ZStack {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(color.opacity(0.1))
+                    .fill(color.opacity(0.08))
                     .frame(height: 80)
                 HStack {
                     Image(systemName: "number.circle.fill")
                         .font(.largeTitle).foregroundColor(color)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Rule")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.caption)
+                            .foregroundColor(CJColors.inkMuteDynamic)
                         Text(card.rule.rawValue)
-                            .font(.subheadline).fontWeight(.bold).foregroundColor(color)
+                            .font(.subheadline).fontWeight(.bold)
+                            .foregroundColor(color)
                     }
                     Spacer()
                 }
@@ -394,11 +422,13 @@ struct NumberContextCardView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 Text(card.explanation)
-                    .font(.subheadline).foregroundColor(.primary)
+                    .font(.subheadline)
+                    .foregroundColor(CJColors.inkSoftDynamic)
 
                 if !card.contrastPairs.isEmpty {
                     Text("Compare")
-                        .font(.caption).fontWeight(.bold).foregroundColor(color)
+                        .font(.caption).fontWeight(.bold)
+                        .foregroundColor(CJColors.inkMidDynamic)
                     ForEach(card.contrastPairs) { pair in
                         HStack(spacing: 10) {
                             // Correct
@@ -406,56 +436,64 @@ struct NumberContextCardView: View {
                                 Button { speech.speak(pair.correctUsage) } label: {
                                     Text(pair.correctUsage)
                                         .font(.headline).fontWeight(.semibold)
+                                        .foregroundColor(CJColors.inkDynamic)
                                 }
                                 Text(pair.correctPinyin)
-                                    .font(.caption2).foregroundColor(color)
+                                    .font(.caption2)
+                                    .foregroundColor(CJColors.mossDynamic)
                                 Text(pair.correctNote)
-                                    .font(.caption2).foregroundColor(.green)
+                                    .font(.caption2)
+                                    .foregroundColor(CJColors.mossDynamic)
                                     .multilineTextAlignment(.center)
                             }
                             .padding(10)
                             .frame(maxWidth: .infinity)
-                            .background(Color.green.opacity(0.08))
+                            .background(CJColors.mossBgDynamic)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
 
                             // Wrong
                             VStack(spacing: 4) {
                                 Text(pair.wrongUsage)
                                     .font(.headline).fontWeight(.semibold)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(CJColors.inkMuteDynamic)
                                 Text(pair.wrongNote)
-                                    .font(.caption2).foregroundColor(.red)
+                                    .font(.caption2)
+                                    .foregroundColor(CJColors.vermillionDynamic)
                                     .multilineTextAlignment(.center)
                             }
                             .padding(10)
                             .frame(maxWidth: .infinity)
-                            .background(Color.red.opacity(0.06))
+                            .background(CJColors.vermBgDynamic)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
                     }
                 }
 
                 if !card.examples.isEmpty {
-                    Divider()
+                    HairlineRule()
                     Text("Examples")
-                        .font(.caption).fontWeight(.bold).foregroundColor(color)
+                        .font(.caption).fontWeight(.bold)
+                        .foregroundColor(CJColors.inkMidDynamic)
                     ForEach(card.examples) { example in
                         HStack(alignment: .top, spacing: 10) {
                             Button { speech.speak(example.chinese) } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(example.chinese)
                                         .font(.subheadline).fontWeight(.medium)
-                                    Text(example.pinyin)
-                                        .font(.caption2).foregroundColor(color)
+                                        .foregroundColor(CJColors.inkDynamic)
+                                    PinyinText(text: example.pinyin, size: 12)
                                 }
                             }
                             .frame(minWidth: 100, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(example.english)
-                                    .font(.caption).foregroundColor(.secondary)
+                                    .font(.caption)
+                                    .foregroundColor(CJColors.inkMuteDynamic)
                                 if !example.context.isEmpty {
                                     Text(example.context)
-                                        .font(.caption2).foregroundColor(.secondary).italic()
+                                        .font(.caption2)
+                                        .foregroundColor(CJColors.inkFaintDynamic)
+                                        .italic()
                                 }
                             }
                             Spacer()
@@ -466,8 +504,6 @@ struct NumberContextCardView: View {
             }
             .padding(16)
         }
-        .background(Color(UIColor.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.07), radius: 10, x: 0, y: 4)
+        .cjCard(cornerRadius: 20)
     }
 }
