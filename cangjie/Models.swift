@@ -51,12 +51,14 @@ struct ChineseCharacter: Identifiable, Codable, Hashable {
         case beginner     = "Beginner"
         case intermediate = "Intermediate"
         case advanced     = "Advanced"
+        case master       = "Master"
 
         var color: Color {
             switch self {
             case .beginner:     return .green
             case .intermediate: return .orange
             case .advanced:     return .red
+            case .master:       return .purple
             }
         }
     }

@@ -115,7 +115,9 @@ def difficulty(hsk_level: int) -> str:
         return "Beginner"
     if hsk_level <= 4:
         return "Intermediate"
-    return "Advanced"
+    if hsk_level <= 6:
+        return "Advanced"
+    return "Master"
 
 
 # ── Schema ────────────────────────────────────────────────────────────────────
@@ -261,30 +263,30 @@ def fetch_primata_meanings() -> dict:
     return result
 
 def fetch_chars() -> list:
-    """Returns list of (hanzi, traditional, hsk_level) from 字表, HSK1-6 only."""
+    """Returns list of (hanzi, traditional, hsk_level) from 字表, HSK1-9."""
     text = fetch_file(CHARS_URL, CHARS_CACHE)
     rows = list(csv.DictReader(io.StringIO(text)))
     result = []
     for r in rows:
         level_str = r["Level"].strip()
-        if level_str not in {"1","2","3","4","5","6"}:
+        if level_str not in {"1","2","3","4","5","6","7-9"}:
             continue
         hanzi = r["Hanzi"].strip()
-        # Traditional may have variants like 別/彆 — take first
         trad_raw = r["Traditional"].strip()
         traditional = trad_raw.split("/")[0] if trad_raw and trad_raw != hanzi else None
-        result.append((hanzi, traditional, int(level_str)))
+        level = 7 if level_str == "7-9" else int(level_str)
+        result.append((hanzi, traditional, level))
     return result
 
 def fetch_words() -> list:
-    """Returns list of (simplified, traditional, pinyin, meaning, hsk_level) from 词汇表, HSK1-6 only."""
+    """Returns list of (simplified, traditional, pinyin, meaning, hsk_level) from 词汇表, HSK1-9."""
     text = fetch_file(WORDS_URL, WORDS_CACHE)
     rows = list(csv.DictReader(io.StringIO(text)))
     result = []
     seen = set()
     for r in rows:
         level_str = r["Level"].strip()
-        if level_str not in {"1","2","3","4","5","6"}:
+        if level_str not in {"1","2","3","4","5","6","7-9"}:
             continue
         # Simplified may have pipe variants like 爸爸|爸 — take first
         simp_raw = r["Simplified"].strip()
@@ -296,7 +298,7 @@ def fetch_words() -> list:
         trad = trad_raw.split("|")[0] if trad_raw and trad_raw != simp_raw else None
         # Pinyin may also have pipe variants
         pinyin = r["Pinyin"].strip().split("|")[0]
-        level = int(level_str)
+        level = 7 if level_str == "7-9" else int(level_str)
         result.append((simp, trad, pinyin, level))
     return result
 
@@ -419,10 +421,11 @@ def seed():
 
     # ── Stats ─────────────────────────────────────────────────────────────────
     print("\nFinal counts:")
-    for level in range(1, 7):
+    for level in list(range(1, 7)) + [7]:
         c = con.execute("SELECT COUNT(*) FROM characters WHERE hsk_level=?", (level,)).fetchone()[0]
         w = con.execute("SELECT COUNT(*) FROM words WHERE hsk_level=?", (level,)).fetchone()[0]
-        print(f"  HSK{level}: {c} chars  |  {w} words")
+        label = "HSK7-9" if level == 7 else f"HSK{level}"
+        print(f"  {label}: {c} chars  |  {w} words")
     total_c = con.execute("SELECT COUNT(*) FROM characters").fetchone()[0]
     total_w = con.execute("SELECT COUNT(*) FROM words").fetchone()[0]
     total_e = con.execute("SELECT COUNT(*) FROM examples").fetchone()[0]

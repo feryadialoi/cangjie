@@ -25,7 +25,7 @@ struct CharacterLibraryView: View {
     @State private var showingWiki = false
     @State private var showingSettings = false
 
-    private var availableHSKLevels: [Int] { Array(1...6) }
+    private var availableHSKLevels: [Int] { Array(1...6) + [7] }
 
     private var filteredCharacters: [ChineseCharacter] {
         var list = searchText.isEmpty ? database.characters : database.searchCharacters(by: searchText)
@@ -151,7 +151,7 @@ struct SearchAndFilterSection: View {
     let availableHSKLevels: [Int]
 
     private let hskColors: [Int: Color] = [
-        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink
+        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink, 7: .brown
     ]
 
     var body: some View {
@@ -177,7 +177,7 @@ struct SearchAndFilterSection: View {
                     }
                     ForEach(availableHSKLevels, id: \.self) { level in
                         DifficultyFilterChip(
-                            title: "HSK \(level)",
+                            title: level == 7 ? "HSK 7-9" : "HSK \(level)",
                             isSelected: selectedHSK == level,
                             color: hskColors[level] ?? .gray
                         ) {
@@ -375,7 +375,7 @@ struct WordCard: View {
     let onSpeak: () -> Void
 
     private let hskColors: [Int: Color] = [
-        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink
+        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink, 7: .brown
     ]
 
     var body: some View {

@@ -13,7 +13,7 @@ struct WordDetailView: View {
     @State private var sentences: [WordSentence] = []
 
     private let hskColors: [Int: Color] = [
-        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink
+        1: .green, 2: .blue, 3: .orange, 4: .red, 5: .purple, 6: .pink, 7: .brown
     ]
 
     var body: some View {
