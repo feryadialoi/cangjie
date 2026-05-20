@@ -252,6 +252,83 @@ struct MediumWidgetView: View {
     }
 }
 
+// MARK: - Large Widget (home screen 4×4)
+
+struct LargeWidgetView: View {
+    let entry: DailyHanziEntry
+
+    var body: some View {
+        ZStack {
+            CJ.paper
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    Text("每日一字")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(CJ.inkMute)
+                    Spacer()
+                    Text("HSK \(entry.char.hskLevel)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(CJ.hskColor(for: entry.char.hskLevel))
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+
+                Spacer()
+
+                // Main character — large
+                Text(entry.char.character)
+                    .font(.system(size: 120, weight: .ultraLight))
+                    .foregroundStyle(CJ.ink)
+
+                if let trad = entry.char.traditional {
+                    Text("Traditional: \(trad)")
+                        .font(.system(size: 13))
+                        .foregroundStyle(CJ.inkMute)
+                        .padding(.top, 4)
+                }
+
+                Spacer()
+
+                // Divider
+                Rectangle()
+                    .fill(Color(red: 0.839, green: 0.800, blue: 0.706))
+                    .frame(height: 0.5)
+                    .padding(.horizontal, 20)
+
+                // Bottom — pinyin + meaning
+                VStack(spacing: 6) {
+                    Text(entry.char.pinyin)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(CJ.vermillion)
+
+                    Text(entry.char.meaning)
+                        .font(.system(size: 13))
+                        .foregroundStyle(CJ.inkMid)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .padding(.horizontal, 20)
+                }
+                .padding(.vertical, 16)
+            }
+        }
+    }
+}
+
+// MARK: - Lock screen circular
+
+struct LockScreenCircularView: View {
+    let entry: DailyHanziEntry
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            Text(entry.char.character)
+                .font(.system(size: 28, weight: .regular))
+        }
+    }
+}
+
 // MARK: - Lock screen inline (single line)
 
 struct LockScreenInlineView: View {
@@ -298,7 +375,11 @@ struct DailyHanziEntryView: View {
             SmallWidgetView(entry: entry)
         case .systemMedium:
             MediumWidgetView(entry: entry)
+        case .systemLarge:
+            LargeWidgetView(entry: entry)
 #if os(iOS)
+        case .accessoryCircular:
+            LockScreenCircularView(entry: entry)
         case .accessoryInline:
             LockScreenInlineView(entry: entry)
         case .accessoryRectangular:
@@ -314,9 +395,9 @@ struct DailyHanziEntryView: View {
 
 private var supportedWidgetFamilies: [WidgetFamily] {
 #if os(iOS)
-    [.systemSmall, .systemMedium, .accessoryInline, .accessoryRectangular]
+    [.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryInline, .accessoryRectangular]
 #else
-    [.systemSmall, .systemMedium]
+    [.systemSmall, .systemMedium, .systemLarge]
 #endif
 }
 
