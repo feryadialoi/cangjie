@@ -112,10 +112,14 @@ private struct LevelPickerRow: View {
                 // Level badge
                 ZStack {
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(isSelected ? HSKColors.foreground(for: level) : CJColors.paperDeepDynamic)
+                        .fill(isSelected ? CJColors.vermBgDynamic : CJColors.paperDeepDynamic)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(isSelected ? CJColors.vermillionDynamic.opacity(0.4) : Color.clear, lineWidth: 0.5)
+                        )
                     Text(level == 0 ? "全" : "\(level)")
                         .font(CJFont.hanLarge(level == 0 ? 18 : 22))
-                        .foregroundColor(isSelected ? .white : HSKColors.foreground(for: level))
+                        .foregroundColor(isSelected ? CJColors.vermillionDynamic : CJColors.inkMidDynamic)
                 }
                 .frame(width: 44, height: 44)
 
@@ -132,7 +136,7 @@ private struct LevelPickerRow: View {
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundColor(isSelected ? HSKColors.foreground(for: level) : CJColors.inkFaintDynamic)
+                    .foregroundColor(isSelected ? CJColors.vermillionDynamic : CJColors.inkFaintDynamic)
             }
             .padding(14)
             .cjCard(cornerRadius: 12)
