@@ -84,7 +84,7 @@
 
 ## Tech & Infrastructure
 
-- [ ] Dark mode — design tokens already defined in DesignSystem.swift (CJ.dk palette from Claude Design)
+- [x] Dark mode — Dynamic color tokens throughout + presentationBackground on all sheets
 - [ ] iCloud sync — progress across devices
 - [ ] iPad optimized layout
 - [ ] Azure Neural TTS (`zh-CN-XiaoxiaoNeural`) — better tone accuracy than AVSpeechSynthesizer
