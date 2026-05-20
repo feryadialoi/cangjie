@@ -46,7 +46,7 @@
 
 - [x] Spaced repetition system (SRS) — SM-2 algorithm, persisted, Today tab entry, auto-add from lessons + manual add from character detail
 - [x] Flashcard mode — HSK level picker, flip animation, Again/Got it rating, Today tab entry
-- [ ] Listening comprehension — hear a phrase, pick the meaning
+- [x] Listening comprehension — hear TTS, pick correct hanzi from 4 options, HSK level filter, Today tab entry
 - [ ] Daily lesson goals (5 / 10 / 15 min per day)
 - [ ] Radical browser — explore characters grouped by 部首
 - [ ] Sentence builder — combine learned words into sentences
