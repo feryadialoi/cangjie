@@ -42,6 +42,8 @@ struct TopicDetailView: View {
             .background(CJColors.paperDynamic)
             .navigationTitle(topic.title)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }

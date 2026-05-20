@@ -63,6 +63,8 @@ struct QuizView: View {
             }
             .navigationTitle("Quiz")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Exit") { onFinish() }
