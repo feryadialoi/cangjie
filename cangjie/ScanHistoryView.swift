@@ -90,30 +90,20 @@ struct ScanHistoryView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .navigationTitle("")
+            .navigationTitle("Scan History")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Scan History")
-                            .font(Font.custom("Georgia", size: 18))
-                            .foregroundColor(CJColors.inkDynamic)
-                        Text("\(store.entries.count) characters")
-                            .font(.system(size: 11))
-                            .foregroundColor(CJColors.inkMuteDynamic)
-                    }
+                    Button("Done") { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack(spacing: 12) {
-                        if !store.entries.isEmpty {
-                            Button("Clear") { showingClearAlert = true }
-                                .font(.system(size: 13))
-                                .foregroundColor(CJColors.vermillionDynamic)
-                        }
-                        Button("Done") { dismiss() }
-                            .foregroundColor(CJColors.inkMidDynamic)
+                    if !store.entries.isEmpty {
+                        Button("Clear") { showingClearAlert = true }
+                            .font(.system(size: 13))
+                            .foregroundColor(CJColors.vermillionDynamic)
                     }
                 }
             }
