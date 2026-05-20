@@ -48,7 +48,7 @@
 - [x] Flashcard mode — HSK level picker, flip animation, Again/Got it rating, Today tab entry
 - [x] Listening comprehension — hear TTS, pick correct hanzi from 4 options, HSK level filter, Today tab entry
 - [x] Daily lesson goals — 10/20/30 cards/day setting, progress bar in Today tab, resets daily
-- [ ] Radical browser — explore characters grouped by 部首
+- [x] Radical browser — 214 Kangxi radicals, tap to see matching characters, Library toolbar entry
 - [ ] Sentence builder — combine learned words into sentences
 
 ---
