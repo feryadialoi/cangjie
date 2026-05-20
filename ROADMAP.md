@@ -77,7 +77,7 @@
 ## Gamification
 
 - [ ] Achievements / badges
-- [ ] Daily character of the day (widget)
+- [x] Daily character of the day (widget) — home screen small/medium/large + lock screen circular/inline/rectangular
 - [ ] Share progress card
 
 ---

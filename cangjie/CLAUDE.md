@@ -16,7 +16,7 @@ A Chinese language learning iOS app (Swift/SwiftUI, iOS 26+). Features: characte
 ```
 cangjie/
 ├── Models.swift                  — ChineseCharacter, Example, StrokeData, UserProgress, TopicProgress
-├── ChineseCharacterDatabase.swift — HSK 1/2/3 singleton, loads on background thread
+├── ChineseCharacterDatabase.swift — HSK 1-6 singleton, loads on background thread
 ├── ChineseSpeechSynthesizer.swift — AVSpeechSynthesizer wrapper, lazy-init, bestChineseVoice()
 ├── ContentView.swift             — TabView root + LearningProgressView
 ├── CharacterLibraryView.swift    — Library tab
@@ -24,14 +24,18 @@ cangjie/
 ├── CameraRecognitionView.swift   — Scan tab
 ├── CharacterDetailView.swift     — Sheet: stroke order, examples, practice
 ├── WikiView.swift                — Wiki articles (7 topics), accessed via Library toolbar
+├── TodayView.swift               — Today tab: daily character, quick actions, collections
+├── WordDetailView.swift          — Word detail sheet: pinyin, meaning, example sentences
 └── Learn/
     ├── LearningTopicModels.swift  — LearningTopic, Lesson, LearningCard, VocabCard, PhraseCard, NumberContextCard, QuizOption, TopicProgress
     ├── LearningTopicDatabase.swift — 21 topics, all content
     ├── LearnHomeView.swift        — Learn tab root, topic grid by category
     ├── TopicDetailView.swift      — Topic detail, lesson list with lock/unlock
     ├── LessonView.swift           — Card player (VocabCardView, PhraseCardView, NumberContextCardView)
-    ├── QuizView.swift             — Quiz engine with QuizOption model
-    └── TopicDetailView.swift
+    └── QuizView.swift             — Quiz engine with QuizOption model
+
+widget/                           — WidgetKit extension target (bundle: ai.zxl.cangjie.widget)
+└── widget.swift                  — DailyHanziWidget: 6 sizes, reads cangjie.sqlite via SQLite3
 ```
 
 ---
@@ -183,4 +187,12 @@ xcrun simctl install 375D7F0C-85ED-49D2-BEB4-A0132CC96B30 \
   /tmp/cangjie-build/Build/Products/Debug-iphonesimulator/cangjie.app
 xcrun simctl launch --terminate-running-process 375D7F0C-85ED-49D2-BEB4-A0132CC96B30 ai.zxl.cangjie
 ```
-Bundle ID: `ai.zxl.cangjie` · Dev team: `ZZUBT8L2U7`
+Bundle ID: `ai.zxl.cangjie` · Widget bundle ID: `ai.zxl.cangjie.widget` · Dev team: `ZZUBT8L2U7`
+
+## Widget — DailyHanziWidget
+- Target: `widgetExtension` in Xcode
+- Reads `cangjie.sqlite` directly via SQLite3 (no GRDB dependency — widget has its own bundle)
+- `cangjie.sqlite` must be added to the `widgetExtension` target membership in Xcode
+- `libsqlite3.tbd` must be linked in widgetExtension Build Phases → Link Binary With Libraries
+- Daily character: deterministic per day (`dayOfEra % totalChars`), refreshes at midnight
+- Supported families: systemSmall, systemMedium, systemLarge, accessoryCircular, accessoryInline, accessoryRectangular
