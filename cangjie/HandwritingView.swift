@@ -383,21 +383,20 @@ struct CharacterPracticeView: View {
                     GeometryReader { geo in
                         let size = min(geo.size.width - 32, 320)
                         ZStack {
-                            // Canvas background + grid
-                            RoundedRectangle(cornerRadius: 12)
+                            // Canvas background + grid — sharp corners to match L-bracket ornaments
+                            Rectangle()
                                 .fill(CJColors.paperDeepDynamic)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
-                                )
+                                .overlay(Rectangle().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
 
                             // Stroke guidelines
                             StrokeGuidelineView(character: character, currentStroke: currentStroke, size: size)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
 
                             // Drawing canvas on top
                             CanvasView(canvasView: $canvasView) { analyzeStroke() }
                                 .background(Color.clear)
+
+                            // L-bracket corner ornaments
+                            CornerOrnaments(cornerRadius: 0)
                         }
                         .frame(width: size, height: size)
                         .frame(maxWidth: .infinity)

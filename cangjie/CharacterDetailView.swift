@@ -214,19 +214,21 @@ private func glyphSubpaths(for character: String, canvasSize: CGFloat) -> [Path]
 
 // MARK: - Corner ornaments (L-bracket corners for canvas card)
 
-private struct CornerOrnaments: View {
+struct CornerOrnaments: View {
+    var cornerRadius: CGFloat = 14
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let arm: CGFloat = 10
-            let inset: CGFloat = 6
+            let arm: CGFloat = 12
+            let inset: CGFloat = cornerRadius == 0 ? 4 : cornerRadius * 0.55
             Canvas { ctx, _ in
                 let corners: [(CGPoint, Bool, Bool)] = [
-                    (CGPoint(x: inset, y: inset), false, false),      // TL
-                    (CGPoint(x: w - inset, y: inset), true, false),    // TR
-                    (CGPoint(x: w - inset, y: h - inset), true, true), // BR
-                    (CGPoint(x: inset, y: h - inset), false, true),    // BL
+                    (CGPoint(x: inset, y: inset), false, false),
+                    (CGPoint(x: w - inset, y: inset), true, false),
+                    (CGPoint(x: w - inset, y: h - inset), true, true),
+                    (CGPoint(x: inset, y: h - inset), false, true),
                 ]
                 for (origin, flipX, flipY) in corners {
                     var p = Path()
@@ -273,8 +275,8 @@ struct StrokeOrderSection: View {
                     GeometryReader { geo in
                         let side = geo.size.width
                         ZStack {
-                            // Card background
-                            RoundedRectangle(cornerRadius: 14)
+                            // Card background — sharp corners to match L-bracket ornaments
+                            Rectangle()
                                 .fill(CJColors.paperCardDynamic)
 
                             // Dashed crosshair guides
@@ -320,10 +322,9 @@ struct StrokeOrderSection: View {
                             .frame(width: side, height: side)
                         }
                         .frame(width: side, height: side)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14)
+                        .overlay(Rectangle()
                             .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
-                        .overlay(CornerOrnaments())
+                        .overlay(CornerOrnaments(cornerRadius: 0))
                         .onAppear {
                             if canvasSize != side {
                                 canvasSize = side
@@ -508,18 +509,38 @@ struct PracticeButton: View {
 
     var body: some View {
         Button { isShowingPractice = true } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "pencil.and.scribble")
-                    .font(.system(size: 15))
-                Text("Practice Writing")
-                    .font(.system(size: 15, weight: .medium))
+            HStack(spacing: 14) {
+                // Vermillion square icon
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(CJColors.vermillionDynamic)
+                    Image(systemName: "pencil")
+                        .font(.system(size: 18, weight: .light))
+                        .foregroundColor(.white)
+                }
+                .frame(width: 44, height: 44)
+
+                // Title + subtitle
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Practice writing")
+                        .font(Font.custom("Georgia", size: 16))
+                        .foregroundColor(CJColors.inkDynamic)
+                    Text("Trace on the grid · earn mastery")
+                        .font(.system(size: 13))
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                }
+
+                Spacer()
+
+                // Chevron
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .light))
+                    .foregroundColor(CJColors.inkFaintDynamic)
             }
-            .foregroundColor(CJColors.paperDynamic)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(CJColors.inkDynamic)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(14)
+            .cjCard(cornerRadius: 14)
         }
+        .buttonStyle(PlainButtonStyle())
         .sheet(isPresented: $isShowingPractice) {
             CharacterPracticeView(character: character)
                 .presentationBackground(CJColors.paperDynamic)
