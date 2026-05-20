@@ -53,6 +53,7 @@ struct TopicDetailView: View {
         .sheet(item: $selectedLesson) { lesson in
             LessonView(topic: topic, lesson: lesson)
                 .environmentObject(userProgress)
+                .presentationBackground(CJColors.paperDynamic)
         }
     }
 }

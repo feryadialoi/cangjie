@@ -71,6 +71,7 @@ struct LearnHomeView: View {
         .sheet(item: $selectedTopic) { topic in
             TopicDetailView(topic: topic)
                 .environmentObject(userProgress)
+                .presentationBackground(CJColors.paperDynamic)
         }
     }
 }

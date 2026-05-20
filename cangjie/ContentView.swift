@@ -87,8 +87,8 @@ struct ContentView: View {
             CameraRecognitionView()
                 .background(Color.black)
         }
-        .sheet(isPresented: $showingWiki) { WikiView() }
-        .sheet(isPresented: $showingSettings) { SettingsView() }
+        .sheet(isPresented: $showingWiki) { WikiView().presentationBackground(CJColors.paperDynamic) }
+        .sheet(isPresented: $showingSettings) { SettingsView().presentationBackground(CJColors.paperDynamic) }
     }
 
     @ViewBuilder

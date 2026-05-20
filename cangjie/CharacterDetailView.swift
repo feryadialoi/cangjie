@@ -520,6 +520,7 @@ struct PracticeButton: View {
         }
         .sheet(isPresented: $isShowingPractice) {
             CharacterPracticeView(character: character)
+                .presentationBackground(CJColors.paperDynamic)
         }
     }
 }
