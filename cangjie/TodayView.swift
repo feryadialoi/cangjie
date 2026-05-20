@@ -186,6 +186,7 @@ struct TodayView: View {
             .buttonStyle(PlainButtonStyle())
         }
         .padding(.horizontal, 24)
+        .padding(.bottom, 8)
     }
 
     // MARK: - Quick actions
@@ -196,15 +197,16 @@ struct TodayView: View {
             TodayQuickAction(icon: "pencil.and.scribble", label: "Practice", sub: "Trace today's")
         }
         .padding(.horizontal, 24)
-        .padding(.top, 24)
+        .padding(.top, 28)
     }
 
     // MARK: - Recent section
 
     private var recentSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             CJSectionHeader(label: "Recently Studied", marker: "§")
                 .padding(.horizontal, 24)
+                .padding(.top, 28)
 
             LazyVGrid(columns: [
                 GridItem(.flexible()),
@@ -245,9 +247,10 @@ struct TodayView: View {
     // MARK: - Collections
 
     private var collectionsSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             CJSectionHeader(label: "Collections", marker: "§")
                 .padding(.horizontal, 24)
+                .padding(.top, 28)
 
             VStack(spacing: 8) {
                 CollectionRow(
