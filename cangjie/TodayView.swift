@@ -13,6 +13,7 @@ struct TodayView: View {
     @State private var showingReview = false
     @State private var showingFlashcards = false
     @State private var showingListening = false
+    @State private var showingSentenceBuilder = false
     @AppStorage("dailyGoal") private var dailyGoal: Int = 20
     @AppStorage("dailyCardsReviewed") private var dailyCardsReviewed: Int = 0
     @AppStorage("dailyGoalDate") private var dailyGoalDate: String = ""
@@ -71,6 +72,10 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showingListening) {
             ListeningView()
+                .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingSentenceBuilder) {
+            SentenceBuilderView()
                 .presentationBackground(CJColors.paperDynamic)
         }
     }
@@ -328,6 +333,38 @@ struct TodayView: View {
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.inkDynamic)
                         Text("Hear the word, find the character")
+                            .font(.system(size: 13))
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .light))
+                        .foregroundColor(CJColors.inkFaintDynamic)
+                }
+                .padding(14)
+                .cjCard(cornerRadius: 14)
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            // Sentence builder row
+            Button { showingSentenceBuilder = true } label: {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(CJColors.paperDeepDynamic)
+                        Image(systemName: "text.word.spacing")
+                            .font(.system(size: 18, weight: .light))
+                            .foregroundColor(Color(light: Color(hex: "#9A6A1F"), dark: Color(hex: "#C49040")))
+                    }
+                    .frame(width: 44, height: 44)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sentence builder")
+                            .font(Font.custom("Georgia", size: 16))
+                            .foregroundColor(CJColors.inkDynamic)
+                        Text("Arrange tiles into sentences")
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
