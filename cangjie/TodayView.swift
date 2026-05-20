@@ -12,6 +12,7 @@ struct TodayView: View {
     @State private var selectedCharacter: ChineseCharacter?
     @State private var showingReview = false
     @State private var showingFlashcards = false
+    @State private var showingListening = false
 
     // Pick today's character deterministically by day-of-year
     private var todayCharacter: ChineseCharacter? {
@@ -58,6 +59,10 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showingFlashcards) {
             FlashcardView()
+                .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingListening) {
+            ListeningView()
                 .presentationBackground(CJColors.paperDynamic)
         }
     }
@@ -255,6 +260,38 @@ struct TodayView: View {
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.inkDynamic)
                         Text("Quick drill by HSK level")
+                            .font(.system(size: 13))
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .light))
+                        .foregroundColor(CJColors.inkFaintDynamic)
+                }
+                .padding(14)
+                .cjCard(cornerRadius: 14)
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            // Listening row
+            Button { showingListening = true } label: {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(CJColors.paperDeepDynamic)
+                        Image(systemName: "ear")
+                            .font(.system(size: 18, weight: .light))
+                            .foregroundColor(CJColors.mossDynamic)
+                    }
+                    .frame(width: 44, height: 44)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Listening drill")
+                            .font(Font.custom("Georgia", size: 16))
+                            .foregroundColor(CJColors.inkDynamic)
+                        Text("Hear the word, find the character")
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
