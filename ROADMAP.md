@@ -45,7 +45,7 @@
 ## Content & Learning
 
 - [x] Spaced repetition system (SRS) — SM-2 algorithm, persisted, Today tab entry, auto-add from lessons + manual add from character detail
-- [ ] Flashcard mode — quick drill on characters or words
+- [x] Flashcard mode — HSK level picker, flip animation, Again/Got it rating, Today tab entry
 - [ ] Listening comprehension — hear a phrase, pick the meaning
 - [ ] Daily lesson goals (5 / 10 / 15 min per day)
 - [ ] Radical browser — explore characters grouped by 部首
