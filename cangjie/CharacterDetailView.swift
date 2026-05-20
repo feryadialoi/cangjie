@@ -210,6 +210,37 @@ private func glyphSubpaths(for character: String, canvasSize: CGFloat) -> [Path]
     return subpaths
 }
 
+// MARK: - Corner ornaments (L-bracket corners for canvas card)
+
+private struct CornerOrnaments: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let arm: CGFloat = 10
+            let inset: CGFloat = 6
+            Canvas { ctx, _ in
+                let corners: [(CGPoint, Bool, Bool)] = [
+                    (CGPoint(x: inset, y: inset), false, false),      // TL
+                    (CGPoint(x: w - inset, y: inset), true, false),    // TR
+                    (CGPoint(x: w - inset, y: h - inset), true, true), // BR
+                    (CGPoint(x: inset, y: h - inset), false, true),    // BL
+                ]
+                for (origin, flipX, flipY) in corners {
+                    var p = Path()
+                    let xSign: CGFloat = flipX ? -1 : 1
+                    let ySign: CGFloat = flipY ? -1 : 1
+                    p.move(to: CGPoint(x: origin.x + xSign * arm, y: origin.y))
+                    p.addLine(to: origin)
+                    p.addLine(to: CGPoint(x: origin.x, y: origin.y + ySign * arm))
+                    ctx.stroke(p, with: .color(CJColors.vermillionDynamic.opacity(0.7)),
+                               style: StrokeStyle(lineWidth: 1, lineCap: .square))
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Stroke order
 
 struct StrokeOrderSection: View {
@@ -231,7 +262,7 @@ struct StrokeOrderSection: View {
                     withAnimation { showingStrokes.toggle() }
                     if !showingStrokes { reset() }
                 }
-                .font(.system(size: 13))
+                .font(Font.custom("Georgia", size: 13).italic())
                 .foregroundColor(CJColors.vermillionDynamic)
             }
 
@@ -290,6 +321,7 @@ struct StrokeOrderSection: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .overlay(RoundedRectangle(cornerRadius: 14)
                             .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+                        .overlay(CornerOrnaments())
                         .onAppear {
                             if canvasSize != side {
                                 canvasSize = side
@@ -305,40 +337,67 @@ struct StrokeOrderSection: View {
                         : ""
                     if !strokeName.isEmpty {
                         Text("Stroke \(revealedCount): \(strokeName)")
-                            .font(.system(size: 13))
+                            .font(Font.custom("Georgia", size: 13).italic())
                             .foregroundColor(CJColors.inkMidDynamic)
                     }
 
                     // Playback controls
-                    HStack(spacing: 28) {
+                    HStack(spacing: 20) {
+                        // Reset — ghost 36×36
                         Button { reset() } label: {
                             Image(systemName: "arrow.counterclockwise")
-                                .font(.system(size: 18))
-                                .foregroundColor(CJColors.inkMuteDynamic)
+                                .font(.system(size: 15, weight: .light))
+                                .foregroundColor(CJColors.inkMidDynamic)
+                                .frame(width: 36, height: 36)
+                                .background(Color.clear)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                         }
+
+                        // Prev — ghost 36×36
                         Button {
                             stopPlayback()
                             if revealedCount > 0 { revealedCount -= 1 }
                         } label: {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 18))
-                                .foregroundColor(revealedCount > 0 ? CJColors.inkDynamic : CJColors.inkFaintDynamic)
+                                .font(.system(size: 15, weight: .light))
+                                .foregroundColor(revealedCount > 0 ? CJColors.inkMidDynamic : CJColors.inkFaintDynamic)
+                                .frame(width: 36, height: 36)
+                                .background(Color.clear)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(
+                                    revealedCount > 0 ? CJColors.ruleDynamic : CJColors.ruleDynamic.opacity(0.4),
+                                    lineWidth: 0.5))
                         }
                         .disabled(revealedCount == 0)
 
+                        // Play/Pause — filled 44×44
                         Button { isPlaying ? stopPlayback() : startPlayback() } label: {
-                            Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                                .font(.system(size: 34))
-                                .foregroundColor(CJColors.vermillionDynamic)
+                            ZStack {
+                                Circle()
+                                    .fill(CJColors.inkDynamic)
+                                Image(systemName: isPlaying ? "pause" : "play.fill")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(CJColors.paperDynamic)
+                                    .offset(x: isPlaying ? 0 : 1)
+                            }
+                            .frame(width: 44, height: 44)
                         }
 
+                        // Next — ghost 36×36
                         Button {
                             stopPlayback()
                             if revealedCount < subpaths.count { revealedCount += 1 }
                         } label: {
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 18))
-                                .foregroundColor(revealedCount < subpaths.count ? CJColors.inkDynamic : CJColors.inkFaintDynamic)
+                                .font(.system(size: 15, weight: .light))
+                                .foregroundColor(revealedCount < subpaths.count ? CJColors.inkMidDynamic : CJColors.inkFaintDynamic)
+                                .frame(width: 36, height: 36)
+                                .background(Color.clear)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(
+                                    revealedCount < subpaths.count ? CJColors.ruleDynamic : CJColors.ruleDynamic.opacity(0.4),
+                                    lineWidth: 0.5))
                         }
                         .disabled(revealedCount >= subpaths.count)
                     }

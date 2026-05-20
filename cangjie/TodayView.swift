@@ -55,17 +55,10 @@ struct TodayView: View {
 
     private var masthead: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(dateString.uppercased())
-                    .font(.system(size: 10, weight: .regular))
-                    .kerning(2.5)
-                    .foregroundColor(CJColors.inkMuteDynamic)
-                Spacer()
-                Text("Vol. Ⅷ")
-                    .font(.system(size: 10, weight: .regular))
-                    .kerning(2.5)
-                    .foregroundColor(CJColors.inkMuteDynamic)
-            }
+            Text(dateString.uppercased())
+                .font(.system(size: 10, weight: .regular))
+                .kerning(2.5)
+                .foregroundColor(CJColors.inkMuteDynamic)
 
             HStack(alignment: .lastTextBaseline, spacing: 0) {
                 Text("Cangjie")

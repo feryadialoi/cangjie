@@ -4,10 +4,11 @@
 //
 
 import SwiftUI
+import Combine
 
 enum LibraryMode: String, CaseIterable {
-    case characters = "字表"
-    case words      = "词汇表"
+    case characters = "Characters"
+    case words      = "Words"
 }
 
 struct CharacterLibraryView: View {
@@ -17,28 +18,47 @@ struct CharacterLibraryView: View {
 
     @State private var mode: LibraryMode = .characters
     @State private var searchText = ""
+    @State private var debouncedSearch = ""
     @State private var selectedHSK: Int? = nil
     @State private var selectedCharacter: ChineseCharacter?
     @State private var selectedWord: ChineseWord?
-    @State private var showingWiki = false
-    @State private var showingSettings = false
+    @State private var searchDebounce: AnyCancellable?
+
+    // Cached results — only recomputed when debouncedSearch or selectedHSK changes
+    @State private var filteredCharacters: [ChineseCharacter] = []
+    @State private var filteredWords: [ChineseWord] = []
 
     private var availableHSKLevels: [Int] { Array(1...6) + [7] }
 
-    private var filteredCharacters: [ChineseCharacter] {
-        var list = searchText.isEmpty ? database.characters : database.searchCharacters(by: searchText)
-        if let hsk = selectedHSK { list = list.filter { $0.hskLevel == hsk } }
-        return list
-    }
-
-    private var filteredWords: [ChineseWord] {
-        var list = searchText.isEmpty ? database.words : database.searchWords(by: searchText)
-        if let hsk = selectedHSK { list = list.filter { $0.hskLevel == hsk } }
-        return list
-    }
-
     private var entryCount: Int {
         mode == .characters ? filteredCharacters.count : filteredWords.count
+    }
+
+    private func applyFilters() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let chars: [ChineseCharacter]
+            if debouncedSearch.isEmpty {
+                chars = selectedHSK == nil ? database.characters
+                    : database.characters.filter { $0.hskLevel == selectedHSK }
+            } else {
+                let results = database.searchCharacters(by: debouncedSearch)
+                chars = selectedHSK == nil ? results : results.filter { $0.hskLevel == selectedHSK }
+            }
+
+            let words: [ChineseWord]
+            if debouncedSearch.isEmpty {
+                words = selectedHSK == nil ? database.words
+                    : database.words.filter { $0.hskLevel == selectedHSK }
+            } else {
+                let results = database.searchWords(by: debouncedSearch)
+                words = selectedHSK == nil ? results : results.filter { $0.hskLevel == selectedHSK }
+            }
+
+            DispatchQueue.main.async {
+                filteredCharacters = chars
+                filteredWords = words
+            }
+        }
     }
 
     var body: some View {
@@ -59,8 +79,20 @@ struct CharacterLibraryView: View {
             }
         }
         .background(CJColors.paperDynamic.ignoresSafeArea())
-        .sheet(isPresented: $showingWiki) { WikiView() }
-        .sheet(isPresented: $showingSettings) { SettingsView() }
+        .onAppear { applyFilters() }
+        .onChange(of: database.characters) { _ in applyFilters() }
+        .onChange(of: selectedHSK) { _ in applyFilters() }
+        .onChange(of: debouncedSearch) { _ in applyFilters() }
+        .onChange(of: searchText) { text in
+            searchDebounce?.cancel()
+            if text.isEmpty {
+                debouncedSearch = ""
+            } else {
+                searchDebounce = Just(text)
+                    .delay(for: .milliseconds(300), scheduler: DispatchQueue.main)
+                    .sink { debouncedSearch = $0 }
+            }
+        }
         .sheet(item: $selectedWord) { word in
             NavigationView {
                 WordDetailView(word: word, speechSynthesizer: speechSynthesizer)
@@ -79,29 +111,15 @@ struct CharacterLibraryView: View {
 
     private var libraryHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .bottom) {
-                Text("Library")
-                    .font(Font.custom("Georgia", size: 38))
-                    .kerning(-0.5)
-                    .foregroundColor(CJColors.inkDynamic)
-                Spacer()
-                Menu {
-                    Button { showingWiki = true } label: {
-                        Label("Wiki", systemImage: "book.pages")
-                    }
-                    Button { showingSettings = true } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.title3)
-                        .foregroundColor(CJColors.inkMidDynamic)
-                }
-            }
+            Text("Library")
+                .font(Font.custom("Georgia", size: 38))
+                .kerning(-0.5)
+                .foregroundColor(CJColors.inkDynamic)
             Text("\(entryCount) entries · sorted by level")
                 .font(Font.custom("Georgia", size: 13).italic())
                 .foregroundColor(CJColors.inkMuteDynamic)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.top, 16)
         .padding(.bottom, 10)
@@ -158,7 +176,7 @@ struct CharacterLibraryView: View {
                             .foregroundColor(CJColors.inkFaintDynamic)
                     }
                 if !searchText.isEmpty {
-                    Button { searchText = "" } label: {
+                    Button { searchText = ""; debouncedSearch = "" } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
@@ -178,7 +196,7 @@ struct CharacterLibraryView: View {
                         selectedHSK = nil
                     }
                     ForEach(availableHSKLevels, id: \.self) { level in
-                        let label = level == 7 ? "HSK 7" : "HSK \(level)"
+                        let label = level == 7 ? "HSK 7-9" : "HSK \(level)"
                         HSKFilterPill(
                             title: label,
                             isSelected: selectedHSK == level,

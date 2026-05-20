@@ -2,154 +2,408 @@
 //  CameraRecognitionView.swift
 //  cangjie
 //
-//  Created by Feryadi on 17/05/26.
-//
 
 import SwiftUI
-import VisionKit
 import Vision
 import AVFoundation
 import Combine
 
 struct CameraRecognitionView: View {
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var cameraViewModel = CameraViewModel()
     @StateObject private var speechSynthesizer = ChineseSpeechSynthesizer()
+    @ObservedObject private var database = ChineseCharacterDatabase.shared
+
     @State private var recognizedCharacters: [RecognitionResult] = []
     @State private var selectedCharacter: ChineseCharacter?
-    @State private var isShowingCharacterDetail = false
-    
+    @State private var pickedResult: RecognitionResult?
+
     var body: some View {
-        NavigationView {
-            GeometryReader { geometry in
-                ZStack {
-                    // Camera View
-                    CameraPreviewView(session: cameraViewModel.session)
-                        .ignoresSafeArea()
-                    
-                    // Recognition overlay
-                    ForEach(recognizedCharacters) { result in
-                        RecognitionOverlay(result: result, frameSize: geometry.size)
-                            .onTapGesture {
-                                selectedCharacter = result.character
-                                isShowingCharacterDetail = true
-                                speechSynthesizer.speak(result.character.character)
-                            }
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                // ── Dark camera background ──────────────────────────────
+                Color.black.ignoresSafeArea()
+                CameraPreviewView(session: cameraViewModel.session)
+                    .ignoresSafeArea()
+
+                // Faint hanzi watermark
+                Text("月山水")
+                    .font(CJFont.hanLarge(220))
+                    .foregroundColor(Color.white.opacity(0.06))
+                    .allowsHitTesting(false)
+
+                // ── Viewfinder corners ──────────────────────────────────
+                let vfPadH: CGFloat = geo.size.width * 0.08
+                let vfTop:  CGFloat = geo.size.height * 0.20
+                let vfBot:  CGFloat = geo.size.height * 0.34
+                ViewfinderCorners()
+                    .frame(width: geo.size.width - vfPadH * 2,
+                           height: geo.size.height - vfTop - vfBot)
+                    .position(x: geo.size.width / 2,
+                              y: vfTop + (geo.size.height - vfTop - vfBot) / 2)
+
+                // ── Detection overlays ──────────────────────────────────
+                ForEach(recognizedCharacters) { result in
+                    DetectionBox(
+                        result: result,
+                        frameSize: geo.size,
+                        isPicked: pickedResult?.id == result.id
+                    )
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            pickedResult = result
+                        }
+                        speechSynthesizer.speak(result.character.character)
                     }
-                    
-                    // Controls overlay
-                    VStack {
+                }
+
+                // ── Top bar ─────────────────────────────────────────────
+                VStack {
+                    HStack {
+                        // X button
+                        ScanGhostButton {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 15, weight: .medium))
+                        } onTap: {
+                            dismiss()
+                        }
                         Spacer()
-                        
-                        HStack {
-                            // Flash toggle
-                            Button(action: { cameraViewModel.toggleFlash() }) {
-                                Image(systemName: cameraViewModel.isFlashOn ? "bolt.fill" : "bolt.slash.fill")
-                                    .font(.title2)
-                                    .foregroundColor(.white)
-                                    .padding()
-                                    .background(Color.black.opacity(0.6))
-                                    .clipShape(Circle())
+                        // Status pill
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(Color(hex: "#E5604E"))
+                                .frame(width: 6, height: 6)
+                                .shadow(color: Color(hex: "#E5604E"), radius: 4)
+                            Text("SCANNING · \(recognizedCharacters.count) FOUND")
+                                .font(.system(size: 10, weight: .semibold))
+                                .kerning(1.8)
+                                .foregroundColor(Color(hex: "#E5DCC6"))
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(Color(hex: "#14100A").opacity(0.65))
+                        .clipShape(Capsule())
+                        Spacer()
+                        // Flash button
+                        ScanGhostButton {
+                            Image(systemName: cameraViewModel.isFlashOn ? "bolt.fill" : "bolt")
+                                .font(.system(size: 15, weight: .medium))
+                        } onTap: {
+                            cameraViewModel.toggleFlash()
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 56)
+                    Spacer()
+                }
+
+                // ── Bottom sheet ────────────────────────────────────────
+                BottomSheet(
+                    results: recognizedCharacters,
+                    pickedResult: pickedResult,
+                    speechSynthesizer: speechSynthesizer,
+                    onPick: { pickedResult = $0 },
+                    onOpenDetail: { selectedCharacter = $0 }
+                )
+            }
+        }
+        .ignoresSafeArea()
+        .onAppear {
+            cameraViewModel.startSession()
+            cameraViewModel.onTextRecognized = { results in
+                recognizedCharacters = results
+                if pickedResult != nil,
+                   !results.contains(where: { $0.id == pickedResult?.id }) {
+                    pickedResult = nil
+                }
+            }
+        }
+        .onDisappear { cameraViewModel.stopSession() }
+        .sheet(item: $selectedCharacter) { character in
+            NavigationView {
+                CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
+            }
+            .presentationBackground(CJColors.paperDynamic)
+        }
+    }
+}
+
+// MARK: - Viewfinder corner brackets
+
+private struct ViewfinderCorners: View {
+    var body: some View {
+        GeometryReader { geo in
+            let len: CGFloat = 24
+            let thick: CGFloat = 2
+            let c = Color.white.opacity(0.85)
+            ZStack {
+                // TL
+                CornerBracket(len: len, thick: thick, color: c)
+                    .position(x: 0, y: 0)
+                // TR
+                CornerBracket(len: len, thick: thick, color: c)
+                    .rotationEffect(.degrees(90))
+                    .position(x: geo.size.width, y: 0)
+                // BR
+                CornerBracket(len: len, thick: thick, color: c)
+                    .rotationEffect(.degrees(180))
+                    .position(x: geo.size.width, y: geo.size.height)
+                // BL
+                CornerBracket(len: len, thick: thick, color: c)
+                    .rotationEffect(.degrees(270))
+                    .position(x: 0, y: geo.size.height)
+            }
+        }
+    }
+}
+
+private struct CornerBracket: View {
+    let len: CGFloat
+    let thick: CGFloat
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, _ in
+            var p = Path()
+            p.move(to: CGPoint(x: len, y: 0))
+            p.addLine(to: CGPoint(x: 0, y: 0))
+            p.addLine(to: CGPoint(x: 0, y: len))
+            ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: thick, lineCap: .square))
+        }
+        .frame(width: len, height: len)
+    }
+}
+
+// MARK: - Detection box
+
+private struct DetectionBox: View {
+    let result: RecognitionResult
+    let frameSize: CGSize
+    let isPicked: Bool
+
+    private var box: CGRect {
+        let b = result.boundingBox
+        return CGRect(
+            x: b.minX * frameSize.width,
+            y: (1 - b.maxY) * frameSize.height,
+            width: b.width * frameSize.width,
+            height: b.height * frameSize.height
+        )
+    }
+
+    var body: some View {
+        let borderColor = isPicked ? Color(hex: "#E5604E") : Color.white.opacity(0.7)
+
+        ZStack(alignment: .topLeading) {
+            // Detection rectangle
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(borderColor, lineWidth: isPicked ? 1.5 : 1)
+                .shadow(color: isPicked ? Color(hex: "#E5604E").opacity(0.4) : .clear, radius: 8)
+
+            // Confidence bottom-right
+            Text("\(Int(result.confidence * 100))%")
+                .font(.system(size: 9, design: .monospaced))
+                .foregroundColor(Color(hex: "#E5DCC6").opacity(0.7))
+                .padding(4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .frame(width: box.width, height: box.height)
+        .position(x: box.midX, y: box.midY)
+        .overlay(alignment: .top) {
+            // Pinyin tag floating above box
+            Text(result.character.pinyin)
+                .font(Font.custom("Georgia", size: 12).italic())
+                .foregroundColor(Color(hex: "#F4EEDF"))
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(
+                    isPicked
+                        ? Color(hex: "#E5604E")
+                        : Color(hex: "#14100A").opacity(0.85)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4)
+                        .strokeBorder(Color.white.opacity(0.15), lineWidth: 0.5)
+                )
+                .offset(y: -(box.minY) - 28 + box.minY - box.minY)
+                .position(x: box.midX, y: box.minY - 16)
+        }
+    }
+}
+
+// MARK: - Bottom sheet
+
+private struct BottomSheet: View {
+    let results: [RecognitionResult]
+    let pickedResult: RecognitionResult?
+    let speechSynthesizer: ChineseSpeechSynthesizer
+    let onPick: (RecognitionResult) -> Void
+    let onOpenDetail: (ChineseCharacter) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Handle
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color(hex: "#3C3228").opacity(0.3))
+                .frame(width: 36, height: 4)
+                .padding(.top, 14)
+                .padding(.bottom, 14)
+
+            if let picked = pickedResult {
+                // Detail result
+                PickedCharacterView(
+                    result: picked,
+                    speechSynthesizer: speechSynthesizer,
+                    onOpenDetail: onOpenDetail
+                )
+                .padding(.horizontal, 22)
+                .padding(.bottom, 32)
+            } else {
+                // Tap prompt + character grid
+                VStack(spacing: 12) {
+                    Text("DETECTED · TAP A CHARACTER ABOVE")
+                        .font(.system(size: 10, weight: .regular))
+                        .kerning(2.2)
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 24)
+
+                    HStack(spacing: 10) {
+                        ForEach(results.prefix(4)) { result in
+                            Button { onPick(result) } label: {
+                                VStack(spacing: 6) {
+                                    Text(result.character.character)
+                                        .font(CJFont.hanLarge(40))
+                                        .foregroundColor(CJColors.inkDynamic)
+                                    PinyinText(text: result.character.pinyin, size: 12)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(CJColors.paperCardDynamic)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                                )
                             }
-                            
-                            Spacer()
-                            
-                            // Capture button
-                            Button(action: { cameraViewModel.capturePhoto() }) {
-                                Circle()
-                                    .stroke(Color.white, lineWidth: 4)
-                                    .frame(width: 70, height: 70)
+                            .buttonStyle(PlainButtonStyle())
+                        }
+
+                        if results.isEmpty {
+                            // Placeholder while no results
+                            ForEach(0..<3, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(CJColors.paperCardDynamic)
                                     .overlay(
-                                        Circle()
-                                            .fill(Color.white)
-                                            .frame(width: 60, height: 60)
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
                                     )
-                            }
-                            
-                            Spacer()
-                            
-                            // Camera switch
-                            Button(action: { cameraViewModel.switchCamera() }) {
-                                Image(systemName: "camera.rotate")
-                                    .font(.title2)
-                                    .foregroundColor(.white)
-                                    .padding()
-                                    .background(Color.black.opacity(0.6))
-                                    .clipShape(Circle())
+                                    .frame(height: 80)
+                                    .frame(maxWidth: .infinity)
                             }
                         }
-                        .padding(.horizontal, 30)
-                        .padding(.bottom, 30)
                     }
-                }
-            }
-            .navigationTitle("Character Recognition")
-            .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                cameraViewModel.startSession()
-                cameraViewModel.onTextRecognized = { results in
-                    recognizedCharacters = results
-                }
-            }
-            .onDisappear {
-                cameraViewModel.stopSession()
-            }
-            .sheet(isPresented: $isShowingCharacterDetail) {
-                if let character = selectedCharacter {
-                    NavigationView {
-                        CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
+                    .padding(.horizontal, 18)
+
+                    // Recent row
+                    HStack(spacing: 10) {
+                        Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
+                            .font(.system(size: 13, weight: .light))
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                        Text("Recent: 茶, 山水, 永远…")
+                            .font(Font.custom("Georgia", size: 13).italic())
+                            .foregroundColor(CJColors.inkMidDynamic)
+                        Spacer()
                     }
-                    .presentationBackground(Color(UIColor.systemGroupedBackground))
+                    .padding(.horizontal, 22).padding(.vertical, 12)
+                    .background(CJColors.paperCardDynamic)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+                    .padding(.horizontal, 18)
+                }
+                .padding(.bottom, 32)
+            }
+        }
+        .background(CJColors.paperDynamic)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: -4)
+    }
+}
+
+// MARK: - Picked character detail
+
+private struct PickedCharacterView: View {
+    let result: RecognitionResult
+    let speechSynthesizer: ChineseSpeechSynthesizer
+    let onOpenDetail: (ChineseCharacter) -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 16) {
+                // Large hanzi
+                Text(result.character.character)
+                    .font(CJFont.hanLarge(64))
+                    .foregroundColor(CJColors.inkDynamic)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    PinyinText(text: result.character.pinyin, size: 20)
+                    Text(result.character.meaning)
+                        .font(Font.custom("Georgia", size: 14).italic())
+                        .foregroundColor(CJColors.inkSoftDynamic)
+                        .lineLimit(2)
+                    HSKBadge(level: result.character.hskLevel)
+                }
+
+                Spacer()
+
+                SpeakerButton(action: { speechSynthesizer.speak(result.character.character) }, size: 40)
+            }
+
+            HStack(spacing: 10) {
+                Button { onOpenDetail(result.character) } label: {
+                    Text("Open entry")
+                        .font(Font.custom("Georgia", size: 14))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+                        .background(CJColors.vermillionDynamic)
+                        .clipShape(Capsule())
+                }
+
+                Button {} label: {
+                    Text("Save")
+                        .font(Font.custom("Georgia", size: 14))
+                        .foregroundColor(CJColors.inkDynamic)
+                        .padding(.horizontal, 20).padding(.vertical, 12)
+                        .background(Color.clear)
+                        .clipShape(Capsule())
+                        .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                 }
             }
         }
     }
 }
 
-struct RecognitionOverlay: View {
-    let result: RecognitionResult
-    let frameSize: CGSize
-    
+// MARK: - Ghost button for scan overlay
+
+private struct ScanGhostButton<Content: View>: View {
+    let content: () -> Content
+    var onTap: (() -> Void)? = nil
+
     var body: some View {
-        let adjustedBox = adjustBoundingBox(result.boundingBox, for: frameSize)
-        
-        RoundedRectangle(cornerRadius: 8)
-            .stroke(Color.red, lineWidth: 2)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.red.opacity(0.2))
-            )
-            .frame(width: adjustedBox.width, height: adjustedBox.height)
-            .position(x: adjustedBox.midX, y: adjustedBox.midY)
-            .overlay(
-                VStack {
-                    Text(result.character.character)
-                        .font(.title2)
-                        .bold()
-                        .foregroundColor(.white)
-                    Text(result.character.pinyin)
-                        .font(.caption)
-                        .foregroundColor(.white)
-                    Text(String(format: "%.0f%%", result.confidence * 100))
-                        .font(.caption2)
-                        .foregroundColor(.white)
-                }
-                .padding(4)
-                .background(Color.black.opacity(0.8))
-                .cornerRadius(6)
-                .position(x: adjustedBox.midX, y: adjustedBox.minY - 20)
-            )
-    }
-    
-    private func adjustBoundingBox(_ box: CGRect, for size: CGSize) -> CGRect {
-        // Convert Vision coordinate system to SwiftUI coordinate system
-        let x = box.minX * size.width
-        let y = (1 - box.maxY) * size.height
-        let width = box.width * size.width
-        let height = box.height * size.height
-        
-        return CGRect(x: x, y: y, width: width, height: height)
+        Button(action: { onTap?() }) {
+            content()
+                .foregroundColor(Color(hex: "#F4EEDF"))
+                .frame(width: 38, height: 38)
+                .background(Color(hex: "#14100A").opacity(0.65))
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.1), lineWidth: 0.5))
+        }
     }
 }
+
+// MARK: - Camera preview
 
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
@@ -170,6 +424,8 @@ final class PreviewUIView: UIView {
     var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
 }
 
+// MARK: - Camera view model
+
 @MainActor
 class CameraViewModel: NSObject, ObservableObject {
     private(set) var session = AVCaptureSession()
@@ -189,53 +445,19 @@ class CameraViewModel: NSObject, ObservableObject {
             await self.setupCamera()
         }
     }
-    
-    func stopSession() {
-        session.stopRunning()
-    }
-    
+
+    func stopSession() { session.stopRunning() }
+
     func toggleFlash() {
         isFlashOn.toggle()
-        updateFlashMode()
+        guard let device = session.inputs
+            .compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first,
+              device.hasTorch else { return }
+        try? device.lockForConfiguration()
+        device.torchMode = isFlashOn ? .on : .off
+        device.unlockForConfiguration()
     }
-    
-    func switchCamera() {
-        // Implementation for switching between front and back camera
-        session.beginConfiguration()
-        
-        guard let currentInput = session.inputs.first as? AVCaptureDeviceInput else {
-            session.commitConfiguration()
-            return
-        }
-        
-        session.removeInput(currentInput)
-        
-        let newDevice: AVCaptureDevice?
-        if currentInput.device.position == .back {
-            newDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
-        } else {
-            newDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
-        }
-        
-        guard let device = newDevice,
-              let newInput = try? AVCaptureDeviceInput(device: device) else {
-            session.addInput(currentInput)
-            session.commitConfiguration()
-            return
-        }
-        
-        session.addInput(newInput)
-        session.commitConfiguration()
-    }
-    
-    func capturePhoto() {
-        let settings = AVCapturePhotoSettings()
-        if isFlashOn {
-            settings.flashMode = .on
-        }
-        photoOutput.capturePhoto(with: settings, delegate: self)
-    }
-    
+
     private func setupCamera() async {
         let granted = await requestCameraPermission()
         guard granted else { return }
@@ -245,8 +467,7 @@ class CameraViewModel: NSObject, ObservableObject {
 
         guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let cameraInput = try? AVCaptureDeviceInput(device: camera) else {
-            session.commitConfiguration()
-            return
+            session.commitConfiguration(); return
         }
 
         if session.canAddInput(cameraInput) { session.addInput(cameraInput) }
@@ -257,35 +478,17 @@ class CameraViewModel: NSObject, ObservableObject {
 
         session.commitConfiguration()
         session.startRunning()
-
         await MainActor.run { self.isReady = true }
     }
-    
+
     private nonisolated func requestCameraPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             switch AVCaptureDevice.authorizationStatus(for: .video) {
-            case .authorized:
-                continuation.resume(returning: true)
+            case .authorized: continuation.resume(returning: true)
             case .notDetermined:
-                AVCaptureDevice.requestAccess(for: .video) { granted in
-                    continuation.resume(returning: granted)
-                }
-            default:
-                continuation.resume(returning: false)
+                AVCaptureDevice.requestAccess(for: .video) { continuation.resume(returning: $0) }
+            default: continuation.resume(returning: false)
             }
-        }
-    }
-    
-    private func updateFlashMode() {
-        guard let device = session.inputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first,
-              device.hasTorch else { return }
-        
-        do {
-            try device.lockForConfiguration()
-            device.torchMode = isFlashOn ? .on : .off
-            device.unlockForConfiguration()
-        } catch {
-            print("Error updating flash mode: \(error)")
         }
     }
 }
@@ -293,9 +496,7 @@ class CameraViewModel: NSObject, ObservableObject {
 extension CameraViewModel: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         textRecognizer.recognizeText(in: sampleBuffer) { [weak self] results in
-            DispatchQueue.main.async {
-                self?.onTextRecognized?(results)
-            }
+            DispatchQueue.main.async { self?.onTextRecognized?(results) }
         }
     }
 }
@@ -304,16 +505,8 @@ extension CameraViewModel: AVCapturePhotoCaptureDelegate {
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         guard let imageData = photo.fileDataRepresentation(),
               let uiImage = UIImage(data: imageData) else { return }
-        
-        // Process captured image for more detailed text recognition
         textRecognizer.recognizeTextInImage(uiImage) { [weak self] results in
-            DispatchQueue.main.async {
-                self?.onTextRecognized?(results)
-            }
+            DispatchQueue.main.async { self?.onTextRecognized?(results) }
         }
     }
-}
-
-#Preview {
-    CameraRecognitionView()
 }

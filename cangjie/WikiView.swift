@@ -952,45 +952,62 @@ struct WikiSectionView: View {
         VStack(alignment: .leading, spacing: 10) {
             CJSectionHeader(label: section.heading, marker: "§")
 
+            // Content text — paperCard box with indented body text
             if !section.content.isEmpty {
                 Text(section.content)
                     .font(Font.custom("Georgia", size: 15))
                     .foregroundColor(CJColors.inkSoftDynamic)
+                    .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cjCard(cornerRadius: 14)
             }
 
+            // Items — single card, hairline dividers between rows
             if !section.items.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(section.items) { item in
-                        HStack(alignment: .top, spacing: 10) {
-                            Text(item.label)
-                                .font(.caption).bold()
-                                .foregroundColor(CJColors.inkDynamic)
-                                .fixedSize(horizontal: true, vertical: false)
-                            Text(item.description)
-                                .font(Font.custom("Georgia", size: 13).italic())
-                                .foregroundColor(CJColors.inkMidDynamic)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let text = item.speakable {
-                                Spacer()
-                                Button {
-                                    speech.speak(text)
-                                } label: {
-                                    Image(systemName: "speaker.wave.2.fill")
-                                        .font(.caption)
-                                        .foregroundColor(CJColors.inkFaintDynamic)
-                                }
-                            }
+                VStack(spacing: 0) {
+                    ForEach(Array(section.items.enumerated()), id: \.element.id) { idx, item in
+                        WikiItemRow(item: item, speech: speech)
+                        if idx < section.items.count - 1 {
+                            HairlineRule()
+                                .padding(.leading, 16)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(CJColors.paperDeepDynamic)
-                        .clipShape(RoundedRectangle(cornerRadius: 7))
                     }
                 }
+                .cjCard(cornerRadius: 14)
             }
         }
+    }
+}
+
+private struct WikiItemRow: View {
+    let item: WikiItem
+    let speech: ChineseSpeechSynthesizer
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                // Label — larger, ink, serif
+                Text(item.label)
+                    .font(Font.custom("Georgia", size: 17))
+                    .foregroundColor(CJColors.inkDynamic)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Description — italic, inkMid
+                if !item.description.isEmpty {
+                    Text(item.description)
+                        .font(Font.custom("Georgia", size: 13).italic())
+                        .foregroundColor(CJColors.inkMidDynamic)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer()
+            if let text = item.speakable {
+                SpeakerButton(action: { speech.speak(text) }, size: 30)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
     }
 }
 

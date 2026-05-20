@@ -16,88 +16,108 @@ struct HandwritingView: View {
     @State private var isRecognizing = false
     @State private var selectedCharacter: ChineseCharacter?
     @State private var showingCharacterDetail = false
-    
+
     var body: some View {
-        VStack(spacing: 0) {
-            Text("Handwriting")
-                .font(.largeTitle).bold()
+        ZStack {
+            CJColors.paperDynamic.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Page title
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Write")
+                        .font(Font.custom("Georgia", size: 38))
+                        .foregroundColor(CJColors.inkDynamic)
+                    Text("Draw a character to recognize it")
+                        .font(Font.custom("Georgia", size: 13).italic())
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
-                .padding(.bottom, 4)
+                .padding(.bottom, 16)
 
-            VStack(spacing: 0) {
-                // Canvas area
-                CanvasView(canvasView: $canvasView, onDrawingChanged: analyzeDrawing)
+                VStack(spacing: 16) {
+                    // Canvas area
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(CJColors.paperDeepDynamic)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                            )
+
+                        // Rice grid overlay
+                        RiceGridOverlay()
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                        CanvasView(canvasView: $canvasView, onDrawingChanged: analyzeDrawing)
+                    }
                     .frame(maxWidth: .infinity)
                     .frame(height: 300)
-                    .background(Color(UIColor.systemGray6))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                    )
-                    .padding()
-                
-                // Recognition results
-                if isRecognizing {
-                    ProgressView("Recognizing...")
-                        .padding()
-                } else if !recognizedCharacters.isEmpty {
-                    RecognitionResultsView(
-                        characters: recognizedCharacters,
-                        onCharacterSelected: { character in
-                            selectedCharacter = character
-                            showingCharacterDetail = true
+                    .padding(.horizontal, 16)
+
+                    // Recognition results
+                    if isRecognizing {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .tint(CJColors.inkMidDynamic)
+                            Text("Recognizing…")
+                                .font(Font.custom("Georgia", size: 13).italic())
+                                .foregroundColor(CJColors.inkMidDynamic)
                         }
-                    )
-                } else if !recognizedText.isEmpty {
-                    Text("Recognized: \(recognizedText)")
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.yellow.opacity(0.2))
+                        .padding(.vertical, 8)
+                    } else if !recognizedCharacters.isEmpty {
+                        RecognitionResultsView(
+                            characters: recognizedCharacters,
+                            onCharacterSelected: { character in
+                                selectedCharacter = character
+                                showingCharacterDetail = true
+                            }
                         )
-                        .padding(.horizontal)
-                }
-                
-                Spacer()
-                
-                // Controls
-                ControlsSection(
-                    canvasView: $canvasView,
-                    onClear: clearCanvas,
-                    onAnalyze: { analyzeDrawing() }
-                )
-            }
-            .sheet(isPresented: $showingCharacterDetail) {
-                if let character = selectedCharacter {
-                    NavigationView {
-                        CharacterDetailView(
-                            character: character,
-                            speechSynthesizer: ChineseSpeechSynthesizer()
-                        )
+                    } else if !recognizedText.isEmpty {
+                        Text("Recognized: \(recognizedText)")
+                            .font(Font.custom("Georgia", size: 13).italic())
+                            .foregroundColor(CJColors.inkMidDynamic)
+                            .padding(.horizontal, 16)
                     }
-                    .presentationBackground(Color(UIColor.systemGroupedBackground))
+
+                    Spacer()
+
+                    // Controls
+                    ControlsSection(
+                        canvasView: $canvasView,
+                        onClear: clearCanvas,
+                        onAnalyze: { analyzeDrawing() }
+                    )
                 }
             }
         }
+        .sheet(item: $selectedCharacter) { character in
+            NavigationView {
+                CharacterDetailView(
+                    character: character,
+                    speechSynthesizer: ChineseSpeechSynthesizer()
+                )
+            }
+            .presentationBackground(CJColors.paperDynamic)
+        }
     }
-    
+
     private func clearCanvas() {
         canvasView.drawing = PKDrawing()
         recognizedText = ""
         recognizedCharacters = []
     }
-    
+
     private func analyzeDrawing() {
         guard !canvasView.drawing.strokes.isEmpty else { return }
-        
+
         isRecognizing = true
-        
+
         handwritingRecognizer.recognizeDrawing(canvasView.drawing) { result in
             DispatchQueue.main.async {
                 self.isRecognizing = false
-                
+
                 switch result {
                 case .success(let text):
                     self.recognizedText = text
@@ -109,11 +129,11 @@ struct HandwritingView: View {
             }
         }
     }
-    
+
     private func findMatchingCharacters(for text: String) {
         let database = ChineseCharacterDatabase.shared
         recognizedCharacters = []
-        
+
         for char in text {
             if let character = database.findCharacter(String(char)) {
                 recognizedCharacters.append(character)
@@ -122,10 +142,30 @@ struct HandwritingView: View {
     }
 }
 
+// MARK: - Rice grid overlay (4-quadrant dashed lines)
+
+private struct RiceGridOverlay: View {
+    var body: some View {
+        Canvas { ctx, size in
+            var p = Path()
+            // Vertical center
+            p.move(to: CGPoint(x: size.width / 2, y: 8))
+            p.addLine(to: CGPoint(x: size.width / 2, y: size.height - 8))
+            // Horizontal center
+            p.move(to: CGPoint(x: 8, y: size.height / 2))
+            p.addLine(to: CGPoint(x: size.width - 8, y: size.height / 2))
+            ctx.stroke(p, with: .color(CJColors.ruleDynamic.opacity(0.8)),
+                       style: StrokeStyle(lineWidth: 0.5, dash: [5, 4]))
+        }
+    }
+}
+
+// MARK: - Canvas (PencilKit)
+
 struct CanvasView: UIViewRepresentable {
     @Binding var canvasView: PKCanvasView
     let onDrawingChanged: () -> Void
-    
+
     func makeUIView(context: Context) -> PKCanvasView {
         canvasView.delegate = context.coordinator
         canvasView.tool = PKInkingTool(.pen, color: .black, width: 10)
@@ -133,24 +173,16 @@ struct CanvasView: UIViewRepresentable {
         canvasView.backgroundColor = .clear
         return canvasView
     }
-    
-    func updateUIView(_ uiView: PKCanvasView, context: Context) {
-        // Update if needed
-    }
-    
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
-    
+
+    func updateUIView(_ uiView: PKCanvasView, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
     class Coordinator: NSObject, PKCanvasViewDelegate {
         let parent: CanvasView
-        
-        init(_ parent: CanvasView) {
-            self.parent = parent
-        }
-        
+        init(_ parent: CanvasView) { self.parent = parent }
+
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
-            // Delay recognition to avoid calling it too frequently
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 self.parent.onDrawingChanged()
             }
@@ -158,20 +190,22 @@ struct CanvasView: UIViewRepresentable {
     }
 }
 
+// MARK: - Recognition results
+
 struct RecognitionResultsView: View {
     let characters: [ChineseCharacter]
     let onCharacterSelected: (ChineseCharacter) -> Void
-    
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 ForEach(characters) { character in
                     CharacterResultCard(character: character) {
                         onCharacterSelected(character)
                     }
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 16)
         }
         .frame(height: 120)
     }
@@ -180,35 +214,27 @@ struct RecognitionResultsView: View {
 struct CharacterResultCard: View {
     let character: ChineseCharacter
     let onTap: () -> Void
-    
+
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Text(character.character)
-                .font(.system(size: 40, weight: .light, design: .serif))
-                .foregroundColor(.primary)
-            
-            Text(character.pinyin)
-                .font(.caption)
-                .fontWeight(.semibold)
-                .foregroundColor(.blue)
-            
+                .font(CJFont.hanLarge(38))
+                .foregroundColor(CJColors.inkDynamic)
+            PinyinText(text: character.pinyin, size: 12)
             Text(character.meaning)
-                .font(.caption2)
-                .foregroundColor(.secondary)
+                .font(Font.custom("Georgia", size: 11).italic())
+                .foregroundColor(CJColors.inkMuteDynamic)
                 .multilineTextAlignment(.center)
+                .lineLimit(2)
         }
-        .frame(width: 80)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white)
-                .shadow(radius: 2)
-        )
-        .onTapGesture {
-            onTap()
-        }
+        .frame(width: 84)
+        .padding(.vertical, 10)
+        .cjCard(cornerRadius: 12)
+        .onTapGesture { onTap() }
     }
 }
+
+// MARK: - Controls
 
 struct ControlsSection: View {
     @Binding var canvasView: PKCanvasView
@@ -217,68 +243,78 @@ struct ControlsSection: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Undo
+            // Undo — ghost circle
             Button(action: { canvasView.undoManager?.undo() }) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.title3)
-                    .foregroundColor(canvasView.undoManager?.canUndo == true ? .blue : .gray)
+                    .font(.system(size: 16, weight: .light))
+                    .foregroundColor(canvasView.undoManager?.canUndo == true ? CJColors.inkMidDynamic : CJColors.inkFaintDynamic)
+                    .frame(width: 36, height: 36)
+                    .background(Color.clear)
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(
+                        canvasView.undoManager?.canUndo == true ? CJColors.ruleDynamic : CJColors.ruleDynamic.opacity(0.4),
+                        lineWidth: 0.5))
             }
             .disabled(canvasView.undoManager?.canUndo != true)
 
-            // Redo
+            // Redo — ghost circle
             Button(action: { canvasView.undoManager?.redo() }) {
                 Image(systemName: "arrow.uturn.forward")
-                    .font(.title3)
-                    .foregroundColor(canvasView.undoManager?.canRedo == true ? .blue : .gray)
+                    .font(.system(size: 16, weight: .light))
+                    .foregroundColor(canvasView.undoManager?.canRedo == true ? CJColors.inkMidDynamic : CJColors.inkFaintDynamic)
+                    .frame(width: 36, height: 36)
+                    .background(Color.clear)
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(
+                        canvasView.undoManager?.canRedo == true ? CJColors.ruleDynamic : CJColors.ruleDynamic.opacity(0.4),
+                        lineWidth: 0.5))
             }
             .disabled(canvasView.undoManager?.canRedo != true)
 
             Spacer()
 
-            // Clear button
+            // Clear — ghost pill, vermillion text
             Button(action: onClear) {
-                Label("Clear", systemImage: "trash")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .foregroundColor(.red)
+                Text("Clear")
+                    .font(Font.custom("Georgia", size: 14))
+                    .foregroundColor(CJColors.vermillionDynamic)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Color.red.opacity(0.1))
+                    .background(Color.clear)
                     .clipShape(Capsule())
+                    .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
             }
 
-            // Recognize button
+            // Recognize — vermillion filled pill
             Button(action: onAnalyze) {
-                Label("Recognize", systemImage: "eye")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .foregroundColor(.white)
+                Text("Recognize")
+                    .font(Font.custom("Georgia", size: 14))
+                    .foregroundColor(CJColors.paperDynamic)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Color.blue)
+                    .background(CJColors.vermillionDynamic)
                     .clipShape(Capsule())
             }
         }
-        .padding(.horizontal)
+        .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color(UIColor.systemGray6))
-        .cornerRadius(12)
-        .padding(.horizontal)
+        .background(CJColors.paperCardDynamic)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+        .padding(.horizontal, 16)
     }
 }
 
 struct ToolPickerView: UIViewControllerRepresentable {
     @Binding var canvasView: PKCanvasView
     @Environment(\.dismiss) private var dismiss
-    
+
     func makeUIViewController(context: Context) -> UIViewController {
         let controller = UIViewController()
-        
         let toolPicker = PKToolPicker()
         toolPicker.setVisible(true, forFirstResponder: canvasView)
         toolPicker.addObserver(canvasView)
         canvasView.becomeFirstResponder()
-        
         controller.view.addSubview(canvasView)
         canvasView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -287,16 +323,14 @@ struct ToolPickerView: UIViewControllerRepresentable {
             canvasView.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
             canvasView.bottomAnchor.constraint(equalTo: controller.view.safeAreaLayoutGuide.bottomAnchor)
         ])
-        
         return controller
     }
-    
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        // Update if needed
-    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
-// Character Practice View for guided practice
+// MARK: - Character Practice View
+
 struct CharacterPracticeView: View {
     let character: ChineseCharacter
     @State private var canvasView = PKCanvasView()
@@ -304,108 +338,142 @@ struct CharacterPracticeView: View {
     @State private var strokeAccuracy: Double = 0.0
     @State private var isComplete = false
     @Environment(\.dismiss) private var dismiss
-    
+
     var body: some View {
         NavigationView {
-            VStack(spacing: 20) {
-                // Character to practice
-                Text("Practice: \(character.character)")
-                    .font(.title)
-                    .fontWeight(.bold)
-                
-                Text(character.pinyin)
-                    .font(.title2)
-                    .foregroundColor(.blue)
-                
-                // Progress indicator
-                ProgressView(
-                    "Stroke \(currentStroke + 1) of \(character.strokes.count)",
-                    value: Double(currentStroke),
-                    total: Double(character.strokes.count)
-                )
-                .padding(.horizontal)
-                
-                // Practice canvas with stroke guidelines
-                GeometryReader { geo in
-                    let size = min(geo.size.width, 320)
-                    ZStack {
-                        // Grid background
-                        StrokeGuidelineView(character: character, currentStroke: currentStroke, size: size)
+            ZStack {
+                CJColors.paperDynamic.ignoresSafeArea()
 
-                        // Drawing canvas on top
-                        CanvasView(canvasView: $canvasView) {
-                            analyzeStroke()
+                VStack(spacing: 20) {
+                    // Header
+                    VStack(spacing: 6) {
+                        HStack(spacing: 10) {
+                            Text(character.character)
+                                .font(Font.custom("Georgia", size: 20))
+                                .foregroundColor(CJColors.inkDynamic)
+                            PinyinText(text: character.pinyin, size: 16)
                         }
-                        .background(Color.clear)
+                        Text("Practice")
+                            .font(Font.custom("Georgia", size: 13).italic())
+                            .foregroundColor(CJColors.inkMuteDynamic)
                     }
-                    .frame(width: size, height: size)
-                    .background(Color(UIColor.systemGray6))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(Color.gray.opacity(0.2), lineWidth: 1)
-                    )
                     .frame(maxWidth: .infinity)
-                    .position(x: geo.size.width / 2, y: size / 2)
-                }
-                .frame(height: 320)
-                .padding(.horizontal)
-                
-                // Accuracy feedback
-                if strokeAccuracy > 0 {
-                    AccuracyFeedback(accuracy: strokeAccuracy)
-                }
-                
-                Spacer()
-                
-                // Controls
-                HStack(spacing: 20) {
-                    Button("Clear Stroke") {
-                        clearCurrentStroke()
-                    }
-                    .foregroundColor(.orange)
-                    
-                    Button("Skip Stroke") {
-                        nextStroke()
-                    }
-                    .foregroundColor(.blue)
-                    
-                    if isComplete {
-                        Button("Finish") {
-                            dismiss()
+                    .padding(.top, 8)
+
+                    // Progress bar (GeometryReader, 3pt, vermillion fill)
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(CJColors.paperDeepDynamic)
+                                .frame(height: 3)
+                            Capsule()
+                                .fill(CJColors.vermillionDynamic)
+                                .frame(
+                                    width: character.strokes.count > 0
+                                        ? geo.size.width * CGFloat(currentStroke) / CGFloat(character.strokes.count)
+                                        : 0,
+                                    height: 3
+                                )
                         }
-                        .foregroundColor(.green)
-                        .fontWeight(.semibold)
                     }
+                    .frame(height: 3)
+                    .padding(.horizontal, 16)
+
+                    // Practice canvas
+                    GeometryReader { geo in
+                        let size = min(geo.size.width - 32, 320)
+                        ZStack {
+                            // Canvas background + grid
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(CJColors.paperDeepDynamic)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                                )
+
+                            // Stroke guidelines
+                            StrokeGuidelineView(character: character, currentStroke: currentStroke, size: size)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                            // Drawing canvas on top
+                            CanvasView(canvasView: $canvasView) { analyzeStroke() }
+                                .background(Color.clear)
+                        }
+                        .frame(width: size, height: size)
+                        .frame(maxWidth: .infinity)
+                        .position(x: geo.size.width / 2, y: size / 2)
+                    }
+                    .frame(height: 320)
+                    .padding(.horizontal, 16)
+
+                    // Accuracy feedback
+                    if strokeAccuracy > 0 {
+                        AccuracyFeedback(accuracy: strokeAccuracy)
+                    }
+
+                    Spacer()
+
+                    // Action buttons
+                    HStack(spacing: 12) {
+                        // Clear Stroke — ghost hairline pill inkMid
+                        Button("Clear Stroke") { clearCurrentStroke() }
+                            .font(Font.custom("Georgia", size: 14))
+                            .foregroundColor(CJColors.inkMidDynamic)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(Color.clear)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+
+                        // Skip Stroke — ghost hairline pill inkMid
+                        Button("Skip Stroke") { nextStroke() }
+                            .font(Font.custom("Georgia", size: 14))
+                            .foregroundColor(CJColors.inkMidDynamic)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(Color.clear)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+
+                        if isComplete {
+                            // Finish — vermillion filled pill
+                            Button("Finish") { dismiss() }
+                                .font(Font.custom("Georgia", size: 14))
+                                .foregroundColor(CJColors.paperDynamic)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 9)
+                                .background(CJColors.vermillionDynamic)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
                 }
-                .padding()
             }
-            .navigationTitle("Practice Mode")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        dismiss()
-                    }
+                    Button("Done") { dismiss() }
+                        .font(Font.custom("Georgia", size: 15))
+                        .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
         }
     }
-    
+
     private func analyzeStroke() {
-        // Simplified stroke analysis
-        // In a real app, this would use more sophisticated algorithms
         let drawing = canvasView.drawing
         if !drawing.strokes.isEmpty {
             strokeAccuracy = Double.random(in: 0.6...1.0) // Placeholder
         }
     }
-    
+
     private func clearCurrentStroke() {
         canvasView.drawing = PKDrawing()
         strokeAccuracy = 0.0
     }
-    
+
     private func nextStroke() {
         if currentStroke < character.strokes.count - 1 {
             currentStroke += 1
@@ -415,6 +483,8 @@ struct CharacterPracticeView: View {
     }
 }
 
+// MARK: - Stroke guideline view
+
 struct StrokeGuidelineView: View {
     let character: ChineseCharacter
     let currentStroke: Int
@@ -422,42 +492,47 @@ struct StrokeGuidelineView: View {
 
     var body: some View {
         ZStack {
-            // Ghost character as shadow guide
+            // Ghost character
             Text(character.character)
                 .font(.system(size: size * 0.75, weight: .thin, design: .serif))
-                .foregroundColor(Color.blue.opacity(0.08))
+                .foregroundColor(CJColors.inkDynamic.opacity(0.06))
                 .frame(width: size, height: size)
 
-            // Center cross grid lines
-            Path { path in
-                path.move(to: CGPoint(x: size / 2, y: 8))
-                path.addLine(to: CGPoint(x: size / 2, y: size - 8))
-                path.move(to: CGPoint(x: 8, y: size / 2))
-                path.addLine(to: CGPoint(x: size - 8, y: size / 2))
-            }
-            .stroke(Color.gray.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+            // Rice grid — center cross + diagonals, ruleDynamic
+            Canvas { ctx, s in
+                let lineColor = CJColors.ruleDynamic.opacity(0.7)
+                let style = StrokeStyle(lineWidth: 0.5, dash: [5, 4])
 
-            // Diagonal guide lines
-            Path { path in
-                path.move(to: CGPoint(x: 8, y: 8))
-                path.addLine(to: CGPoint(x: size - 8, y: size - 8))
-                path.move(to: CGPoint(x: size - 8, y: 8))
-                path.addLine(to: CGPoint(x: 8, y: size - 8))
-            }
-            .stroke(Color.gray.opacity(0.1), style: StrokeStyle(lineWidth: 1, dash: [4, 6]))
+                // Center cross
+                var cross = Path()
+                cross.move(to: CGPoint(x: s.width / 2, y: 8))
+                cross.addLine(to: CGPoint(x: s.width / 2, y: s.height - 8))
+                cross.move(to: CGPoint(x: 8, y: s.height / 2))
+                cross.addLine(to: CGPoint(x: s.width - 8, y: s.height / 2))
+                ctx.stroke(cross, with: .color(lineColor), style: style)
 
-            // Stroke order number badge
+                // Diagonals — lighter
+                var diag = Path()
+                diag.move(to: CGPoint(x: 8, y: 8))
+                diag.addLine(to: CGPoint(x: s.width - 8, y: s.height - 8))
+                diag.move(to: CGPoint(x: s.width - 8, y: 8))
+                diag.addLine(to: CGPoint(x: 8, y: s.height - 8))
+                ctx.stroke(diag, with: .color(lineColor.opacity(0.5)), style: style)
+            }
+            .frame(width: size, height: size)
+
+            // Stroke counter badge
             VStack {
                 HStack {
                     Spacer()
                     Text("\(currentStroke + 1) / \(character.strokes.count)")
-                        .font(.caption2)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 7)
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundColor(CJColors.inkSoftDynamic)
+                        .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Color.blue.opacity(0.7))
+                        .background(CJColors.paperDeepDynamic)
                         .clipShape(Capsule())
+                        .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                         .padding(8)
                 }
                 Spacer()
@@ -468,44 +543,40 @@ struct StrokeGuidelineView: View {
     }
 }
 
+// MARK: - Accuracy feedback
+
 struct AccuracyFeedback: View {
     let accuracy: Double
-    
+
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
             Image(systemName: accuracyIcon)
                 .foregroundColor(accuracyColor)
-            
             Text(accuracyText)
-                .fontWeight(.semibold)
+                .font(Font.custom("Georgia", size: 14).italic())
                 .foregroundColor(accuracyColor)
-            
             Text("\(Int(accuracy * 100))%")
-                .fontWeight(.bold)
+                .font(Font.custom("Georgia", size: 14))
+                .foregroundColor(accuracyColor)
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(accuracyColor.opacity(0.1))
-        )
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(accuracyColor.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(accuracyColor.opacity(0.25), lineWidth: 0.5))
+        .padding(.horizontal, 16)
     }
-    
+
     private var accuracyIcon: String {
-        if accuracy > 0.8 { return "checkmark.circle.fill" }
-        else if accuracy > 0.6 { return "exclamationmark.circle.fill" }
-        else { return "xmark.circle.fill" }
+        accuracy > 0.8 ? "checkmark.circle.fill" : accuracy > 0.6 ? "exclamationmark.circle.fill" : "xmark.circle.fill"
     }
-    
+
     private var accuracyColor: Color {
-        if accuracy > 0.8 { return .green }
-        else if accuracy > 0.6 { return .orange }
-        else { return .red }
+        accuracy > 0.8 ? CJColors.mossDynamic : accuracy > 0.6 ? CJColors.vermDimDynamic : CJColors.vermillionDynamic
     }
-    
+
     private var accuracyText: String {
-        if accuracy > 0.8 { return "Excellent!" }
-        else if accuracy > 0.6 { return "Good" }
-        else { return "Try Again" }
+        accuracy > 0.8 ? "Excellent!" : accuracy > 0.6 ? "Good" : "Try Again"
     }
 }
 

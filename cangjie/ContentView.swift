@@ -10,61 +10,109 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var userProgress = UserProgress()
     @State private var selectedTab = 0
+    @State private var showingScan = false
+    @State private var showingWiki = false
+    @State private var showingSettings = false
+
+    // Rendered tab icons from Claude Design SVG paths
+    @State private var tabIcons: [UIImage] = []
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            // Today tab
-            TodayView()
-                .tabItem {
-                    Image(systemName: "sparkles")
-                    Text("Today")
-                }
-                .tag(0)
+        ZStack(alignment: .topTrailing) {
+            TabView(selection: $selectedTab) {
+                // Today tab
+                TodayView()
+                    .tabItem {
+                        tabIcon(0, fallback: "sparkles")
+                        Text("Today")
+                    }
+                    .tag(0)
 
-            // Camera Recognition Tab — only loaded when selected
-            Group {
-                if selectedTab == 1 {
-                    CameraRecognitionView()
-                } else {
-                    Color.clear
+                // Scan — dummy view, actual camera is fullScreenCover
+                Color.clear
+                    .tabItem {
+                        tabIcon(1, fallback: "camera.viewfinder")
+                        Text("Scan")
+                    }
+                    .tag(1)
+
+                // Character Library Tab
+                CharacterLibraryView()
+                    .environmentObject(userProgress)
+                    .tabItem {
+                        tabIcon(2, fallback: "books.vertical")
+                        Text("Library")
+                    }
+                    .tag(2)
+
+                // Learn Tab
+                LearnHomeView()
+                    .environmentObject(userProgress)
+                    .tabItem {
+                        tabIcon(3, fallback: "graduationcap.fill")
+                        Text("Learn")
+                    }
+                    .tag(3)
+
+                // Progress Tab
+                LearningProgressView()
+                    .environmentObject(userProgress)
+                    .tabItem {
+                        tabIcon(4, fallback: "chart.line.uptrend.xyaxis")
+                        Text("Progress")
+                    }
+                    .tag(4)
+            }
+            .accentColor(Color(hex: "#B83A2A"))
+            .onAppear { renderTabIcons() }
+            .onChange(of: selectedTab) { tab in
+                if tab == 1 {
+                    selectedTab = 0  // snap back first so tab bar isn't left on Scan
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                        showingScan = true
+                    }
                 }
             }
-            .tabItem {
-                Image(systemName: "camera.viewfinder")
-                Text("Scan")
+
+            // Shared accessory buttons — Wiki + Settings
+            HStack(spacing: 4) {
+                AccessoryButton(icon: "book.pages") { showingWiki = true }
+                AccessoryButton(icon: "gearshape") { showingSettings = true }
             }
-            .tag(1)
-
-            // Character Library Tab
-            CharacterLibraryView()
-                .environmentObject(userProgress)
-                .tabItem {
-                    Image(systemName: "books.vertical")
-                    Text("Library")
-                }
-                .tag(2)
-
-            // Learn Tab
-            LearnHomeView()
-                .environmentObject(userProgress)
-                .tabItem {
-                    Image(systemName: "graduationcap.fill")
-                    Text("Learn")
-                }
-                .tag(3)
-
-            // Progress Tab
-            LearningProgressView()
-                .environmentObject(userProgress)
-                .tabItem {
-                    Image(systemName: "chart.line.uptrend.xyaxis")
-                    Text("Progress")
-                }
-                .tag(4)
+            .padding(.trailing, 16)
+            .padding(.top, 16)
         }
-        .accentColor(Color(hex: "#B83A2A"))
-        .onAppear {
-            setupAppAppearance()
+        .onAppear { setupAppAppearance() }
+        .fullScreenCover(isPresented: $showingScan) {
+            CameraRecognitionView()
+                .background(Color.black)
+        }
+        .sheet(isPresented: $showingWiki) { WikiView() }
+        .sheet(isPresented: $showingSettings) { SettingsView() }
+    }
+
+    @ViewBuilder
+    private func tabIcon(_ index: Int, fallback: String) -> some View {
+        if index < tabIcons.count {
+            Image(uiImage: tabIcons[index]).renderingMode(.template)
+        } else {
+            Image(systemName: fallback)
+        }
+    }
+
+    private func renderTabIcons() {
+        guard tabIcons.isEmpty else { return }
+        let views: [AnyView] = [
+            AnyView(CJTabIcon { CJIconToday() }),
+            AnyView(CJTabIcon { CJIconScan() }),
+            AnyView(CJTabIcon { CJIconLibrary() }),
+            AnyView(CJTabIcon { CJIconLearn() }),
+            AnyView(CJTabIcon { CJIconProgress() }),
+        ]
+        tabIcons = views.compactMap { view in
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = UIScreen.main.scale
+            return renderer.uiImage
         }
     }
 
@@ -116,6 +164,24 @@ struct ContentView: View {
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
         UINavigationBar.appearance().compactAppearance = navAppearance
         UINavigationBar.appearance().tintColor = vermColor
+    }
+}
+
+// Shared accessory button — paperCard ghost circle, inkMid icon
+private struct AccessoryButton: View {
+    let icon: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .light))
+                .foregroundColor(CJColors.inkMidDynamic)
+                .frame(width: 34, height: 34)
+                .background(CJColors.paperCardDynamic.opacity(0.92))
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+        }
     }
 }
 

@@ -47,20 +47,21 @@ struct WordDetailView: View {
     // MARK: - Word hero
 
     private var wordHeroSection: some View {
-        VStack(spacing: 16) {
+        let hasTrad = word.traditional != nil && word.traditional != word.word
+        return VStack(spacing: 16) {
             // Large word with crosshair grid
             ZStack {
                 CrosshairGrid()
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     Text(word.word)
-                        .font(CJFont.hanLarge(100))
+                        .font(CJFont.hanLarge(hasTrad ? 72 : 100))
                         .foregroundColor(CJColors.inkDynamic)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                     if let trad = word.traditional, trad != word.word {
                         VStack(spacing: 2) {
                             Text(trad)
-                                .font(CJFont.hanLarge(36))
+                                .font(CJFont.hanLarge(40))
                                 .foregroundColor(CJColors.inkMuteDynamic)
                             Text("TRADITIONAL")
                                 .font(.system(size: 8, weight: .semibold))
@@ -69,9 +70,9 @@ struct WordDetailView: View {
                         }
                     }
                 }
+                .padding(.vertical, 24)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 180)
             .cjCard(cornerRadius: 16)
 
             // Pinyin
