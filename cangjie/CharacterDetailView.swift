@@ -44,6 +44,7 @@ struct CharacterDetailView: View {
 struct CharacterHeroSection: View {
     let character: ChineseCharacter
     let speechSynthesizer: ChineseSpeechSynthesizer
+    @ObservedObject private var srs = SRSStore.shared
 
     var body: some View {
         VStack(spacing: 16) {
@@ -81,22 +82,51 @@ struct CharacterHeroSection: View {
                 .foregroundColor(CJColors.inkSoftDynamic)
                 .multilineTextAlignment(.center)
 
-            // Hear pronunciation button
-            Button {
-                speechSynthesizer.speak(character.character)
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "speaker.wave.2")
-                        .font(.system(size: 14))
-                    Text("Hear Pronunciation")
-                        .font(.system(size: 14, weight: .regular))
+            // Action buttons row
+            HStack(spacing: 10) {
+                // Hear pronunciation
+                Button {
+                    speechSynthesizer.speak(character.character)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "speaker.wave.2")
+                            .font(.system(size: 14))
+                        Text("Pronounce")
+                            .font(.system(size: 14, weight: .regular))
+                    }
+                    .foregroundColor(CJColors.inkDynamic)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color.clear)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                 }
-                .foregroundColor(CJColors.inkDynamic)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(Color.clear)
-                .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+
+                // Add / remove from SRS
+                let isAdded = srs.isAdded(character.character)
+                Button {
+                    if isAdded {
+                        srs.removeCard(for: character.character)
+                    } else {
+                        srs.addCard(for: character.character)
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: isAdded ? "checkmark" : "plus")
+                            .font(.system(size: 14))
+                        Text(isAdded ? "In Review" : "Add to Review")
+                            .font(.system(size: 14, weight: .regular))
+                    }
+                    .foregroundColor(isAdded ? CJColors.mossDynamic : CJColors.vermillionDynamic)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color.clear)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().strokeBorder(
+                        isAdded ? CJColors.mossDynamic.opacity(0.5) : CJColors.vermillionDynamic.opacity(0.5),
+                        lineWidth: 0.5
+                    ))
+                }
             }
         }
         .padding(.top, 8)

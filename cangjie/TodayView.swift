@@ -7,8 +7,10 @@ import SwiftUI
 
 struct TodayView: View {
     @ObservedObject private var database = ChineseCharacterDatabase.shared
+    @ObservedObject private var srs = SRSStore.shared
     @StateObject private var speechSynthesizer = ChineseSpeechSynthesizer()
     @State private var selectedCharacter: ChineseCharacter?
+    @State private var showingReview = false
 
     // Pick today's character deterministically by day-of-year
     private var todayCharacter: ChineseCharacter? {
@@ -48,6 +50,10 @@ struct TodayView: View {
                 CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
             }
             .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingReview) {
+            SRSReviewView()
+                .presentationBackground(CJColors.paperDynamic)
         }
     }
 
@@ -192,9 +198,45 @@ struct TodayView: View {
     // MARK: - Quick actions
 
     private var quickActions: some View {
-        HStack(spacing: 10) {
-            TodayQuickAction(icon: "camera.viewfinder", label: "Scan a hanzi", sub: "Use the camera")
-            TodayQuickAction(icon: "pencil.and.scribble", label: "Practice", sub: "Trace today's")
+        VStack(spacing: 10) {
+            // SRS review row — only shown when cards are due
+            if srs.dueCount > 0 {
+                Button { showingReview = true } label: {
+                    HStack(spacing: 14) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(CJColors.vermillionDynamic)
+                            Image(systemName: "rectangle.stack")
+                                .font(.system(size: 18, weight: .light))
+                                .foregroundColor(.white)
+                        }
+                        .frame(width: 44, height: 44)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Review due cards")
+                                .font(Font.custom("Georgia", size: 16))
+                                .foregroundColor(CJColors.inkDynamic)
+                            Text("\(srs.dueCount) card\(srs.dueCount == 1 ? "" : "s") ready for review")
+                                .font(.system(size: 13))
+                                .foregroundColor(CJColors.inkMuteDynamic)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .light))
+                            .foregroundColor(CJColors.inkFaintDynamic)
+                    }
+                    .padding(14)
+                    .cjCard(cornerRadius: 14)
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+
+            HStack(spacing: 10) {
+                TodayQuickAction(icon: "camera.viewfinder", label: "Scan a hanzi", sub: "Use the camera")
+                TodayQuickAction(icon: "pencil.and.scribble", label: "Practice", sub: "Trace today's")
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 28)

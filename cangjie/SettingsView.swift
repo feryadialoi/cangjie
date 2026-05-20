@@ -108,9 +108,10 @@ struct SettingsView: View {
                             Button("Reset", role: .destructive) {
                                 let domain = Bundle.main.bundleIdentifier!
                                 UserDefaults.standard.removePersistentDomain(forName: domain)
+                                SRSStore.shared.reset()
                             }
                         } message: {
-                            Text("This will permanently delete all your learning progress. This cannot be undone.")
+                            Text("This will permanently delete all your learning progress and review cards. This cannot be undone.")
                         }
                     }
                     .overlay(
@@ -145,6 +146,8 @@ struct SettingsView: View {
             }
             .background(CJColors.paperDynamic)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { dismiss() }

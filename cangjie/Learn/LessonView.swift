@@ -113,6 +113,13 @@ struct LessonView: View {
             for card in lesson.cards {
                 userProgress.markCardSeen(card.id, slug: topic.slug, topicId: topic.id)
             }
+            // Auto-add vocab characters from this lesson to SRS
+            let srs = SRSStore.shared
+            for card in lesson.cards {
+                if case .vocabulary(let v) = card {
+                    srs.addCard(for: v.simplified)
+                }
+            }
         }
     }
 
