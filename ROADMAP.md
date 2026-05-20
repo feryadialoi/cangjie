@@ -37,7 +37,7 @@
 ## Next — High Priority
 
 - [ ] Word detail sheet — tap a word in 词汇表 → show pinyin, meaning, constituent characters
-- [ ] Fix empty meanings in 词汇表 — CC-CEDICT covers single chars well but misses many multi-char words; need a better meaning source for words
+- [x] Fix empty meanings in 词汇表 — filled 14 HSK 7 compound phrases missing from CC-CEDICT
 - [ ] Real stroke order data — current CoreText subpaths are approximate, not calligraphic stroke order
 
 ---
