@@ -63,7 +63,7 @@
 ## Camera / Scan
 
 - [ ] Real-time character detection overlay while scanning
-- [ ] Scanned character history
+- [x] Scanned character history — persisted list grouped by date, tap to detail, clear button
 
 ---
 
