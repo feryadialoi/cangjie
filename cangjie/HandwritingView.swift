@@ -391,12 +391,13 @@ struct CharacterPracticeView: View {
                             // Stroke guidelines
                             StrokeGuidelineView(character: character, currentStroke: currentStroke, size: size)
 
+                            // L-bracket corner ornaments (below canvas so touches pass through)
+                            CornerOrnaments(cornerRadius: 0)
+                                .allowsHitTesting(false)
+
                             // Drawing canvas on top
                             CanvasView(canvasView: $canvasView) { analyzeStroke() }
                                 .background(Color.clear)
-
-                            // L-bracket corner ornaments
-                            CornerOrnaments(cornerRadius: 0)
                         }
                         .frame(width: size, height: size)
                         .frame(maxWidth: .infinity)

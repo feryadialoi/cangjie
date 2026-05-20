@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var showingScan = false
     @State private var showingWiki = false
     @State private var showingSettings = false
+    @State private var showingRadicals = false
 
     // Rendered tab icons from Claude Design SVG paths
     @State private var tabIcons: [UIImage] = []
@@ -74,8 +75,9 @@ struct ContentView: View {
                 }
             }
 
-            // Shared accessory buttons — Wiki + Settings
+            // Shared accessory buttons — Radicals + Wiki + Settings
             HStack(spacing: 4) {
+                AccessoryButton(icon: "character.book.closed") { showingRadicals = true }
                 AccessoryButton(icon: "book.pages") { showingWiki = true }
                 AccessoryButton(icon: "gearshape") { showingSettings = true }
             }
@@ -87,6 +89,7 @@ struct ContentView: View {
             CameraRecognitionView()
                 .background(Color.black)
         }
+        .sheet(isPresented: $showingRadicals) { RadicalBrowserView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingWiki) { WikiView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingSettings) { SettingsView().presentationBackground(CJColors.paperDynamic) }
     }
