@@ -49,7 +49,7 @@
 - [x] Listening comprehension — hear TTS, pick correct hanzi from 4 options, HSK level filter, Today tab entry
 - [x] Daily lesson goals — 10/20/30 cards/day setting, progress bar in Today tab, resets daily
 - [x] Radical browser — 214 Kangxi radicals, tap to see matching characters, Library toolbar entry
-- [ ] Sentence builder — combine learned words into sentences
+- [x] Sentence builder — arrange shuffled character tiles into correct order, Today tab entry
 
 ---
 
