@@ -11,6 +11,7 @@ struct TodayView: View {
     @StateObject private var speechSynthesizer = ChineseSpeechSynthesizer()
     @State private var selectedCharacter: ChineseCharacter?
     @State private var showingReview = false
+    @State private var showingFlashcards = false
 
     // Pick today's character deterministically by day-of-year
     private var todayCharacter: ChineseCharacter? {
@@ -53,6 +54,10 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showingReview) {
             SRSReviewView()
+                .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingFlashcards) {
+            FlashcardView()
                 .presentationBackground(CJColors.paperDynamic)
         }
     }
@@ -205,10 +210,10 @@ struct TodayView: View {
                     HStack(spacing: 14) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 10)
-                                .fill(CJColors.vermillionDynamic)
+                                .fill(CJColors.paperDeepDynamic)
                             Image(systemName: "rectangle.stack")
                                 .font(.system(size: 18, weight: .light))
-                                .foregroundColor(.white)
+                                .foregroundColor(CJColors.vermillionDynamic)
                         }
                         .frame(width: 44, height: 44)
 
@@ -232,6 +237,38 @@ struct TodayView: View {
                 }
                 .buttonStyle(PlainButtonStyle())
             }
+
+            // Flashcard row
+            Button { showingFlashcards = true } label: {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(CJColors.paperDeepDynamic)
+                        Image(systemName: "rectangle.on.rectangle")
+                            .font(.system(size: 18, weight: .light))
+                            .foregroundColor(CJColors.indigoDynamic)
+                    }
+                    .frame(width: 44, height: 44)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Flashcard drill")
+                            .font(Font.custom("Georgia", size: 16))
+                            .foregroundColor(CJColors.inkDynamic)
+                        Text("Quick drill by HSK level")
+                            .font(.system(size: 13))
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .light))
+                        .foregroundColor(CJColors.inkFaintDynamic)
+                }
+                .padding(14)
+                .cjCard(cornerRadius: 14)
+            }
+            .buttonStyle(PlainButtonStyle())
 
             HStack(spacing: 10) {
                 TodayQuickAction(icon: "camera.viewfinder", label: "Scan a hanzi", sub: "Use the camera")
