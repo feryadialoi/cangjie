@@ -17,6 +17,8 @@ struct CameraRecognitionView: View {
     @State private var recognizedCharacters: [RecognitionResult] = []
     @State private var selectedCharacter: ChineseCharacter?
     @State private var pickedResult: RecognitionResult?
+    @State private var showingHistory = false
+    private let scanHistory = ScanHistoryStore.shared
 
     var body: some View {
         GeometryReader { geo in
@@ -54,6 +56,7 @@ struct CameraRecognitionView: View {
                             pickedResult = result
                         }
                         speechSynthesizer.speak(result.character.character)
+                        scanHistory.record(result.character)
                     }
                 }
 
@@ -83,6 +86,13 @@ struct CameraRecognitionView: View {
                         .background(Color(hex: "#14100A").opacity(0.65))
                         .clipShape(Capsule())
                         Spacer()
+                        // History button
+                        ScanGhostButton {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .font(.system(size: 15, weight: .medium))
+                        } onTap: {
+                            showingHistory = true
+                        }
                         // Flash button
                         ScanGhostButton {
                             Image(systemName: cameraViewModel.isFlashOn ? "bolt.fill" : "bolt")
@@ -123,6 +133,10 @@ struct CameraRecognitionView: View {
                 CharacterDetailView(character: character, speechSynthesizer: speechSynthesizer)
             }
             .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingHistory) {
+            ScanHistoryView()
+                .presentationBackground(CJColors.paperDynamic)
         }
     }
 }
