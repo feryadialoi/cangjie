@@ -183,10 +183,16 @@ private struct SentenceQuestionView: View {
     @State private var arranged: [String] = []
     @State private var remaining: [String] = []
     @State private var isCorrect: Bool? = nil
+    @State private var showPinyin = false
     @StateObject private var speech = ChineseSpeechSynthesizer()
+    private let db = ChineseCharacterDatabase.shared
 
     private var isComplete: Bool { remaining.isEmpty }
     private var builtSentence: String { arranged.joined() }
+
+    private func pinyin(for char: String) -> String {
+        db.findCharacter(char)?.pinyin ?? ""
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -292,11 +298,26 @@ private struct SentenceQuestionView: View {
 
                     // Tile bank
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Available tiles")
-                            .font(.system(size: 9, weight: .semibold))
-                            .kerning(1.2)
-                            .foregroundColor(CJColors.inkMuteDynamic)
-                            .padding(.horizontal, 4)
+                        HStack {
+                            Text("Available tiles")
+                                .font(.system(size: 9, weight: .semibold))
+                                .kerning(1.2)
+                                .foregroundColor(CJColors.inkMuteDynamic)
+                            Spacer()
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.15)) { showPinyin.toggle() }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: showPinyin ? "character.phonetic" : "character")
+                                        .font(.system(size: 11))
+                                    Text(showPinyin ? "Hide pinyin" : "Show pinyin")
+                                        .font(.system(size: 11))
+                                }
+                                .foregroundColor(showPinyin ? CJColors.vermillionDynamic : CJColors.inkMuteDynamic)
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                        }
+                        .padding(.horizontal, 4)
 
                         FlowLayout(spacing: 8) {
                             ForEach(Array(remaining.enumerated()), id: \.offset) { i, token in
@@ -313,15 +334,23 @@ private struct SentenceQuestionView: View {
                                         }
                                     }
                                 } label: {
-                                    Text(token)
-                                        .font(CJFont.hanSmall(22))
-                                        .foregroundColor(CJColors.inkDynamic)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 10)
-                                        .background(CJColors.paperCardDynamic)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                                        .overlay(RoundedRectangle(cornerRadius: 8)
-                                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+                                    VStack(spacing: 2) {
+                                        Text(token)
+                                            .font(CJFont.hanSmall(22))
+                                            .foregroundColor(CJColors.inkDynamic)
+                                        if showPinyin {
+                                            Text(pinyin(for: token))
+                                                .font(.system(size: 9))
+                                                .foregroundColor(CJColors.vermillionDynamic)
+                                                .lineLimit(1)
+                                        }
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, showPinyin ? 6 : 10)
+                                    .background(CJColors.paperCardDynamic)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .overlay(RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                                 }
                                 .buttonStyle(PlainButtonStyle())
                             }
