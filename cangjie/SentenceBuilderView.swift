@@ -136,6 +136,7 @@ struct SentenceBuilderView: View {
             },
             onSkip: { advance() }
         )
+        .id(currentIndex)
     }
 
     private func advance() {
@@ -173,6 +174,13 @@ struct SentenceBuilderView: View {
     }
 }
 
+// MARK: - Tile model with stable ID
+
+private struct Tile: Identifiable {
+    let id = UUID()
+    let character: String
+}
+
 // MARK: - Single question view
 
 private struct SentenceQuestionView: View {
@@ -180,15 +188,15 @@ private struct SentenceQuestionView: View {
     let onCorrect: () -> Void
     let onSkip: () -> Void
 
-    @State private var arranged: [String] = []
-    @State private var remaining: [String] = []
+    @State private var arranged: [Tile] = []
+    @State private var remaining: [Tile] = []
     @State private var isCorrect: Bool? = nil
     @State private var showPinyin = false
     @StateObject private var speech = ChineseSpeechSynthesizer()
     private let db = ChineseCharacterDatabase.shared
 
     private var isComplete: Bool { remaining.isEmpty }
-    private var builtSentence: String { arranged.joined() }
+    private var builtSentence: String { arranged.map(\.character).joined() }
 
     private func pinyin(for char: String) -> String {
         db.findCharacter(char)?.pinyin ?? ""
@@ -242,23 +250,31 @@ private struct SentenceQuestionView: View {
                                     .padding(.horizontal, 16)
                             } else {
                                 FlowLayout(spacing: 6) {
-                                    ForEach(Array(arranged.enumerated()), id: \.offset) { i, token in
+                                    ForEach(arranged) { tile in
                                         Button {
                                             guard isCorrect == nil else { return }
                                             withAnimation(.spring(response: 0.25)) {
-                                                arranged.remove(at: i)
-                                                remaining.append(token)
+                                                arranged.removeAll { $0.id == tile.id }
+                                                remaining.append(tile)
                                             }
                                         } label: {
-                                            Text(token)
-                                                .font(CJFont.hanSmall(22))
-                                                .foregroundColor(CJColors.inkDynamic)
-                                                .padding(.horizontal, 12)
-                                                .padding(.vertical, 8)
-                                                .background(CJColors.paperDynamic)
-                                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                                .overlay(RoundedRectangle(cornerRadius: 8)
-                                                    .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+                                            VStack(spacing: 2) {
+                                                Text(tile.character)
+                                                    .font(CJFont.hanSmall(22))
+                                                    .foregroundColor(CJColors.inkDynamic)
+                                                if showPinyin {
+                                                    Text(pinyin(for: tile.character))
+                                                        .font(.system(size: 9))
+                                                        .foregroundColor(CJColors.vermillionDynamic)
+                                                        .lineLimit(1)
+                                                }
+                                            }
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, showPinyin ? 6 : 8)
+                                            .background(CJColors.paperDynamic)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                            .overlay(RoundedRectangle(cornerRadius: 8)
+                                                .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
                                         }
                                         .buttonStyle(PlainButtonStyle())
                                     }
@@ -275,17 +291,29 @@ private struct SentenceQuestionView: View {
                             Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
                                 .foregroundColor(correct ? CJColors.mossDynamic : CJColors.vermillionDynamic)
                             if correct {
-                                Text("Correct!")
-                                    .font(Font.custom("Georgia", size: 15))
-                                    .foregroundColor(CJColors.mossDynamic)
-                            } else {
                                 VStack(alignment: .leading, spacing: 2) {
+                                    Text("Correct!")
+                                        .font(Font.custom("Georgia", size: 15))
+                                        .foregroundColor(CJColors.mossDynamic)
+                                    if showPinyin {
+                                        Text(question.tokens.map { pinyin(for: $0) }.filter { !$0.isEmpty }.joined(separator: " "))
+                                            .font(.system(size: 11))
+                                            .foregroundColor(CJColors.vermillionDynamic)
+                                    }
+                                }
+                            } else {
+                                VStack(alignment: .leading, spacing: 4) {
                                     Text("Correct answer:")
                                         .font(.system(size: 11))
                                         .foregroundColor(CJColors.inkMuteDynamic)
                                     Text(question.tokens.joined())
                                         .font(CJFont.hanSmall(18))
                                         .foregroundColor(CJColors.inkDynamic)
+                                    if showPinyin {
+                                        Text(question.tokens.map { pinyin(for: $0) }.filter { !$0.isEmpty }.joined(separator: " "))
+                                            .font(.system(size: 11))
+                                            .foregroundColor(CJColors.vermillionDynamic)
+                                    }
                                 }
                             }
                             Spacer()
@@ -320,26 +348,20 @@ private struct SentenceQuestionView: View {
                         .padding(.horizontal, 4)
 
                         FlowLayout(spacing: 8) {
-                            ForEach(Array(remaining.enumerated()), id: \.offset) { i, token in
+                            ForEach(remaining) { tile in
                                 Button {
                                     guard isCorrect == nil else { return }
                                     withAnimation(.spring(response: 0.25)) {
-                                        remaining.remove(at: i)
-                                        arranged.append(token)
-                                    }
-                                    // Auto-check when all tiles placed
-                                    if remaining.count == 1 {
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                            checkAnswer()
-                                        }
+                                        remaining.removeAll { $0.id == tile.id }
+                                        arranged.append(tile)
                                     }
                                 } label: {
                                     VStack(spacing: 2) {
-                                        Text(token)
+                                        Text(tile.character)
                                             .font(CJFont.hanSmall(22))
                                             .foregroundColor(CJColors.inkDynamic)
                                         if showPinyin {
-                                            Text(pinyin(for: token))
+                                            Text(pinyin(for: tile.character))
                                                 .font(.system(size: 9))
                                                 .foregroundColor(CJColors.vermillionDynamic)
                                                 .lineLimit(1)
@@ -369,14 +391,13 @@ private struct SentenceQuestionView: View {
                                 .clipShape(Capsule())
                                 .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
 
-                            if isComplete {
-                                Button("Check") { checkAnswer() }
-                                    .font(Font.custom("Georgia", size: 14))
-                                    .foregroundColor(CJColors.paperDynamic)
-                                    .padding(.horizontal, 20).padding(.vertical, 10)
-                                    .background(CJColors.vermillionDynamic)
-                                    .clipShape(Capsule())
-                            }
+                            Button("Check") { checkAnswer() }
+                                .font(Font.custom("Georgia", size: 14))
+                                .foregroundColor(arranged.isEmpty ? CJColors.inkFaintDynamic : CJColors.paperDynamic)
+                                .padding(.horizontal, 20).padding(.vertical, 10)
+                                .background(arranged.isEmpty ? CJColors.paperEdgeDynamic : CJColors.vermillionDynamic)
+                                .clipShape(Capsule())
+                                .disabled(arranged.isEmpty)
                         } else {
                             Button("Next →") {
                                 if isCorrect == true { onCorrect() } else { onSkip() }
@@ -394,7 +415,7 @@ private struct SentenceQuestionView: View {
         }
         .onAppear {
             arranged = []
-            remaining = question.shuffled
+            remaining = question.shuffled.map { Tile(character: $0) }
         }
     }
 
@@ -409,7 +430,7 @@ private struct SentenceQuestionView: View {
     }
 
     private func checkAnswer() {
-        let result = arranged.joined() == question.tokens.joined()
+        let result = arranged.map(\.character).joined() == question.tokens.joined()
         withAnimation(.easeInOut(duration: 0.2)) { isCorrect = result }
         if result { speech.speak(question.chinese) }
     }
