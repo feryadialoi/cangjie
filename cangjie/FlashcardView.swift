@@ -153,6 +153,8 @@ struct FlashcardDrillView: View {
 
     @Environment(\.dismiss) private var dismiss
     @StateObject private var speech = ChineseSpeechSynthesizer()
+    @AppStorage("dailyCardsReviewed") private var dailyCardsReviewed: Int = 0
+    @AppStorage("dailyGoalDate") private var dailyGoalDate: String = ""
 
     @State private var currentIndex = 0
     @State private var isFlipped = false
@@ -410,8 +412,18 @@ struct FlashcardDrillView: View {
 
     // MARK: - Navigation
 
+    private func recordCard() {
+        let today = DateFormatter.localizedString(from: Date(), dateStyle: .short, timeStyle: .none)
+        if dailyGoalDate != today {
+            dailyCardsReviewed = 0
+            dailyGoalDate = today
+        }
+        dailyCardsReviewed += 1
+    }
+
     private func advance(known: Bool) {
         if known { knownCount += 1 }
+        recordCard()
         withAnimation(.easeInOut(duration: 0.2)) {
             isFlipped = false
             if currentIndex + 1 < cards.count {

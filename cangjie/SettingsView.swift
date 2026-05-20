@@ -9,6 +9,7 @@ import AVFoundation
 struct SettingsView: View {
     @StateObject private var speechSynthesizer = ChineseSpeechSynthesizer()
     @AppStorage("speechRate") private var speechRate: Double = 0.4
+    @AppStorage("dailyGoal") private var dailyGoal: Int = 20
     @State private var showingResetAlert = false
     @Environment(\.dismiss) private var dismiss
 
@@ -77,6 +78,32 @@ struct SettingsView: View {
                             .background(CJColors.paperCardDynamic)
                         }
                         .buttonStyle(PlainButtonStyle())
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+
+                    // Learning section
+                    sectionLabel("Learning")
+
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text("Daily Goal")
+                                .font(Font.custom("Georgia", size: 16))
+                                .foregroundColor(CJColors.inkDynamic)
+                            Spacer()
+                            Picker("", selection: $dailyGoal) {
+                                Text("10").tag(10)
+                                Text("20").tag(20)
+                                Text("30").tag(30)
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(width: 120)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(CJColors.paperCardDynamic)
                     }
                     .overlay(
                         RoundedRectangle(cornerRadius: 0)

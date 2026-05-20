@@ -13,6 +13,14 @@ struct TodayView: View {
     @State private var showingReview = false
     @State private var showingFlashcards = false
     @State private var showingListening = false
+    @AppStorage("dailyGoal") private var dailyGoal: Int = 20
+    @AppStorage("dailyCardsReviewed") private var dailyCardsReviewed: Int = 0
+    @AppStorage("dailyGoalDate") private var dailyGoalDate: String = ""
+
+    private var todayCardsReviewed: Int {
+        let today = DateFormatter.localizedString(from: Date(), dateStyle: .short, timeStyle: .none)
+        return dailyGoalDate == today ? dailyCardsReviewed : 0
+    }
 
     // Pick today's character deterministically by day-of-year
     private var todayCharacter: ChineseCharacter? {
@@ -91,6 +99,34 @@ struct TodayView: View {
                 .font(Font.custom("Georgia", size: 13).italic())
                 .foregroundColor(CJColors.inkMuteDynamic)
                 .padding(.top, 6)
+
+            // Daily goal progress
+            let progress = min(1.0, Double(todayCardsReviewed) / Double(dailyGoal))
+            let isComplete = todayCardsReviewed >= dailyGoal
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Daily goal")
+                        .font(.system(size: 10, weight: .semibold))
+                        .kerning(1.0)
+                        .foregroundColor(CJColors.inkMuteDynamic)
+                    Spacer()
+                    Text(isComplete ? "Complete ✓" : "\(todayCardsReviewed) / \(dailyGoal) cards")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(isComplete ? CJColors.mossDynamic : CJColors.inkMuteDynamic)
+                }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(CJColors.paperEdgeDynamic)
+                            .frame(height: 4)
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(isComplete ? CJColors.mossDynamic : CJColors.vermillionDynamic)
+                            .frame(width: geo.size.width * progress, height: 4)
+                    }
+                }
+                .frame(height: 4)
+            }
+            .padding(.top, 16)
         }
         .padding(.horizontal, 24)
         .padding(.top, 16)
