@@ -44,7 +44,7 @@
 
 ## Content & Learning
 
-- [ ] Spaced repetition system (SRS) — resurface weak characters automatically
+- [x] Spaced repetition system (SRS) — SM-2 algorithm, persisted, Today tab entry, auto-add from lessons + manual add from character detail
 - [ ] Flashcard mode — quick drill on characters or words
 - [ ] Listening comprehension — hear a phrase, pick the meaning
 - [ ] Daily lesson goals (5 / 10 / 15 min per day)
