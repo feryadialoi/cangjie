@@ -107,7 +107,10 @@
 
 - [x] Etymology notes — 2,781 characters with origin type + description from makemeahanzi, shown in character detail
 - [x] "Did You Know" daily fact card — 60 rotating culture/history/language facts in Today tab
-- [x] Culture Wiki articles — History of Writing, Four Treasures, Famous Calligraphers, Character Types (六书) — Wiki now has 11 articles
+- [x] Culture Wiki articles — History of Writing, Four Treasures, Famous Calligraphers, Character Types (六书), Tang Poetry — Wiki now has 12 articles
+- [x] Poem of the Day — 20 famous Tang/Song poems, pinyin toggle, stop/speak button, Today tab card
+- [x] Poem widget — medium/large (pinyin above each character) + lock screen rectangular/inline
+- [x] Did You Know widget — medium/large daily fact widget
 - [ ] Character decomposition — break a character into its component parts visually
 - [ ] Confusable characters — show visually similar characters (易混淆字)
 - [ ] HSK vocabulary test — quiz yourself on a full HSK level's vocabulary
