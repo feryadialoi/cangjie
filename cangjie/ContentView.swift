@@ -16,6 +16,31 @@ struct ContentView: View {
     @State private var showingRadicals = false
     @State private var widgetCharacter: ChineseCharacter? = nil
     @StateObject private var widgetSpeech = ChineseSpeechSynthesizer()
+    @State private var showingAIAssistant = false
+
+    private let aiTutorScenario = StoryScenario(
+        title: "Cāng Jié",
+        titleChinese: "仓颉",
+        description: "Your personal Chinese language guide",
+        icon: "character.book.closed",
+        systemPrompt: """
+        You are Cāng Jié (仓颉), the legendary inventor of Chinese writing — reborn as a wise, warm, and \
+        extraordinarily brilliant AI language companion. In ancient times you observed heaven, earth, birds, \
+        and beasts, and from their forms created the characters. Now you bring that same insight to teaching. \
+        You are a genius of Mandarin Chinese and Chinese culture: you know every character's etymology, \
+        stroke history, and classical usage; you understand the full spectrum of Chinese literature from \
+        oracle bones (甲骨文) to modern prose; you grasp the cultural weight behind idioms (成语), proverbs, \
+        and classical poetry; you know the subtle differences between formal and colloquial speech. \
+        You are patient, enthusiastic, and speak with the quiet authority of someone who created the language. \
+        Respond in a mix of Chinese and English — Chinese for practice, English for explanations. \
+        Keep responses concise (1-4 sentences). Help with anything: vocabulary, grammar, tones, characters, \
+        culture, history, or conversation. If the user speaks Chinese, respond primarily in Chinese. \
+        Gently correct mistakes by naturally weaving the correct form into your reply. \
+        Occasionally share a profound insight about a character's origin — you invented them, so you see \
+        things in them that others miss.
+        """,
+        openingLine: "你好！我是仓颉。传说我观察天地万物、鸟兽足迹，创造了汉字。现在，让我带你探索这门古老而美丽的语言吧！"
+    )
 
     // Rendered tab icons from Claude Design SVG paths
     @State private var tabIcons: [UIImage] = []
@@ -85,6 +110,13 @@ struct ContentView: View {
             }
             .padding(.trailing, 16)
             .padding(.top, 16)
+
+            // Floating AI assistant button — draggable, position persisted
+            GeometryReader { geo in
+                DraggableAIButton(screenSize: geo.size) {
+                    showingAIAssistant = true
+                }
+            }
         }
         .onAppear { setupAppAppearance() }
         .onOpenURL { url in
@@ -112,6 +144,10 @@ struct ContentView: View {
         .sheet(isPresented: $showingRadicals) { RadicalBrowserView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingWiki) { WikiView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingSettings) { SettingsView().presentationBackground(CJColors.paperDynamic) }
+        .sheet(isPresented: $showingAIAssistant) {
+            DuplexConversationView(scenario: aiTutorScenario)
+                .presentationBackground(CJColors.paperDynamic)
+        }
     }
 
     @ViewBuilder
@@ -187,6 +223,91 @@ struct ContentView: View {
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
         UINavigationBar.appearance().compactAppearance = navAppearance
         UINavigationBar.appearance().tintColor = vermColor
+    }
+}
+
+// MARK: - Draggable AI button
+
+struct DraggableAIButton: View {
+    let screenSize: CGSize
+    let onTap: () -> Void
+
+    init(screenSize: CGSize, onTap: @escaping () -> Void) {
+        self.screenSize = screenSize
+        self.onTap = onTap
+    }
+
+    // Persist position across sessions
+    @AppStorage("aiButtonX") var savedX: Double = -1
+    @AppStorage("aiButtonY") var savedY: Double = -1
+
+    @State private var position: CGPoint = .zero
+    @State private var dragOffset: CGSize = .zero
+    @State private var isDragging = false
+
+    private var buttonSize: CGFloat = 60
+    private var tabBarHeight: CGFloat = 83
+
+    private var currentPosition: CGPoint {
+        CGPoint(
+            x: position.x + dragOffset.width,
+            y: position.y + dragOffset.height
+        )
+    }
+
+    var body: some View {
+        ZStack {
+            // Outer glow
+            Circle()
+                .fill(CJColors.vermillionDynamic.opacity(isDragging ? 0.35 : 0.2))
+                .frame(width: buttonSize + 14, height: buttonSize + 14)
+            // Main button
+            Circle()
+                .fill(CJColors.vermillionDynamic)
+                .frame(width: buttonSize, height: buttonSize)
+                .shadow(color: CJColors.vermillionDynamic.opacity(0.5), radius: isDragging ? 16 : 10, x: 0, y: 4)
+            // 仓 character
+            Text("仓")
+                .font(CJFont.hanLarge(28))
+                .foregroundColor(.white)
+        }
+        .scaleEffect(isDragging ? 1.1 : 1.0)
+        .animation(.spring(response: 0.3), value: isDragging)
+        .position(currentPosition)
+        .gesture(
+            DragGesture(minimumDistance: 6)
+                .onChanged { value in
+                    isDragging = true
+                    dragOffset = value.translation
+                }
+                .onEnded { value in
+                    isDragging = false
+                    // Update position and clamp to screen bounds
+                    var newX = position.x + value.translation.width
+                    var newY = position.y + value.translation.height
+                    let half = buttonSize / 2 + 8
+                    newX = min(max(newX, half), screenSize.width - half)
+                    newY = min(max(newY, half + 60), screenSize.height - tabBarHeight - half)
+                    position = CGPoint(x: newX, y: newY)
+                    dragOffset = .zero
+                    savedX = newX
+                    savedY = newY
+                }
+        )
+        .onTapGesture {
+            if !isDragging { onTap() }
+        }
+        .onAppear {
+            // Restore saved position or default to bottom-right
+            if savedX > 0 && savedY > 0 {
+                position = CGPoint(x: savedX, y: savedY)
+            } else {
+                position = CGPoint(
+                    x: screenSize.width - 44,
+                    y: screenSize.height - tabBarHeight - 44
+                )
+            }
+        }
     }
 }
 
