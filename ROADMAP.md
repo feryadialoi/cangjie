@@ -62,7 +62,7 @@
 
 ## Camera / Scan
 
-- [ ] Real-time character detection overlay while scanning
+- [x] Real-time character detection overlay — hanzi inside bounding box, correct aspect-fill coordinate mapping while scanning
 - [x] Scanned character history — persisted list grouped by date, tap to detail, clear button
 
 ---
