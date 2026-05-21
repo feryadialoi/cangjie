@@ -86,7 +86,9 @@
 
 ## Learning Depth
 
-- [ ] Etymology notes — character origin and historical form (from Unihan data)
+- [x] Etymology notes — 2,781 characters with origin type + description from makemeahanzi, shown in character detail
+- [x] "Did You Know" daily fact card — 60 rotating culture/history/language facts in Today tab
+- [x] Culture Wiki articles — History of Writing, Four Treasures, Famous Calligraphers, Character Types (六书) — Wiki now has 11 articles
 - [ ] Character decomposition — break a character into its component parts visually
 - [ ] Confusable characters — show visually similar characters (易混淆字)
 - [ ] HSK vocabulary test — quiz yourself on a full HSK level's vocabulary
