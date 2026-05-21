@@ -108,7 +108,7 @@ struct TodayView: View {
 
     // MARK: - Daily poems
 
-    private struct DailyPoem {
+    struct DailyPoem {
         let title: String
         let author: String
         let dynasty: String
@@ -333,6 +333,10 @@ struct TodayView: View {
             StoryModeView()
                 .presentationBackground(CJColors.paperDynamic)
         }
+        .sheet(isPresented: $showingPoemList) {
+            PoemListView(poems: dailyPoems, speechSynthesizer: speechSynthesizer)
+                .presentationBackground(CJColors.paperDynamic)
+        }
     }
 
     // MARK: - Masthead
@@ -539,6 +543,7 @@ struct TodayView: View {
     // MARK: - Poem of the Day card
 
     @State private var showPoemPinyin = false
+    @State private var showingPoemList = false
 
     private var poemOfTheDayCard: some View {
         let poem = todayPoem
@@ -585,16 +590,10 @@ struct TodayView: View {
             }
             .padding(.top, 10)
 
-            // Poem lines — with optional pinyin
-            VStack(alignment: .leading, spacing: showPoemPinyin ? 8 : 4) {
+            // Poem lines — always spaced evenly, pinyin shown/hidden via opacity
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(poem.lines, id: \.self) { line in
-                    if showPoemPinyin {
-                        PoemLineWithPinyin(line: line)
-                    } else {
-                        Text(line)
-                            .font(CJFont.hanSmall(18))
-                            .foregroundColor(CJColors.inkDynamic)
-                    }
+                    PoemLineWithPinyin(line: line, showPinyin: showPoemPinyin)
                 }
             }
             .padding(.top, 12)
@@ -617,8 +616,16 @@ struct TodayView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
 
-            // Speaker button — tap to speak, tap again to stop
+            // Footer — browse link + speaker
             HStack {
+                Button {
+                    showingPoemList = true
+                } label: {
+                    Text("Browse all poems →")
+                        .font(.system(size: 11, weight: .semibold))
+                        .kerning(0.5)
+                        .foregroundColor(CJColors.indigoDynamic)
+                }
                 Spacer()
                 PoemSpeakerButton(text: poem.lines.joined(), synthesizer: speechSynthesizer)
             }
@@ -889,8 +896,205 @@ struct TodayView: View {
 
 // MARK: - Supporting views
 
+// MARK: - Poem list view
+
+struct PoemListView: View {
+    let poems: [TodayView.DailyPoem]
+    let speechSynthesizer: ChineseSpeechSynthesizer
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedPoem: TodayView.DailyPoem? = nil
+    @State private var showPinyin = false
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                CJColors.paperDynamic.ignoresSafeArea()
+                List {
+                    ForEach(poems, id: \.title) { poem in
+                        Button {
+                            selectedPoem = poem
+                        } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 8) {
+                                    Text(poem.title)
+                                        .font(CJFont.hanSmall(18))
+                                        .foregroundColor(CJColors.inkDynamic)
+                                    Text(poem.author)
+                                        .font(.system(size: 12))
+                                        .foregroundColor(CJColors.inkMuteDynamic)
+                                    Text("·")
+                                        .foregroundColor(CJColors.inkFaintDynamic)
+                                    Text(poem.dynasty)
+                                        .font(.system(size: 12))
+                                        .foregroundColor(CJColors.inkMuteDynamic)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 12, weight: .light))
+                                        .foregroundColor(CJColors.inkFaintDynamic)
+                                }
+                                // First line with optional pinyin
+                                if showPinyin {
+                                    PoemLineWithPinyin(line: poem.lines.first ?? "", fontSize: 16, compact: true)
+                                } else {
+                                    Text(poem.lines.first ?? "")
+                                        .font(CJFont.hanSmall(16))
+                                        .foregroundColor(CJColors.inkFaintDynamic)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .listRowBackground(CJColors.paperDynamic)
+                        .listRowSeparatorTint(CJColors.ruleDynamic)
+                    }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+            }
+            .navigationTitle("诗 Poems")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(L.done) { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) { showPinyin.toggle() }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text("pīn").font(.system(size: 10))
+                            Text("拼").font(CJFont.hanSmall(13))
+                        }
+                        .foregroundColor(showPinyin ? CJColors.indigoDynamic : CJColors.inkMuteDynamic)
+                    }
+                }
+            }
+            .sheet(item: $selectedPoem) { poem in
+                PoemDetailView(poem: poem, speechSynthesizer: speechSynthesizer)
+                    .presentationBackground(CJColors.paperDynamic)
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+}
+
+// MARK: - Poem detail view
+
+struct PoemDetailView: View {
+    let poem: TodayView.DailyPoem
+    let speechSynthesizer: ChineseSpeechSynthesizer
+    @Environment(\.dismiss) private var dismiss
+    @State private var showPinyin = false
+
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Header
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(poem.title)
+                            .font(CJFont.hanLarge(36))
+                            .foregroundColor(CJColors.inkDynamic)
+                        HStack(spacing: 8) {
+                            Text(poem.author)
+                                .font(Font.custom("Georgia", size: 15))
+                                .foregroundColor(CJColors.inkMuteDynamic)
+                            Text("·")
+                                .foregroundColor(CJColors.inkFaintDynamic)
+                            Text(poem.dynasty + "代")
+                                .font(Font.custom("Georgia", size: 15))
+                                .foregroundColor(CJColors.inkMuteDynamic)
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
+
+                    HairlineRule()
+
+                    // Poem lines
+                    VStack(alignment: .leading, spacing: showPinyin ? 12 : 8) {
+                        ForEach(poem.lines, id: \.self) { line in
+                            if showPinyin {
+                                PoemLineWithPinyin(line: line, fontSize: 26, compact: true)
+                                    .padding(.horizontal, 24)
+                            } else {
+                                Text(line)
+                                    .font(CJFont.hanSmall(26))
+                                    .foregroundColor(CJColors.inkDynamic)
+                                    .padding(.horizontal, 24)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 20)
+
+                    HairlineRule()
+
+                    // Translation
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Translation")
+                            .font(.system(size: 10, weight: .semibold))
+                            .kerning(1.5)
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                        Text(poem.translation)
+                            .font(Font.custom("Georgia", size: 15).italic())
+                            .foregroundColor(CJColors.inkSoftDynamic)
+                        Text(poem.note)
+                            .font(.system(size: 12))
+                            .foregroundColor(CJColors.inkFaintDynamic)
+                            .padding(.top, 4)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 20)
+                }
+            }
+            .background(CJColors.paperDynamic.ignoresSafeArea())
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(L.done) { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    HStack(spacing: 12) {
+                        Button {
+                            withAnimation { showPinyin.toggle() }
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text("pīn")
+                                    .font(.system(size: 10))
+                                Text("拼")
+                                    .font(CJFont.hanSmall(13))
+                            }
+                            .foregroundColor(showPinyin ? CJColors.indigoDynamic : CJColors.inkMuteDynamic)
+                        }
+                        PoemSpeakerButton(text: poem.lines.joined(), synthesizer: speechSynthesizer)
+                    }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+}
+
+// MARK: - Make DailyPoem Identifiable for sheet(item:)
+
+extension TodayView.DailyPoem: Identifiable {
+    var id: String { title + author }
+}
+
 private struct PoemLineWithPinyin: View {
     let line: String
+    var fontSize: CGFloat = 22
+    var compact: Bool = false      // true = natural width (list), false = fill width (card)
+    var showPinyin: Bool = true    // false = hide pinyin but keep spacing
     private let db = ChineseCharacterDatabase.shared
 
     private func isCJK(_ s: String) -> Bool {
@@ -899,26 +1103,32 @@ private struct PoemLineWithPinyin: View {
     }
 
     var body: some View {
-        FlowLayout(spacing: 2) {
+        HStack(spacing: compact ? 2 : 0) {
             ForEach(Array(line.map { String($0) }.enumerated()), id: \.offset) { _, char in
                 if isCJK(char) {
-                    VStack(spacing: 1) {
-                        Text(db.findCharacter(char)?.pinyin ?? "")
-                            .font(.system(size: 9))
+                    VStack(spacing: 2) {
+                        // Always reserve pinyin space — just hide text when off
+                        Text(showPinyin ? (db.findCharacter(char)?.pinyin ?? " ") : " ")
+                            .font(.system(size: compact ? 9 : 11))
                             .foregroundColor(CJColors.indigoDynamic)
+                            .opacity(showPinyin ? 1 : 0)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         Text(char)
-                            .font(CJFont.hanSmall(18))
+                            .font(CJFont.hanSmall(fontSize))
                             .foregroundColor(CJColors.inkDynamic)
                     }
+                    .frame(maxWidth: compact ? nil : .infinity)
                 } else {
                     Text(char)
-                        .font(CJFont.hanSmall(18))
-                        .foregroundColor(CJColors.inkDynamic)
-                        .padding(.top, 12)
+                        .font(CJFont.hanSmall(fontSize))
+                        .foregroundColor(CJColors.inkFaintDynamic)
+                        .padding(.top, compact ? 12 : 16)
                 }
             }
         }
+        .frame(maxWidth: compact ? nil : .infinity, alignment: .leading)
+        .animation(.easeInOut(duration: 0.15), value: showPinyin)
     }
 }
 
