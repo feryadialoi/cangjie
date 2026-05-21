@@ -89,6 +89,17 @@
 - [x] Story Mode — AI-powered conversation practice via DeepSeek, 6 scenarios (market, friend, restaurant, directions, tea house, taxi), chat UI with TTS, API key in Settings
 - [x] Duplex Conversation — real-time speech recognition (SFSpeechRecognizer zh-CN), character-by-character AI response animation, simultaneous TTS playback
 
+### LLM — Considered Features
+
+- [ ] Conversation Replay Analysis — after Story Mode, LLM reviews full transcript, scores proficiency, highlights mistakes, suggests phrases user should have used
+- [ ] Character Story Generator — given any character, LLM generates a memorable visual story that encodes the meaning and shape (e.g. 森 = three trees)
+- [ ] Adaptive Lesson Generator — LLM analyzes SRS weak cards + quiz mistakes and generates a personalized mini-lesson using exactly those characters
+- [ ] Visual Character Analysis — point camera at real Chinese text, LLM explains every character in context (meaning, grammar role, etymology)
+- [ ] Writing Style Feedback — user writes a paragraph in Chinese, LLM grades it like a teacher (HSK level, grammar errors, naturalness suggestions)
+- [ ] Cultural Context Explainer — tap any character/phrase, LLM explains cultural context, when/when not to use it, social implications
+- [ ] Debate Practice — LLM presents a statement in Chinese, user argues for/against, LLM pushes back to force productive vocabulary use
+- [ ] Tone Correction — record pronunciation, LLM transcribes and explains specifically why tones sound off with tailored tips
+
 ---
 
 ## Learning Depth
