@@ -780,6 +780,87 @@ private let wikiArticles: [WikiArticle] = [
                 ]),
         ]
     ),
+
+    WikiArticle(
+        title: "Tang Poetry", subtitle: "唐诗 · The Golden Age of Chinese Verse",
+        icon: "text.quote", color: .indigo,
+        sections: [
+            WikiSection("What is Tang Poetry?",
+                """
+                The Tang dynasty (618–907 CE) produced the greatest flowering of poetry in \
+                Chinese history — and arguably in world literature. In fewer than three \
+                centuries, approximately 50,000 poems by around 2,300 named poets were \
+                preserved, collected in the imperially commissioned anthology 全唐诗 \
+                (Quán Táng Shī). Poetry was not merely art; it was the language of the \
+                educated class. Imperial examinations tested verse composition, and \
+                officials, monks, merchants, and courtesans alike wrote and exchanged \
+                poems as a matter of daily life. The forms, images, and phrases of Tang \
+                poetry continue to echo through modern Chinese speech, idiom, and literature.
+                """),
+            WikiSection("The Four Masters",
+                "Four poets define the Tang poetic tradition:",
+                items: [
+                    WikiItem("李白 Lǐ Bái — The Poet Immortal (诗仙)",
+                        "Li Bai (701–762 CE) wrote with ecstatic energy, sweeping imagery, and romantic freedom. His verse celebrates wine, moonlight, friendship, and the open road. Famous line — 举头望明月，低头思故乡 (I lift my head to gaze at the bright moon; I bow my head and think of home).",
+                        speak: "举头望明月，低头思故乡"),
+                    WikiItem("杜甫 Dù Fǔ — The Poet Sage (诗圣)",
+                        "Du Fu (712–770 CE) is regarded as the moral conscience of Chinese poetry. His verse chronicles the suffering of the An Lushan Rebellion with unflinching compassion. Famous line — 烽火连三月，家书抵万金 (Beacon fires burn for three months; a letter from home is worth ten thousand gold).",
+                        speak: "烽火连三月，家书抵万金"),
+                    WikiItem("王维 Wáng Wéi — The Poet Buddha (诗佛)",
+                        "Wang Wei (699–761 CE) was a Buddhist practitioner whose nature poetry achieves a quiet, meditative stillness found nowhere else in the tradition. He was also a painter, and his verse is often described as paintings made of words. Famous line — 行到水穷处，坐看云起时 (Walking until the water ends; sitting to watch clouds rise).",
+                        speak: "行到水穷处，坐看云起时"),
+                    WikiItem("白居易 Bái Jūyì — The People's Poet",
+                        "Bai Juyi (772–846 CE) deliberately wrote in clear, accessible language — legend says he revised each poem until an illiterate old woman could understand it. His ballads (长恨歌 Song of Everlasting Regret, 琵琶行 Ballad of the Pipa) were memorized across China and copied as far as Japan and Korea. Famous line — 同是天涯沦落人，相逢何必曾相识 (Both of us adrift at the edge of the world — why need we have met before to feel such kinship).",
+                        speak: "同是天涯沦落人，相逢何必曾相识"),
+                ]),
+            WikiSection("Poetic Forms",
+                "Tang poetry developed three principal forms:",
+                items: [
+                    WikiItem("绝句 Juéjù — Quatrain (4 lines)",
+                        "The most compact form: four lines of either five characters (五言绝句) or seven characters (七言绝句). Lines 2 and 4 must rhyme; tonal contrast governs the pattern of level (平) and oblique (仄) tones across each line. Most of the famous poems learned by Chinese schoolchildren are 绝句."),
+                    WikiItem("律诗 Lǜshī — Regulated Verse (8 lines)",
+                        "Eight lines of five or seven characters each, with strict tonal rules, mandatory rhyme on even lines, and required parallelism in couplets 2–3 and 4–5. The two middle couplets must pair grammatical categories exactly: noun against noun, verb against verb, number against number. Composing a flawless 律诗 was the ultimate test of a Tang scholar's skill."),
+                    WikiItem("词 Cí — Song Lyric",
+                        "Lyrics written to pre-existing musical tunes, with irregular line lengths dictated by the tune pattern (词牌). Though 词 flourished mainly in the Song dynasty, its roots lie in the late Tang. Unlike 绝句 and 律诗, line lengths vary throughout the poem, giving 词 a flowing, song-like quality."),
+                ]),
+            WikiSection("Five Famous Poems",
+                "Five iconic poems every learner encounters:",
+                items: [
+                    WikiItem("静夜思 Jìng Yè Sī — Quiet Night Thoughts (李白)",
+                        "床前明月光，疑是地上霜。举头望明月，低头思故乡。\n(Chuáng qián míng yuè guāng, yí shì dì shàng shuāng. Jǔ tóu wàng míng yuè, dī tóu sī gùxiāng.)\nMoonlight before my bed — could it be frost on the ground? I lift my head to gaze at the bright moon; I bow my head and think of home.\nNote: One of the most memorized poems in the Chinese language. A perfect 五言绝句 — 20 characters that capture homesickness with perfect simplicity.",
+                        speak: "床前明月光，疑是地上霜。举头望明月，低头思故乡。"),
+                    WikiItem("春晓 Chūn Xiǎo — Spring Dawn (孟浩然)",
+                        "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。\n(Chūn mián bù jué xiǎo, chùchù wén tí niǎo. Yè lái fēngyǔ shēng, huā luò zhī duō shǎo.)\nSleeping through spring, unaware of dawn — birds call from every direction. Last night: the sound of wind and rain. How many blossoms have fallen?\nNote: Another 五言绝句. Captures the bittersweet feeling of waking in spring — beauty and loss in the same breath.",
+                        speak: "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。"),
+                    WikiItem("登鹳雀楼 Dēng Guàn Què Lóu — Ascending Stork Tower (王之涣)",
+                        "白日依山尽，黄河入海流。欲穷千里目，更上一层楼。\n(Bái rì yī shān jìn, Huáng Hé rù hǎi liú. Yù qióng qiān lǐ mù, gèng shàng yī céng lóu.)\nThe white sun sets behind the mountains; the Yellow River flows into the sea. To see a thousand li further — climb one more storey.\nNote: The final couplet became a proverb for ambition and self-improvement, quoted to this day in motivational contexts.",
+                        speak: "白日依山尽，黄河入海流。欲穷千里目，更上一层楼。"),
+                    WikiItem("相思 Xiāng Sī — Longing (王维)",
+                        "红豆生南国，春来发几枝。愿君多采撷，此物最相思。\n(Hóngdòu shēng nán guó, chūn lái fā jǐ zhī. Yuàn jūn duō cǎixié, cǐ wù zuì xiāngsī.)\nRed beans grow in the southern lands; in spring, how many new branches sprout? I hope you gather handfuls — these berries carry the most longing.\nNote: Red beans (相思豆) became the symbol of romantic longing across Chinese culture. The word 相思 still means yearning or lovesickness today.",
+                        speak: "红豆生南国，春来发几枝。愿君多采撷，此物最相思。"),
+                    WikiItem("江雪 Jiāng Xuě — River Snow (柳宗元)",
+                        "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。\n(Qiān shān niǎo fēi jué, wàn jìng rén zōng miè. Gū zhōu suō lì wēng, dú diào hán jiāng xuě.)\nA thousand mountains — no bird in flight. Ten thousand paths — no human trace. A lone boat: an old man in straw cape and hat, fishing alone in the cold river snow.\nNote: Written in exile, this poem distills solitude into 20 characters of absolute silence. Each line builds the emptiness — then the final image lands with striking force.",
+                        speak: "千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。"),
+                ]),
+            WikiSection("Learning Tips",
+                """
+                Tang poetry is one of the most effective — and most overlooked — tools for \
+                Chinese language learning. Here is why it works and how to use it.
+                """,
+                items: [
+                    WikiItem("Rhythm aids memorization",
+                        "The strict tonal patterns of 绝句 and 律诗 create a musical cadence that makes lines stick in memory. Reciting poetry aloud trains the ear to hear tonal contrast in ways that vocabulary drilling cannot replicate."),
+                    WikiItem("4-character patterns appear in modern Chinese",
+                        "Countless 成语 (chéngyǔ, four-character idioms) are either direct quotations from Tang poems or paraphrases of their imagery. Knowing 举头望明月 makes 望月思乡 and dozens of related idioms instantly comprehensible."),
+                    WikiItem("Vocabulary density",
+                        "Because Tang poems are short and every character carries weight, they expose you to high-frequency classical vocabulary — 月 (moon), 山 (mountain), 江 (river), 归 (return) — in contexts you will never forget. A single 20-character poem can anchor ten new words."),
+                    WikiItem("Start with 五言绝句",
+                        "Five-character quatrains (五言绝句) are the gentlest entry point: short, dense with imagery, and composed of mostly common characters. 静夜思, 春晓, and 江雪 are ideal first poems. Master these three before moving to 七言 forms."),
+                    WikiItem("Use TTS to hear the tones",
+                        "Tap the speaker icon on any poem item to hear it read aloud. Listen for the tonal contrast between lines — this is the music of the form. Mimic the rhythm, not just the individual syllables."),
+                ]),
+        ]
+    ),
 ]
 
 // MARK: - Wiki tab root

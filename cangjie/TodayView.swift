@@ -106,6 +106,185 @@ struct TodayView: View {
         return dailyFacts[dayNumber % dailyFacts.count]
     }
 
+    // MARK: - Daily poems
+
+    private struct DailyPoem {
+        let title: String
+        let author: String
+        let dynasty: String
+        let lines: [String]
+        let translation: String
+        let note: String
+    }
+
+    private let dailyPoems: [DailyPoem] = [
+        DailyPoem(
+            title: "静夜思",
+            author: "李白",
+            dynasty: "唐",
+            lines: ["床前明月光，", "疑是地上霜。", "举头望明月，", "低头思故乡。"],
+            translation: "Moonlight before my bed — I wonder if it is frost on the ground. I raise my head and gaze at the bright moon; I lower my head and think of home.",
+            note: "One of the most memorised poems in the Chinese language, written while Li Bai was travelling far from his hometown."
+        ),
+        DailyPoem(
+            title: "春晓",
+            author: "孟浩然",
+            dynasty: "唐",
+            lines: ["春眠不觉晓，", "处处闻啼鸟。", "夜来风雨声，", "花落知多少。"],
+            translation: "Sleeping in spring, I do not notice dawn; everywhere I hear birds singing. Last night came the sound of wind and rain — how many petals have fallen?",
+            note: "A serene quatrain capturing the gentle melancholy of a spring morning, composed by the great nature poet Meng Haoran."
+        ),
+        DailyPoem(
+            title: "登鹳雀楼",
+            author: "王之涣",
+            dynasty: "唐",
+            lines: ["白日依山尽，", "黄河入海流。", "欲穷千里目，", "更上一层楼。"],
+            translation: "The white sun sets behind the mountains; the Yellow River flows onward into the sea. To see a thousand li further, climb yet one more storey.",
+            note: "A celebrated poem about ambition and perspective, written atop Stork Tower in Shanxi. Its final couplet became a timeless Chinese proverb."
+        ),
+        DailyPoem(
+            title: "相思",
+            author: "王维",
+            dynasty: "唐",
+            lines: ["红豆生南国，", "春来发几枝。", "愿君多采撷，", "此物最相思。"],
+            translation: "Red beans grow in the southern land; when spring comes, how many branches will sprout? I hope you will gather plenty of them — this fruit stirs longing most of all.",
+            note: "Wang Wei uses the red bean, a traditional symbol of love and longing, to express deep friendship and yearning for an absent companion."
+        ),
+        DailyPoem(
+            title: "悯农",
+            author: "李绅",
+            dynasty: "唐",
+            lines: ["锄禾日当午，", "汗滴禾下土。", "谁知盘中餐，", "粒粒皆辛苦。"],
+            translation: "Hoeing millet in the midday sun, sweat drips down onto the soil. Who among those who eat their dinner knows that every grain was hard-won?",
+            note: "This compassionate poem, taught to every Chinese child, honours the toil of farmers and is a reminder never to waste food."
+        ),
+        DailyPoem(
+            title: "江雪",
+            author: "柳宗元",
+            dynasty: "唐",
+            lines: ["千山鸟飞绝，", "万径人踪灭。", "孤舟蓑笠翁，", "独钓寒江雪。"],
+            translation: "A thousand mountains — not a bird in flight. Ten thousand paths — not a human trace. A lone boat, an old man in straw cape and hat, fishing alone in the cold river snow.",
+            note: "Written in political exile, Liu Zongyuan's stark winter landscape reflects his own profound solitude and unyielding spirit."
+        ),
+        DailyPoem(
+            title: "望庐山瀑布",
+            author: "李白",
+            dynasty: "唐",
+            lines: ["日照香炉生紫烟，", "遥看瀑布挂前川。", "飞流直下三千尺，", "疑是银河落九天。"],
+            translation: "Sunlight on the Incense Burner Peak kindles purple mist; in the distance the waterfall hangs before the river. The torrent plunges straight down three thousand feet — I wonder if the Milky Way is falling from the ninth heaven.",
+            note: "Li Bai's signature hyperbole transforms Lushan Falls into a cosmic spectacle, demonstrating his unmatched gift for romantic exaggeration."
+        ),
+        DailyPoem(
+            title: "赠汪伦",
+            author: "李白",
+            dynasty: "唐",
+            lines: ["李白乘舟将欲行，", "忽闻岸上踏歌声。", "桃花潭水深千尺，", "不及汪伦送我情。"],
+            translation: "Li Bai was about to sail away when suddenly he heard stamping and singing on the shore. Though the Peach Blossom Pool is a thousand feet deep, it cannot match Wang Lun's feeling in seeing me off.",
+            note: "A warm farewell poem addressed to a local host; Li Bai cheekily writes himself into the third person, comparing deep water to deeper friendship."
+        ),
+        DailyPoem(
+            title: "黄鹤楼送孟浩然之广陵",
+            author: "李白",
+            dynasty: "唐",
+            lines: ["故人西辞黄鹤楼，", "烟花三月下扬州。", "孤帆远影碧空尽，", "唯见长江天际流。"],
+            translation: "My old friend bids farewell at Yellow Crane Tower, sailing east to Yangzhou amid the mist-blossomed third month. The lone sail's far shadow vanishes into the blue sky, leaving only the Yangtze flowing to the horizon.",
+            note: "Li Bai watches his friend Meng Haoran sail away; the poem's last image — a river meeting the sky — has become an icon of parting."
+        ),
+        DailyPoem(
+            title: "泊船瓜洲",
+            author: "王安石",
+            dynasty: "宋",
+            lines: ["京口瓜洲一水间，", "钟山只隔数重山。", "春风又绿江南岸，", "明月何时照我还？"],
+            translation: "Jingkou and Guazhou are separated by a single stretch of water; Zhongshan lies behind only a few mountain ridges. The spring wind has greened the southern banks again — when will the bright moon light my return?",
+            note: "Wang Anshi reportedly revised the single character 绿 (to green) dozens of times before settling on it — a celebrated story in Chinese literary history."
+        ),
+        DailyPoem(
+            title: "水调歌头·明月几时有",
+            author: "苏轼",
+            dynasty: "宋",
+            lines: ["明月几时有？", "把酒问青天。", "但愿人长久，", "千里共婵娟。"],
+            translation: "When did the bright moon first appear? I raise my wine cup and ask the blue sky. May we all live long and share this beautiful moonlight, even a thousand li apart.",
+            note: "Written on the Mid-Autumn Festival while separated from his brother, Su Shi's masterpiece is sung as a song and recited at family reunions to this day."
+        ),
+        DailyPoem(
+            title: "题西林壁",
+            author: "苏轼",
+            dynasty: "宋",
+            lines: ["横看成岭侧成峰，", "远近高低各不同。", "不识庐山真面目，", "只缘身在此山中。"],
+            translation: "Viewed from the front, a range of ridges; from the side, a lone peak — near and far, high and low, each view differs. I cannot see Lushan's true face because I am standing inside the mountain.",
+            note: "Su Shi's philosophical poem argues that one's perspective shapes one's understanding — a Chinese equivalent of not seeing the wood for the trees."
+        ),
+        DailyPoem(
+            title: "如梦令",
+            author: "李清照",
+            dynasty: "宋",
+            lines: ["常记溪亭日暮，", "沉醉不知归路。", "兴尽晚回舟，", "误入藕花深处。"],
+            translation: "I often recall that dusk at the riverside pavilion — drunk with pleasure, I lost my way home. Returning late by boat when the fun was done, I drifted deep into the lotus blossoms.",
+            note: "Li Qingzhao, China's greatest female poet, captures the joyful abandon of youth in this brief, luminous lyric about a boating excursion."
+        ),
+        DailyPoem(
+            title: "早发白帝城",
+            author: "李白",
+            dynasty: "唐",
+            lines: ["朝辞白帝彩云间，", "千里江陵一日还。", "两岸猿声啼不住，", "轻舟已过万重山。"],
+            translation: "At dawn I left White Emperor City amid coloured clouds; a thousand li to Jiangling — returned in a single day. On both banks the gibbons cried without ceasing, and already my light boat had passed ten thousand mountains.",
+            note: "Written after receiving a pardon during exile, Li Bai's jubilation at freedom bursts from every line — the swift river mirrors his sudden joy."
+        ),
+        DailyPoem(
+            title: "春望",
+            author: "杜甫",
+            dynasty: "唐",
+            lines: ["国破山河在，", "城春草木深。", "感时花溅泪，", "恨别鸟惊心。"],
+            translation: "The nation is broken, yet mountains and rivers remain; spring comes to the city, but grass and trees grow deep and wild. Moved by the times, even flowers draw tears; grieving separation, even birds startle the heart.",
+            note: "Written during the An Lushan Rebellion while Du Fu was trapped in the occupied capital, this poem balances natural beauty against political devastation."
+        ),
+        DailyPoem(
+            title: "山行",
+            author: "杜牧",
+            dynasty: "唐",
+            lines: ["远上寒山石径斜，", "白云生处有人家。", "停车坐爱枫林晚，", "霜叶红于二月花。"],
+            translation: "A stone path slants up into the cold mountain; white clouds rise where a village lies. I stop the carriage — I love the maple forest at dusk: its frost-red leaves are redder than February blossoms.",
+            note: "Du Mu's autumn poem is beloved for its unexpected conclusion, declaring autumn leaves more brilliant than spring flowers — an optimistic reversal of convention."
+        ),
+        DailyPoem(
+            title: "竹里馆",
+            author: "王维",
+            dynasty: "唐",
+            lines: ["独坐幽篁里，", "弹琴复长啸。", "深林人不知，", "明月来相照。"],
+            translation: "Sitting alone in a secluded bamboo grove, I play my lute and whistle long. Deep in the forest, no one knows I am here — only the bright moon comes to shine on me.",
+            note: "A perfect image of the recluse-poet ideal: Wang Wei withdraws from society, and nature — personified by the moon — becomes his sole companion."
+        ),
+        DailyPoem(
+            title: "凉州词",
+            author: "王翰",
+            dynasty: "唐",
+            lines: ["葡萄美酒夜光杯，", "欲饮琵琶马上催。", "醉卧沙场君莫笑，", "古来征战几人回？"],
+            translation: "Grape wine in a luminous jade cup — we are about to drink when the pipa on horseback urges us on. Laugh not if we lie drunk on the battlefield; since ancient times, how many soldiers have ever returned?",
+            note: "This frontier poem captures the fatalism and bravado of Tang military life — soldiers seize one last pleasure before marching to uncertain fate."
+        ),
+        DailyPoem(
+            title: "枫桥夜泊",
+            author: "张继",
+            dynasty: "唐",
+            lines: ["月落乌啼霜满天，", "江枫渔火对愁眠。", "姑苏城外寒山寺，", "夜半钟声到客船。"],
+            translation: "The moon sets, crows cry, frost fills the sky; riverside maples and fishing lanterns face my sleepless sorrow. From Cold Mountain Temple outside Gusu city, the midnight bell reaches this traveller's boat.",
+            note: "Zhang Ji is otherwise little-known, yet this single poem — inspired by a sleepless night moored near Suzhou — is among the most recited in the Chinese canon."
+        ),
+        DailyPoem(
+            title: "游子吟",
+            author: "孟郊",
+            dynasty: "唐",
+            lines: ["慈母手中线，", "游子身上衣。", "临行密密缝，", "意恐迟迟归。", "谁言寸草心，", "报得三春晖。"],
+            translation: "Thread in a loving mother's hands, clothing on a wandering son's back. At his departure she stitches close and tight, fearing he will be long delayed. Who can say that the heart of an inch of grass can repay the warmth of three months of spring sun?",
+            note: "Meng Jiao wrote this at fifty upon finally returning home; the poem's closing metaphor of grass and sunlight became the definitive Chinese image of filial devotion."
+        ),
+    ]
+
+    private var todayPoem: DailyPoem {
+        let dayNumber = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 1
+        return dailyPoems[dayNumber % dailyPoems.count]
+    }
+
     private var dateString: String {
         let f = DateFormatter()
         f.dateFormat = "EEEE · MMMM d"
@@ -120,6 +299,7 @@ struct TodayView: View {
                     featuredCharacter(char)
                 }
                 didYouKnowCard
+                poemOfTheDayCard
                 quickActions
                 recentSection
                 collectionsSection
@@ -354,6 +534,105 @@ struct TodayView: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 20)
+    }
+
+    // MARK: - Poem of the Day card
+
+    @State private var showPoemPinyin = false
+
+    private var poemOfTheDayCard: some View {
+        let poem = todayPoem
+        return VStack(alignment: .leading, spacing: 0) {
+            // Section label row
+            HStack(spacing: 6) {
+                Text("POEM OF THE DAY")
+                    .font(.system(size: 9, weight: .semibold))
+                    .kerning(2.0)
+                    .foregroundColor(CJColors.indigoDynamic)
+                Text("诗")
+                    .font(CJFont.hanSmall(14))
+                    .foregroundColor(CJColors.inkFaintDynamic)
+                Spacer()
+                // Pinyin toggle
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) { showPoemPinyin.toggle() }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("pīn")
+                            .font(.system(size: 9))
+                        Text("拼")
+                            .font(CJFont.hanSmall(12))
+                    }
+                    .foregroundColor(showPoemPinyin ? CJColors.indigoDynamic : CJColors.inkFaintDynamic)
+                }
+            }
+
+            // Header row — title · author · dynasty
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(poem.title)
+                    .font(Font.custom("Georgia", size: 15))
+                    .foregroundColor(CJColors.inkDynamic)
+                Text("  ")
+                Text(poem.author)
+                    .font(.system(size: 12))
+                    .foregroundColor(CJColors.inkMuteDynamic)
+                Text(" · ")
+                    .font(.system(size: 12))
+                    .foregroundColor(CJColors.inkFaintDynamic)
+                Text(poem.dynasty)
+                    .font(.system(size: 12))
+                    .foregroundColor(CJColors.inkMuteDynamic)
+            }
+            .padding(.top, 10)
+
+            // Poem lines — with optional pinyin
+            VStack(alignment: .leading, spacing: showPoemPinyin ? 8 : 4) {
+                ForEach(poem.lines, id: \.self) { line in
+                    if showPoemPinyin {
+                        PoemLineWithPinyin(line: line)
+                    } else {
+                        Text(line)
+                            .font(CJFont.hanSmall(18))
+                            .foregroundColor(CJColors.inkDynamic)
+                    }
+                }
+            }
+            .padding(.top, 12)
+
+            // Hairline rule
+            HairlineRule()
+                .padding(.top, 14)
+
+            // Translation
+            Text(poem.translation)
+                .font(Font.custom("Georgia", size: 13).italic())
+                .foregroundColor(CJColors.inkMuteDynamic)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+
+            // Note
+            Text(poem.note)
+                .font(.system(size: 11))
+                .foregroundColor(CJColors.inkFaintDynamic)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+
+            // Speaker button — tap to speak, tap again to stop
+            HStack {
+                Spacer()
+                PoemSpeakerButton(text: poem.lines.joined(), synthesizer: speechSynthesizer)
+            }
+            .padding(.top, 12)
+        }
+        .padding(20)
+        .background(CJColors.paperCardDynamic)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+        )
+        .padding(.horizontal, 24)
+        .padding(.top, 4)
     }
 
     // MARK: - Quick actions
@@ -609,6 +888,73 @@ struct TodayView: View {
 }
 
 // MARK: - Supporting views
+
+private struct PoemLineWithPinyin: View {
+    let line: String
+    private let db = ChineseCharacterDatabase.shared
+
+    private func isCJK(_ s: String) -> Bool {
+        guard let v = s.unicodeScalars.first?.value else { return false }
+        return (0x4E00...0x9FFF).contains(v) || (0x3400...0x4DBF).contains(v)
+    }
+
+    var body: some View {
+        FlowLayout(spacing: 2) {
+            ForEach(Array(line.map { String($0) }.enumerated()), id: \.offset) { _, char in
+                if isCJK(char) {
+                    VStack(spacing: 1) {
+                        Text(db.findCharacter(char)?.pinyin ?? "")
+                            .font(.system(size: 9))
+                            .foregroundColor(CJColors.indigoDynamic)
+                            .lineLimit(1)
+                        Text(char)
+                            .font(CJFont.hanSmall(18))
+                            .foregroundColor(CJColors.inkDynamic)
+                    }
+                } else {
+                    Text(char)
+                        .font(CJFont.hanSmall(18))
+                        .foregroundColor(CJColors.inkDynamic)
+                        .padding(.top, 12)
+                }
+            }
+        }
+    }
+}
+
+private struct PoemSpeakerButton: View {
+    let text: String
+    let synthesizer: ChineseSpeechSynthesizer
+    @State private var isSpeaking = false
+
+    var body: some View {
+        Button {
+            if isSpeaking {
+                synthesizer.stopSpeaking()
+                isSpeaking = false
+            } else {
+                isSpeaking = true
+                synthesizer.speak(text)
+                // Reset state after estimated duration
+                let duration = Double(text.count) * 0.3
+                DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+                    isSpeaking = false
+                }
+            }
+        } label: {
+            Image(systemName: isSpeaking ? "stop.circle" : "speaker.wave.2")
+                .font(.system(size: 16, weight: .light))
+                .foregroundColor(isSpeaking ? CJColors.vermillionDynamic : CJColors.inkMidDynamic)
+                .frame(width: 32, height: 32)
+                .background(isSpeaking ? CJColors.vermBgDynamic : Color.clear)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(
+                    isSpeaking ? CJColors.vermillionDynamic.opacity(0.5) : CJColors.ruleDynamic,
+                    lineWidth: 0.5))
+                .animation(.easeInOut(duration: 0.15), value: isSpeaking)
+        }
+    }
+}
 
 private struct TodayQuickAction: View {
     let icon: String

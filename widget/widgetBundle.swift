@@ -10,5 +10,7 @@ import SwiftUI
 struct CangjieWidgetBundle: WidgetBundle {
     var body: some Widget {
         DailyHanziWidget()
+        DidYouKnowWidget()
+        PoemWidget()
     }
 }
