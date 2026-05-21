@@ -493,10 +493,10 @@ struct WikiView: View {
             VStack(spacing: 0) {
                 // Page header
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Wiki")
+                    Text(L.wikiTitle)
                         .font(Font.custom("Georgia", size: 38))
                         .foregroundColor(CJColors.inkDynamic)
-                    Text("Reference articles on Chinese language")
+                    Text(L.wikiSubtitle)
                         .font(Font.custom("Georgia", size: 14).italic())
                         .foregroundColor(CJColors.inkMuteDynamic)
                 }
@@ -605,6 +605,8 @@ struct WikiArticleView: View {
         .background(CJColors.paperDynamic)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
     }
 }
 

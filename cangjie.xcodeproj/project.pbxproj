@@ -11,6 +11,7 @@
 		C9F7C5752FBE4BDB00570B4D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C9F7C5742FBE4BDB00570B4D /* WidgetKit.framework */; };
 		C9F7C5772FBE4BDB00570B4D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C9F7C5762FBE4BDB00570B4D /* SwiftUI.framework */; };
 		C9F7C5882FBE4BDC00570B4D /* widgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C9F7C5722FBE4BDB00570B4D /* widgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C9F7C5912FBE4EF000570B4D /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = C9F7C5902FBE4EF000570B4D /* libsqlite3.tbd */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,7 @@
 		C9F7C5722FBE4BDB00570B4D /* widgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = widgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C9F7C5742FBE4BDB00570B4D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		C9F7C5762FBE4BDB00570B4D /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		C9F7C5902FBE4EF000570B4D /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -68,11 +70,21 @@
 			);
 			target = C9F7C5712FBE4BDB00570B4D /* widgetExtension */;
 		};
+		C9F7C58F2FBE4E2F00570B4D /* Exceptions for "cangjie" folder in "widgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				cangjie.sqlite,
+			);
+			target = C9F7C5712FBE4BDB00570B4D /* widgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C93BD1422FB8DAD20080292A /* cangjie */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C9F7C58F2FBE4E2F00570B4D /* Exceptions for "cangjie" folder in "widgetExtension" target */,
+			);
 			path = cangjie;
 			sourceTree = "<group>";
 		};
@@ -123,6 +135,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C9F7C5912FBE4EF000570B4D /* libsqlite3.tbd in Frameworks */,
 				C9F7C5772FBE4BDB00570B4D /* SwiftUI.framework in Frameworks */,
 				C9F7C5752FBE4BDB00570B4D /* WidgetKit.framework in Frameworks */,
 			);
@@ -157,6 +170,7 @@
 		C9F7C5732FBE4BDB00570B4D /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				C9F7C5902FBE4EF000570B4D /* libsqlite3.tbd */,
 				C9F7C5742FBE4BDB00570B4D /* WidgetKit.framework */,
 				C9F7C5762FBE4BDB00570B4D /* SwiftUI.framework */,
 			);

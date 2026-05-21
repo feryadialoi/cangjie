@@ -32,7 +32,7 @@ struct CharacterDetailView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Done") { dismiss() }
+                Button(L.done) { dismiss() }
                     .foregroundColor(CJColors.inkMidDynamic)
             }
         }
@@ -61,7 +61,7 @@ struct CharacterHeroSection: View {
                             Text(trad)
                                 .font(CJFont.hanLarge(48))
                                 .foregroundColor(CJColors.inkMuteDynamic)
-                            Text("TRADITIONAL")
+                            Text(L.traditional)
                                 .font(.system(size: 8, weight: .semibold))
                                 .kerning(1.5)
                                 .foregroundColor(CJColors.inkFaintDynamic)
@@ -91,7 +91,7 @@ struct CharacterHeroSection: View {
                     HStack(spacing: 6) {
                         Image(systemName: "speaker.wave.2")
                             .font(.system(size: 14))
-                        Text("Pronounce")
+                        Text(L.pronounce)
                             .font(.system(size: 14, weight: .regular))
                     }
                     .foregroundColor(CJColors.inkDynamic)
@@ -114,7 +114,7 @@ struct CharacterHeroSection: View {
                     HStack(spacing: 6) {
                         Image(systemName: isAdded ? "checkmark" : "plus")
                             .font(.system(size: 14))
-                        Text(isAdded ? "In Review" : "Add to Review")
+                        Text(isAdded ? L.inReview : L.addToReview)
                             .font(.system(size: 14, weight: .regular))
                     }
                     .foregroundColor(isAdded ? CJColors.mossDynamic : CJColors.vermillionDynamic)
@@ -148,7 +148,7 @@ struct CharacterFactStrip: View {
             factDivider
             FactCell(label: "STROKES", value: "\(character.strokes.count)")
             factDivider
-            FactCell(label: "RADICAL", value: radicalsDisplay)
+            FactCell(label: L.radical, value: radicalsDisplay)
             if let trad = character.traditional, trad != character.character {
                 factDivider
                 FactCell(label: "TRAD.", value: trad)
@@ -290,9 +290,9 @@ struct StrokeOrderSection: View {
         VStack(alignment: .leading, spacing: 12) {
             // Section header
             HStack {
-                CJSectionHeader(label: "Stroke Order", marker: "Ⅰ")
+                CJSectionHeader(label: L.strokeOrder, marker: "Ⅰ")
                 Spacer()
-                Button(showingStrokes ? "Hide" : "Show") {
+                Button(showingStrokes ? L.hide : L.show) {
                     withAnimation { showingStrokes.toggle() }
                     if !showingStrokes { reset() }
                 }
@@ -474,7 +474,7 @@ struct ExamplesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CJSectionHeader(label: "In Compound", marker: "Ⅱ")
+            CJSectionHeader(label: L.inCompound, marker: "Ⅱ")
                 .padding(.bottom, 2)
 
             VStack(spacing: 0) {
@@ -552,10 +552,10 @@ struct PracticeButton: View {
 
                 // Title + subtitle
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Practice writing")
+                    Text(L.practiceWriting)
                         .font(Font.custom("Georgia", size: 16))
                         .foregroundColor(CJColors.inkDynamic)
-                    Text("Trace on the grid · earn mastery")
+                    Text(L.practiceWritingSub)
                         .font(.system(size: 13))
                         .foregroundColor(CJColors.inkMuteDynamic)
                 }

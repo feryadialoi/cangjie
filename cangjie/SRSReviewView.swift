@@ -43,7 +43,7 @@ struct SRSReviewView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Exit") { dismiss() }
+                    Button(L.exit) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -94,7 +94,7 @@ struct SRSReviewView: View {
                                 withAnimation(.easeInOut(duration: 0.2)) { isRevealed = true }
                                 speech.speak(char.character)
                             } label: {
-                                Text("Tap to reveal")
+                                Text(L.tapToReveal)
                                     .font(Font.custom("Georgia", size: 15).italic())
                                     .foregroundColor(CJColors.inkMuteDynamic)
                                     .frame(maxWidth: .infinity)
@@ -163,19 +163,19 @@ struct SRSReviewView: View {
 
     private var ratingButtons: some View {
         VStack(spacing: 10) {
-            CJSectionHeader(label: "How well did you recall?", marker: "§")
+            CJSectionHeader(label: L.howWellRecall, marker: "§")
 
             HStack(spacing: 8) {
-                RatingButton(label: "Again", sublabel: "< 1d", color: Color(hex: "#B83A2A")) {
+                RatingButton(label: L.again, sublabel: "< 1d", color: Color(hex: "#B83A2A")) {
                     rate(.again)
                 }
-                RatingButton(label: "Hard", sublabel: "~\(nextInterval(.hard))d", color: Color(hex: "#8B6914")) {
+                RatingButton(label: L.hard, sublabel: "~\(nextInterval(.hard))d", color: Color(hex: "#8B6914")) {
                     rate(.hard)
                 }
-                RatingButton(label: "Good", sublabel: "~\(nextInterval(.good))d", color: CJColors.mossDynamic) {
+                RatingButton(label: L.good, sublabel: "~\(nextInterval(.good))d", color: CJColors.mossDynamic) {
                     rate(.good)
                 }
-                RatingButton(label: "Easy", sublabel: "~\(nextInterval(.easy))d", color: CJColors.indigoDynamic) {
+                RatingButton(label: L.easy, sublabel: "~\(nextInterval(.easy))d", color: CJColors.indigoDynamic) {
                     rate(.easy)
                 }
             }
@@ -192,15 +192,15 @@ struct SRSReviewView: View {
             SealStamp(hanzi: "完", size: 72)
 
             VStack(spacing: 8) {
-                Text("Session complete")
+                Text(L.sessionComplete)
                     .font(Font.custom("Georgia", size: 28))
                     .foregroundColor(CJColors.inkDynamic)
-                Text("\(sessionCorrect) of \(sessionTotal) recalled correctly")
+                Text("\(sessionCorrect) \(L.of) \(sessionTotal) \(L.recalled)")
                     .font(Font.custom("Georgia", size: 15).italic())
                     .foregroundColor(CJColors.inkMuteDynamic)
             }
 
-            Button("Done") { dismiss() }
+            Button(L.done) { dismiss() }
                 .font(Font.custom("Georgia", size: 15))
                 .foregroundColor(CJColors.paperDynamic)
                 .padding(.horizontal, 32)

@@ -410,6 +410,7 @@ struct DailyHanziWidget: Widget {
         StaticConfiguration(kind: kind, provider: DailyHanziProvider()) { entry in
             DailyHanziEntryView(entry: entry)
                 .containerBackground(CJ.paper, for: .widget)
+                .widgetURL(URL(string: "cangjie://daily-hanzi/\(entry.char.character.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")"))
         }
         .configurationDisplayName("Daily Hanzi")
         .description("A new Chinese character every day.")

@@ -14,6 +14,8 @@ struct ContentView: View {
     @State private var showingWiki = false
     @State private var showingSettings = false
     @State private var showingRadicals = false
+    @State private var widgetCharacter: ChineseCharacter? = nil
+    @StateObject private var widgetSpeech = ChineseSpeechSynthesizer()
 
     // Rendered tab icons from Claude Design SVG paths
     @State private var tabIcons: [UIImage] = []
@@ -85,6 +87,24 @@ struct ContentView: View {
             .padding(.top, 16)
         }
         .onAppear { setupAppAppearance() }
+        .onOpenURL { url in
+            // cangjie://daily-hanzi/<character>
+            guard url.scheme == "cangjie",
+                  url.host == "daily-hanzi",
+                  let char = url.pathComponents.dropFirst().first,
+                  let decoded = char.removingPercentEncoding
+            else { return }
+            selectedTab = 0  // switch to Today tab
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                widgetCharacter = ChineseCharacterDatabase.shared.findCharacter(decoded)
+            }
+        }
+        .sheet(item: $widgetCharacter) { char in
+            NavigationView {
+                CharacterDetailView(character: char, speechSynthesizer: widgetSpeech)
+            }
+            .presentationBackground(CJColors.paperDynamic)
+        }
         .fullScreenCover(isPresented: $showingScan) {
             CameraRecognitionView()
                 .background(Color.black)

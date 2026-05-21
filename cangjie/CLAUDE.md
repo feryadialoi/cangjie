@@ -174,11 +174,11 @@ Always pass the topic — `freeAccess` check lives here.
 ## Deploy commands
 ```bash
 # Build + install + launch on iPhone
-xcodebuild -scheme cangjie -destination 'platform=iOS,id=00008140-0012199E3468801C' \
+xcodebuild -scheme cangjie -destination 'generic/platform=iOS' \
   -derivedDataPath /tmp/cangjie-build -allowProvisioningUpdates build
-xcrun devicectl device install app --device 00008140-0012199E3468801C \
+xcrun devicectl device install app --device 08AF0358-AD1F-5A34-8424-6248EA24EFE3 \
   /tmp/cangjie-build/Build/Products/Debug-iphoneos/cangjie.app
-xcrun devicectl device process launch --device 00008140-0012199E3468801C ai.zxl.cangjie
+xcrun devicectl device process launch --device 08AF0358-AD1F-5A34-8424-6248EA24EFE3 ai.zxl.cangjie
 
 # Simulator (iPhone 17, id: 375D7F0C-85ED-49D2-BEB4-A0132CC96B30)
 xcodebuild -scheme cangjie -destination 'platform=iOS Simulator,id=375D7F0C-85ED-49D2-BEB4-A0132CC96B30' \
@@ -187,7 +187,7 @@ xcrun simctl install 375D7F0C-85ED-49D2-BEB4-A0132CC96B30 \
   /tmp/cangjie-build/Build/Products/Debug-iphonesimulator/cangjie.app
 xcrun simctl launch --terminate-running-process 375D7F0C-85ED-49D2-BEB4-A0132CC96B30 ai.zxl.cangjie
 ```
-Bundle ID: `ai.zxl.cangjie` · Widget bundle ID: `ai.zxl.cangjie.widget` · Dev team: `ZZUBT8L2U7`
+Bundle ID: `ai.zxl.cangjie` · Widget bundle ID: `ai.zxl.cangjie.widget` · Dev team: `ZZUBT8L2U7` · Device ID: `08AF0358-AD1F-5A34-8424-6248EA24EFE3`
 
 ## Widget — DailyHanziWidget
 - Target: `widgetExtension` in Xcode

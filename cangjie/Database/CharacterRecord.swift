@@ -17,6 +17,7 @@ struct CharacterRecord: Codable, FetchableRecord, PersistableRecord {
     var pinyin: String
     var pinyinPlain: String
     var meaning: String
+    var meaningId: String
     var difficulty: String
     var hskLevel: Int
     var strokeCount: Int
@@ -24,6 +25,7 @@ struct CharacterRecord: Codable, FetchableRecord, PersistableRecord {
     enum CodingKeys: String, CodingKey {
         case id, character, traditional, pinyin, meaning, difficulty
         case pinyinPlain = "pinyin_plain"
+        case meaningId   = "meaning_id"
         case hskLevel    = "hsk_level"
         case strokeCount = "stroke_count"
     }
@@ -97,12 +99,14 @@ struct WordRecord: Codable, FetchableRecord, PersistableRecord {
     var pinyin: String
     var pinyinPlain: String
     var meaning: String
+    var meaningId: String
     var difficulty: String
     var hskLevel: Int
 
     enum CodingKeys: String, CodingKey {
         case id, word, traditional, pinyin, meaning, difficulty
         case pinyinPlain = "pinyin_plain"
+        case meaningId   = "meaning_id"
         case hskLevel    = "hsk_level"
     }
 

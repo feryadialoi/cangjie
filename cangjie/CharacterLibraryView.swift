@@ -69,7 +69,7 @@ struct CharacterLibraryView: View {
             HairlineRule()
             if database.isLoading {
                 Spacer()
-                ProgressView("Loading…")
+                ProgressView(L.loading)
                     .foregroundColor(CJColors.inkMidDynamic)
                 Spacer()
             } else if mode == .characters {
@@ -111,7 +111,7 @@ struct CharacterLibraryView: View {
 
     private var libraryHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Library")
+            Text(L.libraryTitle)
                 .font(Font.custom("Georgia", size: 38))
                 .kerning(-0.5)
                 .foregroundColor(CJColors.inkDynamic)
@@ -133,7 +133,7 @@ struct CharacterLibraryView: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) { mode = m }
                 } label: {
-                    Text(m.rawValue)
+                    Text(m == .characters ? L.characterTab : L.wordTab)
                         .font(.system(size: 13, weight: mode == m ? .semibold : .regular))
                         .foregroundColor(mode == m ? CJColors.inkDynamic : CJColors.inkMidDynamic)
                         .frame(maxWidth: .infinity)
@@ -171,7 +171,7 @@ struct CharacterLibraryView: View {
                     .font(Font.custom("Georgia", size: 15).italic())
                     .foregroundColor(CJColors.inkDynamic)
                     .placeholder(when: searchText.isEmpty) {
-                        Text("Search hanzi, pinyin, or meaning…")
+                        Text(L.searchPlaceholder)
                             .font(Font.custom("Georgia", size: 15).italic())
                             .foregroundColor(CJColors.inkFaintDynamic)
                     }

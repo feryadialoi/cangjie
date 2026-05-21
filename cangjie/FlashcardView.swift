@@ -24,10 +24,10 @@ struct FlashcardView: View {
                 VStack(spacing: 0) {
                     // Header
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Flashcards")
+                        Text(L.flashcardsTitle)
                             .font(Font.custom("Georgia", size: 34))
                             .foregroundColor(CJColors.inkDynamic)
-                        Text("Choose an HSK level to drill")
+                        Text(L.chooseLevelDrill)
                             .font(Font.custom("Georgia", size: 14).italic())
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
@@ -62,7 +62,7 @@ struct FlashcardView: View {
                     Button {
                         isDrilling = true
                     } label: {
-                        Text("Start Drill")
+                        Text(L.startDrill)
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.paperDynamic)
                             .frame(maxWidth: .infinity)
@@ -81,7 +81,7 @@ struct FlashcardView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button(L.cancel) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
@@ -124,7 +124,7 @@ private struct LevelPickerRow: View {
                 .frame(width: 44, height: 44)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(level == 0 ? "All Levels" : "HSK \(level)")
+                    Text(level == 0 ? L.allLevels : "HSK \(level)")
                         .font(Font.custom("Georgia", size: 16))
                         .foregroundColor(CJColors.inkDynamic)
                     Text("\(count) characters")
@@ -176,7 +176,7 @@ struct FlashcardDrillView: View {
                 VStack(spacing: 0) {
                     // Top bar
                     HStack {
-                        Button("Exit") { dismiss() }
+                        Button(L.exit) { dismiss() }
                             .font(Font.custom("Georgia", size: 15))
                             .foregroundColor(CJColors.inkMidDynamic)
 
@@ -220,7 +220,7 @@ struct FlashcardDrillView: View {
                         actionButtons
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     } else {
-                        Text("Tap card to reveal")
+                        Text(L.tapToReveal)
                             .font(Font.custom("Georgia", size: 13).italic())
                             .foregroundColor(CJColors.inkFaintDynamic)
                             .padding(.bottom, 32)
@@ -349,7 +349,7 @@ struct FlashcardDrillView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "xmark")
                         .font(.system(size: 14))
-                    Text("Again")
+                    Text(L.again)
                         .font(Font.custom("Georgia", size: 15))
                 }
                 .foregroundColor(CJColors.vermillionDynamic)
@@ -368,7 +368,7 @@ struct FlashcardDrillView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark")
                         .font(.system(size: 14))
-                    Text("Got it")
+                    Text(L.gotIt)
                         .font(Font.custom("Georgia", size: 15))
                 }
                 .foregroundColor(CJColors.mossDynamic)
@@ -392,14 +392,14 @@ struct FlashcardDrillView: View {
             Spacer()
             SealStamp(hanzi: "完", size: 72)
             VStack(spacing: 8) {
-                Text("Deck complete")
+                Text(L.deckComplete)
                     .font(Font.custom("Georgia", size: 28))
                     .foregroundColor(CJColors.inkDynamic)
-                Text("\(knownCount) of \(cards.count) known")
+                Text("\(knownCount) \(L.of) \(cards.count) \(L.known)")
                     .font(Font.custom("Georgia", size: 15).italic())
                     .foregroundColor(CJColors.inkMuteDynamic)
             }
-            Button("Done") { dismiss() }
+            Button(L.done) { dismiss() }
                 .font(Font.custom("Georgia", size: 15))
                 .foregroundColor(CJColors.paperDynamic)
                 .padding(.horizontal, 32)

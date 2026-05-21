@@ -416,7 +416,7 @@ struct CharacterPracticeView: View {
                     // Action buttons
                     HStack(spacing: 12) {
                         // Clear Stroke — ghost hairline pill inkMid
-                        Button("Clear Stroke") { clearCurrentStroke() }
+                        Button(L.clearStroke) { clearCurrentStroke() }
                             .font(Font.custom("Georgia", size: 14))
                             .foregroundColor(CJColors.inkMidDynamic)
                             .padding(.horizontal, 16)
@@ -426,7 +426,7 @@ struct CharacterPracticeView: View {
                             .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
 
                         // Skip Stroke — ghost hairline pill inkMid
-                        Button("Skip Stroke") { nextStroke() }
+                        Button(L.skipStroke) { nextStroke() }
                             .font(Font.custom("Georgia", size: 14))
                             .foregroundColor(CJColors.inkMidDynamic)
                             .padding(.horizontal, 16)
@@ -437,7 +437,7 @@ struct CharacterPracticeView: View {
 
                         if isComplete {
                             // Finish — vermillion filled pill
-                            Button("Finish") { dismiss() }
+                            Button(L.finish) { dismiss() }
                                 .font(Font.custom("Georgia", size: 14))
                                 .foregroundColor(CJColors.paperDynamic)
                                 .padding(.horizontal, 16)
@@ -456,7 +456,7 @@ struct CharacterPracticeView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(L.done) { dismiss() }
                         .font(Font.custom("Georgia", size: 15))
                         .foregroundColor(CJColors.inkMidDynamic)
                 }

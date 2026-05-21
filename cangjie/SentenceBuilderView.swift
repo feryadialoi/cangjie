@@ -101,7 +101,7 @@ struct SentenceBuilderView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Exit") { dismiss() }
+                    Button(L.exit) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -156,14 +156,14 @@ struct SentenceBuilderView: View {
             Spacer()
             SealStamp(hanzi: "完", size: 72)
             VStack(spacing: 8) {
-                Text("Session complete")
+                Text(L.sessionComplete)
                     .font(Font.custom("Georgia", size: 28))
                     .foregroundColor(CJColors.inkDynamic)
-                Text("\(correctCount) of \(questions.count) correct")
+                Text("\(correctCount) \(L.of) \(questions.count) \(L.correct)")
                     .font(Font.custom("Georgia", size: 15).italic())
                     .foregroundColor(CJColors.inkMuteDynamic)
             }
-            Button("Done") { dismiss() }
+            Button(L.done) { dismiss() }
                 .font(Font.custom("Georgia", size: 15))
                 .foregroundColor(CJColors.paperDynamic)
                 .padding(.horizontal, 32).padding(.vertical, 12)
@@ -216,7 +216,7 @@ private struct SentenceQuestionView: View {
                 VStack(spacing: 28) {
                     // English prompt
                     VStack(spacing: 8) {
-                        Text("Build this sentence")
+                        Text(L.buildThisSentence)
                             .font(.system(size: 10, weight: .semibold))
                             .kerning(1.5)
                             .foregroundColor(CJColors.inkMuteDynamic)
@@ -230,7 +230,7 @@ private struct SentenceQuestionView: View {
 
                     // Answer zone
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Your answer")
+                        Text(L.yourAnswer)
                             .font(.system(size: 9, weight: .semibold))
                             .kerning(1.2)
                             .foregroundColor(CJColors.inkMuteDynamic)
@@ -244,7 +244,7 @@ private struct SentenceQuestionView: View {
                                 .frame(minHeight: 64)
 
                             if arranged.isEmpty {
-                                Text("Tap tiles below to build the sentence")
+                                Text(L.tapTilesBuild)
                                     .font(Font.custom("Georgia", size: 14).italic())
                                     .foregroundColor(CJColors.inkFaintDynamic)
                                     .padding(.horizontal, 16)
@@ -292,7 +292,7 @@ private struct SentenceQuestionView: View {
                                 .foregroundColor(correct ? CJColors.mossDynamic : CJColors.vermillionDynamic)
                             if correct {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Correct!")
+                                    Text(L.correct)
                                         .font(Font.custom("Georgia", size: 15))
                                         .foregroundColor(CJColors.mossDynamic)
                                     if showPinyin {
@@ -303,7 +303,7 @@ private struct SentenceQuestionView: View {
                                 }
                             } else {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("Correct answer:")
+                                    Text(L.correctAnswer)
                                         .font(.system(size: 11))
                                         .foregroundColor(CJColors.inkMuteDynamic)
                                     Text(question.tokens.joined())
@@ -327,7 +327,7 @@ private struct SentenceQuestionView: View {
                     // Tile bank
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("Available tiles")
+                            Text(L.availableTiles)
                                 .font(.system(size: 9, weight: .semibold))
                                 .kerning(1.2)
                                 .foregroundColor(CJColors.inkMuteDynamic)
@@ -338,7 +338,7 @@ private struct SentenceQuestionView: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: showPinyin ? "character.phonetic" : "character")
                                         .font(.system(size: 11))
-                                    Text(showPinyin ? "Hide pinyin" : "Show pinyin")
+                                    Text(showPinyin ? L.hidePinyin : L.showPinyin)
                                         .font(.system(size: 11))
                                 }
                                 .foregroundColor(showPinyin ? CJColors.vermillionDynamic : CJColors.inkMuteDynamic)
@@ -383,7 +383,7 @@ private struct SentenceQuestionView: View {
                     // Action buttons
                     HStack(spacing: 12) {
                         if isCorrect == nil {
-                            Button("Skip") { onSkip() }
+                            Button(L.skip) { onSkip() }
                                 .font(Font.custom("Georgia", size: 14))
                                 .foregroundColor(CJColors.inkMidDynamic)
                                 .padding(.horizontal, 20).padding(.vertical, 10)
@@ -391,7 +391,7 @@ private struct SentenceQuestionView: View {
                                 .clipShape(Capsule())
                                 .overlay(Capsule().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
 
-                            Button("Check") { checkAnswer() }
+                            Button(L.check) { checkAnswer() }
                                 .font(Font.custom("Georgia", size: 14))
                                 .foregroundColor(arranged.isEmpty ? CJColors.inkFaintDynamic : CJColors.paperDynamic)
                                 .padding(.horizontal, 20).padding(.vertical, 10)
@@ -399,7 +399,7 @@ private struct SentenceQuestionView: View {
                                 .clipShape(Capsule())
                                 .disabled(arranged.isEmpty)
                         } else {
-                            Button("Next →") {
+                            Button(L.next) {
                                 if isCorrect == true { onCorrect() } else { onSkip() }
                             }
                             .font(Font.custom("Georgia", size: 14))

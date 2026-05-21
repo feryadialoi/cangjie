@@ -23,11 +23,11 @@ struct TodayView: View {
         return dailyGoalDate == today ? dailyCardsReviewed : 0
     }
 
-    // Pick today's character deterministically by day-of-year
+    // Pick today's character deterministically by day-of-era (matches widget formula)
     private var todayCharacter: ChineseCharacter? {
         guard !database.characters.isEmpty else { return nil }
-        let dayOfYear = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
-        let index = (dayOfYear - 1) % database.characters.count
+        let dayNumber = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 1
+        let index = dayNumber % database.characters.count
         return database.characters[index]
     }
 
@@ -100,7 +100,7 @@ struct TodayView: View {
             }
             .padding(.top, 14)
 
-            Text("A dictionary that listens, watches, and writes back.")
+            Text(L.tagline)
                 .font(Font.custom("Georgia", size: 13).italic())
                 .foregroundColor(CJColors.inkMuteDynamic)
                 .padding(.top, 6)
@@ -110,12 +110,12 @@ struct TodayView: View {
             let isComplete = todayCardsReviewed >= dailyGoal
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Daily goal")
+                    Text(L.dailyGoal)
                         .font(.system(size: 10, weight: .semibold))
                         .kerning(1.0)
                         .foregroundColor(CJColors.inkMuteDynamic)
                     Spacer()
-                    Text(isComplete ? "Complete ✓" : "\(todayCardsReviewed) / \(dailyGoal) cards")
+                    Text(isComplete ? L.goalComplete : "\(todayCardsReviewed) / \(dailyGoal) cards")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundColor(isComplete ? CJColors.mossDynamic : CJColors.inkMuteDynamic)
                 }
@@ -149,7 +149,7 @@ struct TodayView: View {
                 Text("◆")
                     .foregroundColor(CJColors.vermillionDynamic)
                     .font(.system(size: 10))
-                Text("TODAY'S CHARACTER")
+                Text(L.todayCharacter)
                     .font(.system(size: 10, weight: .regular))
                     .kerning(2.5)
                     .foregroundColor(CJColors.inkMuteDynamic)
@@ -226,7 +226,7 @@ struct TodayView: View {
                     }
 
                     // Read more
-                    Text("Read full entry →")
+                    Text(L.readFullEntry)
                         .font(.system(size: 11, weight: .semibold))
                         .kerning(1.5)
                         .foregroundColor(CJColors.vermillionDynamic)
@@ -264,10 +264,10 @@ struct TodayView: View {
                         .frame(width: 44, height: 44)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Review due cards")
+                            Text(L.reviewDueCards)
                                 .font(Font.custom("Georgia", size: 16))
                                 .foregroundColor(CJColors.inkDynamic)
-                            Text("\(srs.dueCount) card\(srs.dueCount == 1 ? "" : "s") ready for review")
+                            Text("\(srs.dueCount) \(srs.dueCount == 1 ? L.cardReady : L.cardsReady)")
                                 .font(.system(size: 13))
                                 .foregroundColor(CJColors.inkMuteDynamic)
                         }
@@ -297,10 +297,10 @@ struct TodayView: View {
                     .frame(width: 44, height: 44)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Flashcard drill")
+                        Text(L.flashcardDrill)
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.inkDynamic)
-                        Text("Quick drill by HSK level")
+                        Text(L.flashcardSub)
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
@@ -329,10 +329,10 @@ struct TodayView: View {
                     .frame(width: 44, height: 44)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Listening drill")
+                        Text(L.listeningDrill)
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.inkDynamic)
-                        Text("Hear the word, find the character")
+                        Text(L.listeningSub)
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
@@ -361,10 +361,10 @@ struct TodayView: View {
                     .frame(width: 44, height: 44)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Sentence builder")
+                        Text(L.sentenceBuilder)
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.inkDynamic)
-                        Text("Arrange tiles into sentences")
+                        Text(L.sentenceSub)
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
@@ -381,8 +381,8 @@ struct TodayView: View {
             .buttonStyle(PlainButtonStyle())
 
             HStack(spacing: 10) {
-                TodayQuickAction(icon: "camera.viewfinder", label: "Scan a hanzi", sub: "Use the camera")
-                TodayQuickAction(icon: "pencil.and.scribble", label: "Practice", sub: "Trace today's")
+                TodayQuickAction(icon: "camera.viewfinder", label: L.scanHanzi, sub: L.useCamera)
+                TodayQuickAction(icon: "pencil.and.scribble", label: L.practice, sub: L.traceToday)
             }
         }
         .padding(.horizontal, 24)
@@ -393,7 +393,7 @@ struct TodayView: View {
 
     private var recentSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CJSectionHeader(label: "Recently Studied", marker: "§")
+            CJSectionHeader(label: L.recentlyStudied, marker: "§")
                 .padding(.horizontal, 24)
                 .padding(.top, 28)
 
@@ -437,7 +437,7 @@ struct TodayView: View {
 
     private var collectionsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CJSectionHeader(label: "Collections", marker: "§")
+            CJSectionHeader(label: L.collections, marker: "§")
                 .padding(.horizontal, 24)
                 .padding(.top, 28)
 

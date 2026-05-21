@@ -24,10 +24,10 @@ struct ListeningView: View {
                 VStack(spacing: 0) {
                     // Header
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Listening")
+                        Text(L.listeningTitle)
                             .font(Font.custom("Georgia", size: 34))
                             .foregroundColor(CJColors.inkDynamic)
-                        Text("Hear the word — find the character")
+                        Text(L.hearFindChar)
                             .font(Font.custom("Georgia", size: 14).italic())
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
@@ -59,7 +59,7 @@ struct ListeningView: View {
                     Button {
                         isDrilling = true
                     } label: {
-                        Text("Start Listening")
+                        Text(L.startListening)
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.paperDynamic)
                             .frame(maxWidth: .infinity)
@@ -78,7 +78,7 @@ struct ListeningView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button(L.cancel) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
@@ -120,7 +120,7 @@ private struct ListeningLevelRow: View {
                 .frame(width: 44, height: 44)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(level == 0 ? "All Levels" : "HSK \(level)")
+                    Text(level == 0 ? L.allLevels : "HSK \(level)")
                         .font(Font.custom("Georgia", size: 16))
                         .foregroundColor(CJColors.inkDynamic)
                     Text("\(count) characters")
@@ -177,7 +177,7 @@ struct ListeningDrillView: View {
                 VStack(spacing: 0) {
                     // Top bar
                     HStack {
-                        Button("Exit") { dismiss() }
+                        Button(L.exit) { dismiss() }
                             .font(Font.custom("Georgia", size: 15))
                             .foregroundColor(CJColors.inkMidDynamic)
                         Spacer()
@@ -208,7 +208,7 @@ struct ListeningDrillView: View {
 
                     // Speaker prompt
                     VStack(spacing: 20) {
-                        Text("Which character did you hear?")
+                        Text(L.whichCharHeard)
                             .font(Font.custom("Georgia", size: 16).italic())
                             .foregroundColor(CJColors.inkMuteDynamic)
 
@@ -228,7 +228,7 @@ struct ListeningDrillView: View {
                             .frame(width: 100, height: 100)
                         }
 
-                        Text("Tap to hear again")
+                        Text(L.tapHearAgain)
                             .font(.system(size: 11))
                             .foregroundColor(CJColors.inkFaintDynamic)
                     }
@@ -333,14 +333,14 @@ struct ListeningDrillView: View {
             Spacer()
             SealStamp(hanzi: "完", size: 72)
             VStack(spacing: 8) {
-                Text("Session complete")
+                Text(L.sessionComplete)
                     .font(Font.custom("Georgia", size: 28))
                     .foregroundColor(CJColors.inkDynamic)
-                Text("\(correctCount) of \(questions.count) correct")
+                Text("\(correctCount) \(L.of) \(questions.count) \(L.correct)")
                     .font(Font.custom("Georgia", size: 15).italic())
                     .foregroundColor(CJColors.inkMuteDynamic)
             }
-            Button("Done") { dismiss() }
+            Button(L.done) { dismiss() }
                 .font(Font.custom("Georgia", size: 15))
                 .foregroundColor(CJColors.paperDynamic)
                 .padding(.horizontal, 32)

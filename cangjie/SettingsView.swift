@@ -10,6 +10,7 @@ struct SettingsView: View {
     @StateObject private var speechSynthesizer = ChineseSpeechSynthesizer()
     @AppStorage("speechRate") private var speechRate: Double = 0.4
     @AppStorage("dailyGoal") private var dailyGoal: Int = 20
+    @AppStorage("appLanguage") private var appLanguage: String = "en"
     @State private var showingResetAlert = false
     @Environment(\.dismiss) private var dismiss
 
@@ -19,7 +20,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // Page title
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Settings")
+                        Text(L.settingsTitle)
                             .font(Font.custom("Georgia", size: 38))
                             .foregroundColor(CJColors.inkDynamic)
                     }
@@ -28,13 +29,13 @@ struct SettingsView: View {
                     .padding(.bottom, 16)
 
                     // Speech section
-                    sectionLabel("Speech")
+                    sectionLabel(L.speechSection)
 
                     VStack(spacing: 0) {
                         // Speech rate row
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
-                                Text("Speech Rate")
+                                Text(L.speechRate)
                                     .font(Font.custom("Georgia", size: 16))
                                     .foregroundColor(CJColors.inkDynamic)
                                 Spacer()
@@ -65,7 +66,7 @@ struct SettingsView: View {
                             speechSynthesizer.speak("你好，欢迎学习中文！")
                         } label: {
                             HStack {
-                                Label("Test Voice", systemImage: "speaker.wave.2.fill")
+                                Label(L.testVoice, systemImage: "speaker.wave.2.fill")
                                     .font(Font.custom("Georgia", size: 16))
                                     .foregroundColor(CJColors.inkDynamic)
                                 Spacer()
@@ -84,12 +85,37 @@ struct SettingsView: View {
                             .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
                     )
 
-                    // Learning section
-                    sectionLabel("Learning")
+                    // Language section
+                    sectionLabel(L.languageSection)
 
                     VStack(spacing: 0) {
                         HStack {
-                            Text("Daily Goal")
+                            Text(L.meaningLanguage)
+                                .font(Font.custom("Georgia", size: 16))
+                                .foregroundColor(CJColors.inkDynamic)
+                            Spacer()
+                            Picker("", selection: $appLanguage) {
+                                Text(L.english).tag("en")
+                                Text(L.indonesian).tag("id")
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(width: 160)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(CJColors.paperCardDynamic)
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+
+                    // Learning section
+                    sectionLabel(L.learningSection)
+
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text(L.dailyGoalSetting)
                                 .font(Font.custom("Georgia", size: 16))
                                 .foregroundColor(CJColors.inkDynamic)
                             Spacer()
@@ -111,7 +137,7 @@ struct SettingsView: View {
                     )
 
                     // Data section
-                    sectionLabel("Data")
+                    sectionLabel(L.dataSection)
 
                     VStack(spacing: 0) {
                         Button(role: .destructive) {
@@ -120,7 +146,7 @@ struct SettingsView: View {
                             HStack {
                                 Image(systemName: "arrow.counterclockwise")
                                     .foregroundColor(CJColors.vermillionDynamic)
-                                Text("Reset All Progress")
+                                Text(L.resetProgress)
                                     .font(Font.custom("Georgia", size: 16))
                                     .foregroundColor(CJColors.vermillionDynamic)
                                 Spacer()
@@ -130,15 +156,15 @@ struct SettingsView: View {
                             .background(CJColors.paperCardDynamic)
                         }
                         .buttonStyle(PlainButtonStyle())
-                        .alert("Reset Progress", isPresented: $showingResetAlert) {
-                            Button("Cancel", role: .cancel) { }
+                        .alert(L.resetAlert, isPresented: $showingResetAlert) {
+                            Button(L.cancel, role: .cancel) { }
                             Button("Reset", role: .destructive) {
                                 let domain = Bundle.main.bundleIdentifier!
                                 UserDefaults.standard.removePersistentDomain(forName: domain)
                                 SRSStore.shared.reset()
                             }
                         } message: {
-                            Text("This will permanently delete all your learning progress and review cards. This cannot be undone.")
+                            Text(L.resetMsg)
                         }
                     }
                     .overlay(
@@ -147,11 +173,11 @@ struct SettingsView: View {
                     )
 
                     // About section
-                    sectionLabel("About")
+                    sectionLabel(L.aboutSection)
 
                     VStack(spacing: 0) {
                         HStack {
-                            Text("Version")
+                            Text(L.version)
                                 .font(Font.custom("Georgia", size: 16))
                                 .foregroundColor(CJColors.inkDynamic)
                             Spacer()
@@ -177,7 +203,7 @@ struct SettingsView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(L.done) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
             }

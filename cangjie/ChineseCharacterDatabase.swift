@@ -19,6 +19,24 @@ class ChineseCharacterDatabase: ObservableObject {
     private let db = AppDatabase.shared.queue
 
     private init() {
+        load()
+        // Reload when in-app language changes
+        NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            let lang = UserDefaults.standard.string(forKey: "appLanguage") ?? "en"
+            if lang != (self?.currentLanguage ?? "en") {
+                self?.currentLanguage = lang
+                self?.load()
+            }
+        }
+    }
+
+    private var currentLanguage: String = UserDefaults.standard.string(forKey: "appLanguage") ?? "en"
+
+    func load() {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
             // Phase 1: first 500 chars for fast first paint
@@ -161,6 +179,14 @@ class ChineseCharacterDatabase: ObservableObject {
         return records.map { toChineseWord($0) }
     }
 
+    // MARK: - Localized meaning helper
+
+    private func localizedMeaning(en: String, id: String) -> String {
+        let appLanguage = UserDefaults.standard.string(forKey: "appLanguage") ?? "en"
+        if appLanguage == "id", !id.isEmpty { return id }
+        return en
+    }
+
     // MARK: - Model conversion
 
     private func toChineseWord(_ record: WordRecord) -> ChineseWord {
@@ -170,7 +196,7 @@ class ChineseCharacterDatabase: ObservableObject {
             word: record.word,
             traditional: record.traditional,
             pinyin: record.pinyin,
-            meaning: record.meaning,
+            meaning: localizedMeaning(en: record.meaning, id: record.meaningId),
             difficulty: ChineseCharacter.DifficultyLevel(rawValue: record.difficulty) ?? .beginner,
             hskLevel: record.hskLevel
         )
@@ -182,7 +208,7 @@ class ChineseCharacterDatabase: ObservableObject {
             character: record.character,
             traditional: record.traditional,
             pinyin: record.pinyin,
-            meaning: record.meaning,
+            meaning: localizedMeaning(en: record.meaning, id: record.meaningId),
             strokes: strokes.map {
                 StrokeData(order: $0.strokeOrder, path: $0.path,
                            type: StrokeData.StrokeType(rawValue: $0.strokeType) ?? .horizontal)

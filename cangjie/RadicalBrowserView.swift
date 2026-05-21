@@ -170,7 +170,7 @@ struct RadicalBrowserView: View {
                             Text("部首")
                                 .font(CJFont.hanLarge(38))
                                 .foregroundColor(CJColors.inkDynamic)
-                            Text("Radicals")
+                            Text(L.radicalBrowser)
                                 .font(Font.custom("Georgia", size: 18).italic())
                                 .foregroundColor(CJColors.inkMuteDynamic)
                         }
@@ -190,7 +190,7 @@ struct RadicalBrowserView: View {
                         VStack(spacing: 12) {
                             ProgressView()
                                 .tint(CJColors.vermillionDynamic)
-                            Text("Building radical index…")
+                            Text(L.buildingIndex)
                                 .font(Font.custom("Georgia", size: 13).italic())
                                 .foregroundColor(CJColors.inkMuteDynamic)
                         }
@@ -210,7 +210,7 @@ struct RadicalBrowserView: View {
                             }
                         }
                         .listStyle(.plain)
-                        .searchable(text: $searchText, prompt: "Radical or meaning")
+                        .searchable(text: $searchText, prompt: L.radicalSearch)
                         .background(CJColors.paperDynamic)
                         .scrollContentBackground(.hidden)
                     }
@@ -222,7 +222,7 @@ struct RadicalBrowserView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Done") { dismiss() }
+                    Button(L.done) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
             }
@@ -266,11 +266,11 @@ private struct RadicalRow: View {
                     Text(group.meaning.capitalized)
                         .font(Font.custom("Georgia", size: 15))
                         .foregroundColor(CJColors.inkDynamic)
-                    Text("\(group.strokeCount) stroke\(group.strokeCount == 1 ? "" : "s")")
+                    Text("\(group.strokeCount) \(L.strokes)")
                         .font(.system(size: 10))
                         .foregroundColor(CJColors.inkFaintDynamic)
                 }
-                Text("\(group.characters.count) characters")
+                Text("\(group.characters.count) \(L.characters)")
                     .font(.system(size: 12))
                     .foregroundColor(CJColors.inkMuteDynamic)
             }
@@ -332,7 +332,7 @@ struct RadicalCharacterListView: View {
                                 Text(group.meaning.capitalized)
                                     .font(Font.custom("Georgia", size: 22))
                                     .foregroundColor(CJColors.inkDynamic)
-                                Text("\(group.strokeCount) stroke\(group.strokeCount == 1 ? "" : "s") · \(group.characters.count) characters")
+                                Text("\(group.strokeCount) \(L.strokes) · \(group.characters.count) \(L.characters)")
                                     .font(.system(size: 13))
                                     .foregroundColor(CJColors.inkMuteDynamic)
                             }
@@ -376,7 +376,7 @@ struct RadicalCharacterListView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(L.done) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
             }

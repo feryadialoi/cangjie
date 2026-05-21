@@ -23,14 +23,14 @@ struct ScanHistoryView: View {
     private var grouped: [(String, [ScanHistoryEntry])] {
         let cal = Calendar.current
         let grouped = Dictionary(grouping: store.entries) { entry -> String in
-            if cal.isDateInToday(entry.scannedAt) { return "Today" }
-            if cal.isDateInYesterday(entry.scannedAt) { return "Yesterday" }
+            if cal.isDateInToday(entry.scannedAt) { return L.today }
+            if cal.isDateInYesterday(entry.scannedAt) { return L.yesterday }
             let f = DateFormatter()
             f.dateStyle = .medium
             f.timeStyle = .none
             return f.string(from: entry.scannedAt)
         }
-        let order = ["Today", "Yesterday"]
+        let order = [L.today, L.yesterday]
         let keys = grouped.keys.sorted { a, b in
             let ai = order.firstIndex(of: a) ?? 99
             let bi = order.firstIndex(of: b) ?? 99
@@ -52,10 +52,10 @@ struct ScanHistoryView: View {
                         Text("扫")
                             .font(CJFont.hanLarge(64))
                             .foregroundColor(CJColors.inkFaintDynamic)
-                        Text("No scan history yet")
+                        Text(L.noScanHistory)
                             .font(Font.custom("Georgia", size: 16).italic())
                             .foregroundColor(CJColors.inkMuteDynamic)
-                        Text("Scan characters with the camera to build your history.")
+                        Text(L.scanHistoryHint)
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkFaintDynamic)
                             .multilineTextAlignment(.center)
@@ -90,28 +90,28 @@ struct ScanHistoryView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .navigationTitle("Scan History")
+            .navigationTitle(L.scanHistory)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Done") { dismiss() }
+                    Button(L.done) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if !store.entries.isEmpty {
-                        Button("Clear") { showingClearAlert = true }
+                        Button(L.clear) { showingClearAlert = true }
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.vermillionDynamic)
                     }
                 }
             }
-            .alert("Clear History", isPresented: $showingClearAlert) {
-                Button("Cancel", role: .cancel) { }
-                Button("Clear", role: .destructive) { store.clear() }
+            .alert(L.clearHistory, isPresented: $showingClearAlert) {
+                Button(L.cancel, role: .cancel) { }
+                Button(L.clear, role: .destructive) { store.clear() }
             } message: {
-                Text("This will permanently delete all scan history.")
+                Text(L.clearHistoryMsg)
             }
             .sheet(item: $selectedCharacter) { char in
                 NavigationView {

@@ -25,7 +25,7 @@ struct LearnHomeView: View {
             VStack(alignment: .leading, spacing: 24) {
                 // Page title
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Learn")
+                    Text(L.learnTitle)
                         .font(Font.custom("Georgia", size: 38))
                         .foregroundColor(CJColors.inkDynamic)
                         .padding(.horizontal)
@@ -40,7 +40,7 @@ struct LearnHomeView: View {
                 // Continue section
                 if !inProgressTopics.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        CJSectionHeader(label: "Continue Learning", marker: "§")
+                        CJSectionHeader(label: L.continueLearning, marker: "§")
                             .padding(.horizontal)
 
                         ScrollView(.horizontal, showsIndicators: false) {
