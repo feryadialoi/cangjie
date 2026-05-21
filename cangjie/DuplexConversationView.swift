@@ -122,6 +122,7 @@ struct DuplexConversationView: View {
     @State private var animationTimer: Timer? = nil
     @State private var currentAnimatingId: UUID? = nil
     @State private var errorMessage: String? = nil
+    @State private var showPinyin = false
 
     private var canSpeak: Bool {
         !speechRecognizer.isRecording && !isThinking && currentAnimatingId == nil
@@ -159,7 +160,7 @@ struct DuplexConversationView: View {
                         ScrollView {
                             LazyVStack(alignment: .leading, spacing: 16) {
                                 ForEach(messages) { msg in
-                                    DuplexBubble(message: msg)
+                                    DuplexBubble(message: msg, showPinyin: showPinyin)
                                         .id(msg.id)
                                 }
 
@@ -257,6 +258,19 @@ struct DuplexConversationView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(L.done) { dismiss() }
                         .foregroundColor(CJColors.inkMidDynamic)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) { showPinyin.toggle() }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text("pīn")
+                                .font(.system(size: 10))
+                            Text("拼")
+                                .font(CJFont.hanSmall(14))
+                        }
+                        .foregroundColor(showPinyin ? CJColors.vermillionDynamic : CJColors.inkMuteDynamic)
+                    }
                 }
             }
         }
@@ -385,12 +399,19 @@ struct DuplexConversationView: View {
 
 private struct DuplexBubble: View {
     let message: DuplexMessage
+    let showPinyin: Bool
+    private let db = ChineseCharacterDatabase.shared
 
     private var isUser: Bool { message.role == "user" }
-    private var displayText: String {
+    private var displayChars: [String] {
         let chars = Array(message.text)
         let count = min(message.revealed, chars.count)
-        return String(chars.prefix(count))
+        return chars.prefix(count).map { String($0) }
+    }
+
+    private func isCJK(_ s: String) -> Bool {
+        guard let v = s.unicodeScalars.first?.value else { return false }
+        return (0x4E00...0x9FFF).contains(v) || (0x3400...0x4DBF).contains(v)
     }
 
     var body: some View {
@@ -398,17 +419,48 @@ private struct DuplexBubble: View {
             if isUser { Spacer(minLength: 60) }
 
             VStack(alignment: isUser ? .trailing : .leading, spacing: 4) {
-                Text(displayText)
-                    .font(CJFont.hanSmall(18))
-                    .foregroundColor(isUser ? CJColors.paperDynamic : CJColors.inkDynamic)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(isUser ? CJColors.vermillionDynamic : CJColors.paperCardDynamic)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .strokeBorder(isUser ? Color.clear : CJColors.ruleDynamic, lineWidth: 0.5)
-                    )
+                // Bubble content
+                Group {
+                    if showPinyin {
+                        // Ruby-style: pinyin above each CJK character
+                        FlowLayout(spacing: 2) {
+                            ForEach(Array(displayChars.enumerated()), id: \.offset) { _, char in
+                                if isCJK(char) {
+                                    VStack(spacing: 1) {
+                                        Text(db.findCharacter(char)?.pinyin ?? "")
+                                            .font(.system(size: 9))
+                                            .foregroundColor(isUser
+                                                ? CJColors.paperDynamic.opacity(0.8)
+                                                : CJColors.vermillionDynamic)
+                                            .lineLimit(1)
+                                        Text(char)
+                                            .font(CJFont.hanSmall(18))
+                                            .foregroundColor(isUser ? CJColors.paperDynamic : CJColors.inkDynamic)
+                                    }
+                                } else {
+                                    Text(char)
+                                        .font(CJFont.hanSmall(18))
+                                        .foregroundColor(isUser ? CJColors.paperDynamic : CJColors.inkDynamic)
+                                        .padding(.top, 12)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                    } else {
+                        Text(displayChars.joined())
+                            .font(CJFont.hanSmall(18))
+                            .foregroundColor(isUser ? CJColors.paperDynamic : CJColors.inkDynamic)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                    }
+                }
+                .background(isUser ? CJColors.vermillionDynamic : CJColors.paperCardDynamic)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(isUser ? Color.clear : CJColors.ruleDynamic, lineWidth: 0.5)
+                )
 
                 // Cursor blink while animating
                 if message.isAnimating {
