@@ -1016,18 +1016,11 @@ struct PoemDetailView: View {
 
                     HairlineRule()
 
-                    // Poem lines
-                    VStack(alignment: .leading, spacing: showPinyin ? 12 : 8) {
+                    // Poem lines — always evenly spaced, pinyin fades in/out
+                    VStack(alignment: .leading, spacing: 12) {
                         ForEach(poem.lines, id: \.self) { line in
-                            if showPinyin {
-                                PoemLineWithPinyin(line: line, fontSize: 26, compact: true)
-                                    .padding(.horizontal, 24)
-                            } else {
-                                Text(line)
-                                    .font(CJFont.hanSmall(26))
-                                    .foregroundColor(CJColors.inkDynamic)
-                                    .padding(.horizontal, 24)
-                            }
+                            PoemLineWithPinyin(line: line, fontSize: 26, compact: false, showPinyin: showPinyin)
+                                .padding(.horizontal, 24)
                         }
                     }
                     .padding(.vertical, 20)
