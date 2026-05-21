@@ -38,7 +38,7 @@
 
 - [ ] Word detail sheet — tap a word in 词汇表 → show pinyin, meaning, constituent characters
 - [x] Fix empty meanings in 词汇表 — filled 14 HSK 7 compound phrases missing from CC-CEDICT
-- [ ] Real stroke order data — current CoreText subpaths are approximate, not calligraphic stroke order
+- [x] Real stroke order data — 28,364 makemeahanzi SVG strokes for all 3,000 characters, SVGPathParser with correct Y-flip and padding
 
 ---
 
