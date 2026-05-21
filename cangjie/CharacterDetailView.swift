@@ -359,12 +359,9 @@ struct StrokeOrderSection: View {
                             if canvasSize != side {
                                 canvasSize = side
                                 if !character.strokes.isEmpty {
-                                    // Use real SVG stroke data from makemeahanzi
-                                    subpaths = character.strokes
-                                        .sorted { $0.order < $1.order }
-                                        .map { SVGPathParser.path(from: $0.path, canvasSize: side) }
+                                    let sorted = character.strokes.sorted { $0.order < $1.order }
+                                    subpaths = SVGPathParser.paths(from: sorted.map(\.path), canvasSize: side)
                                 } else {
-                                    // Fallback to CoreText approximation
                                     subpaths = glyphSubpaths(for: character.character, canvasSize: side)
                                 }
                             }

@@ -337,7 +337,20 @@ struct CharacterPracticeView: View {
     @State private var currentStroke = 0
     @State private var strokeAccuracy: Double = 0.0
     @State private var isComplete = false
+    @State private var feedbackState: FeedbackState = .none
+    @State private var canvasSize: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
+
+    enum FeedbackState { case none, correct, wrong }
+
+    private var sortedStrokes: [StrokeData] {
+        character.strokes.sorted { $0.order < $1.order }
+    }
+
+    private var currentExpectedStroke: StrokeData? {
+        guard currentStroke < sortedStrokes.count else { return nil }
+        return sortedStrokes[currentStroke]
+    }
 
     var body: some View {
         NavigationView {
@@ -383,7 +396,7 @@ struct CharacterPracticeView: View {
                     GeometryReader { geo in
                         let size = min(geo.size.width - 32, 320)
                         ZStack {
-                            // Canvas background + grid — sharp corners to match L-bracket ornaments
+                            // Canvas background
                             Rectangle()
                                 .fill(CJColors.paperDeepDynamic)
                                 .overlay(Rectangle().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
@@ -391,17 +404,48 @@ struct CharacterPracticeView: View {
                             // Stroke guidelines
                             StrokeGuidelineView(character: character, currentStroke: currentStroke, size: size)
 
-                            // L-bracket corner ornaments (below canvas so touches pass through)
-                            CornerOrnaments(cornerRadius: 0)
-                                .allowsHitTesting(false)
+                            // Direction arrow for current stroke
+                            if let stroke = currentExpectedStroke, canvasSize > 0, !isComplete {
+                                StrokeDirectionArrow(stroke: stroke, allStrokes: sortedStrokes, canvasSize: canvasSize)
+                                    .allowsHitTesting(false)
+                            }
 
-                            // Drawing canvas on top
+                            // Feedback flash overlay
+                            if feedbackState != .none {
+                                Rectangle()
+                                    .fill(feedbackState == .correct
+                                          ? CJColors.mossDynamic.opacity(0.15)
+                                          : CJColors.vermillionDynamic.opacity(0.15))
+                                    .allowsHitTesting(false)
+                                    .transition(.opacity)
+                            }
+
+                            // Drawing canvas
                             CanvasView(canvasView: $canvasView) { analyzeStroke() }
                                 .background(Color.clear)
+
+                            // Current stroke guide ON TOP of user drawing — always visible
+                            if !isComplete, let stroke = currentExpectedStroke, canvasSize > 0 {
+                                Canvas { ctx, _ in
+                                    let allPaths = sortedStrokes.map(\.path)
+                                    let centered = SVGPathParser.paths(from: allPaths, canvasSize: canvasSize)
+                                    if currentStroke < centered.count {
+                                        ctx.fill(centered[currentStroke],
+                                                 with: .color(CJColors.vermillionDynamic.opacity(0.5)))
+                                    }
+                                }
+                                .frame(width: canvasSize, height: canvasSize)
+                                .allowsHitTesting(false)
+                            }
+
+                            // L-bracket corner ornaments
+                            CornerOrnaments(cornerRadius: 0)
+                                .allowsHitTesting(false)
                         }
                         .frame(width: size, height: size)
                         .frame(maxWidth: .infinity)
                         .position(x: geo.size.width / 2, y: size / 2)
+                        .onAppear { canvasSize = size }
                     }
                     .frame(height: 320)
                     .padding(.horizontal, 16)
@@ -465,9 +509,54 @@ struct CharacterPracticeView: View {
     }
 
     private func analyzeStroke() {
+        guard let expected = currentExpectedStroke, canvasSize > 0 else { return }
         let drawing = canvasView.drawing
-        if !drawing.strokes.isEmpty {
-            strokeAccuracy = Double.random(in: 0.6...1.0) // Placeholder
+        guard !drawing.strokes.isEmpty else { return }
+
+        // Get bounding box of user's drawn stroke
+        let userBounds = drawing.strokes.last?.renderBounds ?? .zero
+
+        // Get expected stroke bounding box using centered paths
+        let allPaths = sortedStrokes.map(\.path)
+        let centeredPaths = SVGPathParser.paths(from: allPaths, canvasSize: canvasSize)
+        let expectedPath = currentStroke < centeredPaths.count ? centeredPaths[currentStroke] : SVGPathParser.path(from: expected.path, canvasSize: canvasSize)
+        let expectedBounds = expectedPath.boundingRect
+
+        guard expectedBounds.width > 0, expectedBounds.height > 0,
+              userBounds.width > 0, userBounds.height > 0 else { return }
+
+        // Compare centers — how close is the user's stroke center to expected?
+        let userCenter = CGPoint(x: userBounds.midX, y: userBounds.midY)
+        let expectedCenter = CGPoint(x: expectedBounds.midX, y: expectedBounds.midY)
+        let distance = hypot(userCenter.x - expectedCenter.x, userCenter.y - expectedCenter.y)
+        let tolerance = canvasSize * 0.30  // 30% of canvas size
+
+        // Compare direction using median
+        let medianPts = SVGPathParser.medianPoints(from: expected.median, allPaths: allPaths, canvasSize: canvasSize)
+        var directionScore = 1.0
+        if medianPts.count >= 2, let userFirst = drawing.strokes.last?.path.first {
+            let expectedStart = medianPts.first!
+            let userStartPt = CGPoint(x: userFirst.location.x, y: userFirst.location.y)
+            let startDistance = hypot(userStartPt.x - expectedStart.x, userStartPt.y - expectedStart.y)
+            directionScore = startDistance < canvasSize * 0.35 ? 1.0 : 0.5
+        }
+
+        let centerScore = max(0, 1.0 - distance / tolerance)
+        let accuracy = (centerScore * 0.7 + directionScore * 0.3)
+        strokeAccuracy = accuracy
+
+        let isCorrect = accuracy >= 0.45
+
+        withAnimation(.easeInOut(duration: 0.15)) {
+            feedbackState = isCorrect ? .correct : .wrong
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            withAnimation { feedbackState = .none }
+            if isCorrect {
+                nextStroke()
+                clearCurrentStroke()
+            }
         }
     }
 
@@ -482,6 +571,57 @@ struct CharacterPracticeView: View {
         } else {
             isComplete = true
         }
+    }
+}
+
+// MARK: - Stroke direction arrow
+
+private struct StrokeDirectionArrow: View {
+    let stroke: StrokeData
+    let allStrokes: [StrokeData]
+    let canvasSize: CGFloat
+
+    var body: some View {
+        Canvas { ctx, _ in
+            let allPaths = allStrokes.sorted { $0.order < $1.order }.map(\.path)
+            let pts = SVGPathParser.medianPoints(from: stroke.median, allPaths: allPaths, canvasSize: canvasSize)
+            guard pts.count >= 2 else { return }
+
+            let start = pts.first!
+            let second = pts[1]
+
+            // Draw pulsing start dot
+            let dotRect = CGRect(x: start.x - 8, y: start.y - 8, width: 16, height: 16)
+            ctx.fill(Path(ellipseIn: dotRect), with: .color(CJColors.vermillionDynamic.opacity(0.8)))
+
+            // Draw direction arrow line
+            var arrow = Path()
+            arrow.move(to: start)
+            arrow.addLine(to: second)
+            ctx.stroke(arrow, with: .color(CJColors.vermillionDynamic.opacity(0.6)),
+                       style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 4]))
+
+            // Arrowhead
+            let dx = second.x - start.x
+            let dy = second.y - start.y
+            let angle = atan2(dy, dx)
+            let arrowLen: CGFloat = 10
+            let arrowAngle: CGFloat = .pi / 6
+            var head = Path()
+            head.move(to: second)
+            head.addLine(to: CGPoint(
+                x: second.x - arrowLen * cos(angle - arrowAngle),
+                y: second.y - arrowLen * sin(angle - arrowAngle)
+            ))
+            head.move(to: second)
+            head.addLine(to: CGPoint(
+                x: second.x - arrowLen * cos(angle + arrowAngle),
+                y: second.y - arrowLen * sin(angle + arrowAngle)
+            ))
+            ctx.stroke(head, with: .color(CJColors.vermillionDynamic.opacity(0.8)),
+                       style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+        .frame(width: canvasSize, height: canvasSize)
     }
 }
 
@@ -517,19 +657,19 @@ struct StrokeGuidelineView: View {
             }
             .frame(width: size, height: size)
 
-            // SVG stroke guidelines
+            // SVG stroke guidelines — use centered paths
             if !sortedStrokes.isEmpty {
+                let centeredPaths = SVGPathParser.paths(from: sortedStrokes.map(\.path), canvasSize: size)
                 Canvas { ctx, _ in
-                    for (i, stroke) in sortedStrokes.enumerated() {
-                        let path = SVGPathParser.path(from: stroke.path, canvasSize: size)
-                        if i < currentStroke {
-                            // Completed — dark ink
+                    for (i, path) in centeredPaths.enumerated() {
+                        if currentStroke >= sortedStrokes.count || i < currentStroke {
+                            // Completed strokes — dark ink
                             ctx.fill(path, with: .color(CJColors.inkDynamic.opacity(0.7)))
                         } else if i == currentStroke {
-                            // Current — vermillion highlight
-                            ctx.fill(path, with: .color(CJColors.vermillionDynamic.opacity(0.25)))
+                            // Current stroke — dark ink (vermillion overlay rendered above canvas separately)
+                            ctx.fill(path, with: .color(CJColors.inkDynamic.opacity(0.7)))
                         } else {
-                            // Remaining — faint ghost
+                            // Future strokes — faint ghost
                             ctx.fill(path, with: .color(CJColors.ruleDynamic.opacity(0.2)))
                         }
                     }
