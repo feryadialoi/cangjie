@@ -88,6 +88,7 @@
 
 - [x] Story Mode — AI-powered conversation practice via DeepSeek, 6 scenarios (market, friend, restaurant, directions, tea house, taxi), chat UI with TTS, API key in Settings
 - [x] Duplex Conversation — real-time speech recognition (SFSpeechRecognizer zh-CN), character-by-character AI response animation, simultaneous TTS playback
+- [x] 仓颉 Floating Button — draggable 仓 button persisted across sessions, opens Cāng Jié AI tutor (legendary inventor persona) from any tab
 
 ### LLM — Considered Features
 
