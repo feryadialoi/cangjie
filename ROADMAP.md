@@ -73,11 +73,32 @@
 
 ---
 
-## Gamification
+## Gamification & Engagement
 
-- [ ] Achievements / badges
+- [ ] Achievements / badges — milestone rewards (first 10 chars, 7-day streak, HSK level complete, etc.)
 - [x] Daily character of the day (widget) — home screen small/medium/large + lock screen circular/inline/rectangular
-- [ ] Share progress card
+- [ ] Share progress card — shareable image of streak/stats for social media
+- [ ] Push notifications — daily practice reminder, streak alerts
+- [ ] Daily character notification — notify when today's character changes
+- [ ] Leaderboard — compare streak with friends via GameCenter
+
+---
+
+## Learning Depth
+
+- [ ] Etymology notes — character origin and historical form (from Unihan data)
+- [ ] Character decomposition — break a character into its component parts visually
+- [ ] Confusable characters — show visually similar characters (易混淆字)
+- [ ] HSK vocabulary test — quiz yourself on a full HSK level's vocabulary
+- [ ] Chengyu browser — 4-character idioms (成语) with meaning and usage
+- [ ] Stroke count quiz — guess how many strokes a character has
+
+---
+
+## Polish
+
+- [ ] Haptic feedback on stroke correct/wrong in practice writing
+- [ ] App Store release — screenshots, description, privacy policy
 
 ---
 
