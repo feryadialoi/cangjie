@@ -87,6 +87,7 @@
 ## Conversational Practice
 
 - [x] Story Mode — AI-powered conversation practice via DeepSeek, 6 scenarios (market, friend, restaurant, directions, tea house, taxi), chat UI with TTS, API key in Settings
+- [x] Duplex Conversation — real-time speech recognition (SFSpeechRecognizer zh-CN), character-by-character AI response animation, simultaneous TTS playback
 
 ---
 
