@@ -56,7 +56,7 @@
 ## Writing / Handwriting
 
 - [x] Stroke order guided practice — real SVG paths, direction arrows, feedback flash, auto-advance, centered rendering
-- [ ] Compare user drawing to reference character shape
+- [x] Compare user drawing to reference — covered by stroke-by-stroke guided practice (reference SVG + user strokes visible simultaneously)
 
 ---
 
