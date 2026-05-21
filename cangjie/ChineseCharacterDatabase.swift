@@ -210,7 +210,7 @@ class ChineseCharacterDatabase: ObservableObject {
             pinyin: record.pinyin,
             meaning: localizedMeaning(en: record.meaning, id: record.meaningId),
             strokes: strokes.map {
-                StrokeData(order: $0.strokeOrder, path: $0.path,
+                StrokeData(order: $0.strokeOrder, path: $0.path, median: $0.median,
                            type: StrokeData.StrokeType(rawValue: $0.strokeType) ?? .horizontal)
             },
             radicals: [],

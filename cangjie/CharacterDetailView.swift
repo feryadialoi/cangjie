@@ -358,18 +358,23 @@ struct StrokeOrderSection: View {
                         .onAppear {
                             if canvasSize != side {
                                 canvasSize = side
-                                subpaths = glyphSubpaths(for: character.character, canvasSize: side)
+                                if !character.strokes.isEmpty {
+                                    // Use real SVG stroke data from makemeahanzi
+                                    subpaths = character.strokes
+                                        .sorted { $0.order < $1.order }
+                                        .map { SVGPathParser.path(from: $0.path, canvasSize: side) }
+                                } else {
+                                    // Fallback to CoreText approximation
+                                    subpaths = glyphSubpaths(for: character.character, canvasSize: side)
+                                }
                             }
                         }
                     }
                     .aspectRatio(1, contentMode: .fit)
 
                     // Stroke label
-                    let strokeName = revealedCount > 0 && revealedCount <= character.strokes.count
-                        ? character.strokes[revealedCount - 1].type.description
-                        : ""
-                    if !strokeName.isEmpty {
-                        Text("Stroke \(revealedCount): \(strokeName)")
+                    if revealedCount > 0 {
+                        Text("Stroke \(revealedCount) of \(subpaths.count)")
                             .font(Font.custom("Georgia", size: 13).italic())
                             .foregroundColor(CJColors.inkMidDynamic)
                     }

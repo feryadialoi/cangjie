@@ -81,13 +81,15 @@ struct Example: Identifiable, Codable, Hashable {
 struct StrokeData: Identifiable, Codable, Hashable {
     let id: UUID
     let order: Int
-    let path: String
+    let path: String      // SVG path string from makemeahanzi
+    let median: String    // JSON array of [x,y] points — center line for direction arrow
     let type: StrokeType
 
-    init(order: Int, path: String, type: StrokeType) {
+    init(order: Int, path: String, median: String = "[]", type: StrokeType) {
         self.id = UUID()
         self.order = order
         self.path = path
+        self.median = median
         self.type = type
     }
 

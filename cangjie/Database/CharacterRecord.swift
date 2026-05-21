@@ -53,9 +53,10 @@ struct StrokeRecord: Codable, FetchableRecord, PersistableRecord {
     var strokeOrder: Int
     var path: String
     var strokeType: String
+    var median: String
 
     enum CodingKeys: String, CodingKey {
-        case id, path
+        case id, path, median
         case characterId = "character_id"
         case strokeOrder = "stroke_order"
         case strokeType  = "stroke_type"
