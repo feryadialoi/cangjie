@@ -69,7 +69,7 @@
 
 ## Localization
 
-- [ ] 🇮🇩 Indonesian — priority (UI strings only, character meanings stay in English)
+- [x] 🇮🇩 Indonesian — UI strings (L.* system) + character/word meanings via Argos Translate, in-app language switcher in Settings
 - [ ] 🇲🇾 Malay — low extra effort after Indonesian
 
 ---
