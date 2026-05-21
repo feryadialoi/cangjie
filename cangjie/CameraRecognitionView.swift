@@ -16,17 +16,24 @@ struct CameraRecognitionView: View {
 
     @State private var recognizedCharacters: [RecognitionResult] = []
     @State private var selectedCharacter: ChineseCharacter?
-    @State private var pickedResult: RecognitionResult?
+    @State private var pickedCharacter: String? = nil
     @State private var showingHistory = false
+    @State private var previewView: PreviewUIView? = nil
     private let scanHistory = ScanHistoryStore.shared
+
+    private var pickedResult: RecognitionResult? {
+        recognizedCharacters.first { $0.character.character == pickedCharacter }
+    }
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
                 // ── Dark camera background ──────────────────────────────
                 Color.black.ignoresSafeArea()
-                CameraPreviewView(session: cameraViewModel.session)
-                    .ignoresSafeArea()
+                CameraPreviewView(session: cameraViewModel.session) { view in
+                    previewView = view
+                }
+                .ignoresSafeArea()
 
                 // Faint hanzi watermark
                 Text("月山水")
@@ -44,21 +51,22 @@ struct CameraRecognitionView: View {
                     .position(x: geo.size.width / 2,
                               y: vfTop + (geo.size.height - vfTop - vfBot) / 2)
 
-                // ── Detection overlays ──────────────────────────────────
-                ForEach(recognizedCharacters) { result in
-                    DetectionBox(
-                        result: result,
-                        frameSize: geo.size,
-                        isPicked: pickedResult?.id == result.id
-                    )
-                    .onTapGesture {
+                // ── Detection overlays — single full-screen layer ────────
+                DetectionOverlay(
+                    results: recognizedCharacters,
+                    frameSize: geo.size,
+                    previewView: previewView,
+                    pickedCharacter: pickedCharacter,
+                    onTap: { result in
                         withAnimation(.easeInOut(duration: 0.15)) {
-                            pickedResult = result
+                            pickedCharacter = result.character.character
                         }
                         speechSynthesizer.speak(result.character.character)
                         scanHistory.record(result.character)
                     }
-                }
+                )
+                .frame(width: geo.size.width, height: geo.size.height)
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
 
                 // ── Top bar ─────────────────────────────────────────────
                 VStack {
@@ -111,7 +119,7 @@ struct CameraRecognitionView: View {
                     results: recognizedCharacters,
                     pickedResult: pickedResult,
                     speechSynthesizer: speechSynthesizer,
-                    onPick: { pickedResult = $0 },
+                    onPick: { pickedCharacter = $0.character.character },
                     onOpenDetail: { selectedCharacter = $0 }
                 )
             }
@@ -121,9 +129,9 @@ struct CameraRecognitionView: View {
             cameraViewModel.startSession()
             cameraViewModel.onTextRecognized = { results in
                 recognizedCharacters = results
-                if pickedResult != nil,
-                   !results.contains(where: { $0.id == pickedResult?.id }) {
-                    pickedResult = nil
+                if pickedCharacter != nil,
+                   !results.contains(where: { $0.character.character == pickedCharacter }) {
+                    pickedCharacter = nil
                 }
             }
         }
@@ -187,14 +195,22 @@ private struct CornerBracket: View {
     }
 }
 
-// MARK: - Detection box
+// MARK: - Detection overlay (single view, all boxes in one coordinate space)
 
-private struct DetectionBox: View {
-    let result: RecognitionResult
+private struct DetectionOverlay: View {
+    let results: [RecognitionResult]
     let frameSize: CGSize
-    let isPicked: Bool
+    let previewView: PreviewUIView?
+    let pickedCharacter: String?
+    let onTap: (RecognitionResult) -> Void
 
-    private var box: CGRect {
+    private func box(for result: RecognitionResult) -> CGRect {
+        // Use previewLayer coordinate conversion when available — correctly handles
+        // aspect-fill cropping between camera buffer and screen coordinates.
+        if let pv = previewView {
+            return pv.screenRect(for: result.boundingBox)
+        }
+        // Fallback: manual mapping (may be misaligned with aspect-fill)
         let b = result.boundingBox
         return CGRect(
             x: b.minX * frameSize.width,
@@ -205,41 +221,51 @@ private struct DetectionBox: View {
     }
 
     var body: some View {
-        let borderColor = isPicked ? Color(hex: "#E5604E") : Color.white.opacity(0.7)
-
         ZStack(alignment: .topLeading) {
-            // Detection rectangle
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(borderColor, lineWidth: isPicked ? 1.5 : 1)
-                .shadow(color: isPicked ? Color(hex: "#E5604E").opacity(0.4) : .clear, radius: 8)
+            Color.clear  // anchors coordinate space to top-left
 
-            // Confidence bottom-right
-            Text("\(Int(result.confidence * 100))%")
-                .font(.system(size: 9, design: .monospaced))
-                .foregroundColor(Color(hex: "#E5DCC6").opacity(0.7))
-                .padding(4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-        }
-        .frame(width: box.width, height: box.height)
-        .position(x: box.midX, y: box.midY)
-        .overlay(alignment: .top) {
-            // Pinyin tag floating above box
-            Text(result.character.pinyin)
-                .font(Font.custom("Georgia", size: 12).italic())
-                .foregroundColor(Color(hex: "#F4EEDF"))
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(
-                    isPicked
-                        ? Color(hex: "#E5604E")
-                        : Color(hex: "#14100A").opacity(0.85)
-                )
+            ForEach(results) { result in
+                let isPicked = result.character.character == pickedCharacter
+                let b = box(for: result)
+                let accent = isPicked ? Color(hex: "#E5604E") : Color.white.opacity(0.7)
+
+                // Bounding box
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.white.opacity(isPicked ? 0.15 : 0.08))
+                    RoundedRectangle(cornerRadius: 6)
+                        .strokeBorder(accent, lineWidth: isPicked ? 1.5 : 1)
+                    Text(result.character.character)
+                        .font(.system(size: min(b.width, b.height) * 0.65, weight: .light))
+                        .foregroundColor(Color.white.opacity(isPicked ? 0.95 : 0.75))
+                        .minimumScaleFactor(0.3)
+                        .lineLimit(1)
+                }
+                .frame(width: b.width, height: b.height)
+                .position(x: b.midX, y: b.midY)
+                .onTapGesture { onTap(result) }
+
+                // Pinyin label above the box
+                VStack(spacing: 2) {
+                    Text(result.character.pinyin)
+                        .font(Font.custom("Georgia", size: 11).italic())
+                        .foregroundColor(Color(hex: "#F4EEDF"))
+                    if isPicked {
+                        Text(result.character.meaning.components(separatedBy: ";").first ?? "")
+                            .font(.system(size: 9))
+                            .foregroundColor(Color(hex: "#E5DCC6").opacity(0.85))
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(isPicked ? Color(hex: "#E5604E") : Color(hex: "#14100A").opacity(0.80))
                 .clipShape(RoundedRectangle(cornerRadius: 4))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Color.white.opacity(0.15), lineWidth: 0.5)
-                )
-                .offset(y: -(box.minY) - 28 + box.minY - box.minY)
-                .position(x: box.midX, y: box.minY - 16)
+                .overlay(RoundedRectangle(cornerRadius: 4)
+                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
+                .fixedSize()
+                .position(x: b.midX, y: b.minY - 16)
+                .allowsHitTesting(false)
+            }
         }
     }
 }
@@ -421,21 +447,39 @@ private struct ScanGhostButton<Content: View>: View {
 
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
+    var onLayerReady: ((PreviewUIView) -> Void)? = nil
 
     func makeUIView(context: Context) -> PreviewUIView {
         let view = PreviewUIView()
         view.backgroundColor = .black
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
+        onLayerReady?(view)
         return view
     }
 
-    func updateUIView(_ uiView: PreviewUIView, context: Context) {}
+    func updateUIView(_ uiView: PreviewUIView, context: Context) {
+        onLayerReady?(uiView)
+    }
 }
 
 final class PreviewUIView: UIView {
     override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
     var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+
+    /// Convert a Vision normalized bounding box to screen coordinates.
+    /// Vision uses bottom-left origin; AVFoundation metadata uses bottom-left too.
+    func screenRect(for visionRect: CGRect) -> CGRect {
+        // Vision boundingBox: origin bottom-left, values 0-1
+        // Convert to AVFoundation metadata rect (same coordinate space)
+        let metadataRect = CGRect(
+            x: visionRect.minX,
+            y: 1 - visionRect.maxY,
+            width: visionRect.width,
+            height: visionRect.height
+        )
+        return previewLayer.layerRectConverted(fromMetadataOutputRect: metadataRect)
+    }
 }
 
 // MARK: - Camera view model
@@ -451,6 +495,9 @@ class CameraViewModel: NSObject, ObservableObject {
     var onTextRecognized: (([RecognitionResult]) -> Void)?
 
     private let textRecognizer = TextRecognitionService()
+    private var lastRecognitionTime: TimeInterval = 0
+    private let recognitionInterval: TimeInterval = 0.8  // max ~1 recognition per 0.8s
+    private var isRecognizing = false
 
     func startSession() {
         guard !session.isRunning else { return }
@@ -509,8 +556,15 @@ class CameraViewModel: NSObject, ObservableObject {
 
 extension CameraViewModel: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        let now = CACurrentMediaTime()
+        guard !isRecognizing, now - lastRecognitionTime >= recognitionInterval else { return }
+        isRecognizing = true
+        lastRecognitionTime = now
         textRecognizer.recognizeText(in: sampleBuffer) { [weak self] results in
-            DispatchQueue.main.async { self?.onTextRecognized?(results) }
+            DispatchQueue.main.async {
+                self?.onTextRecognized?(results)
+                self?.isRecognizing = false
+            }
         }
     }
 }
