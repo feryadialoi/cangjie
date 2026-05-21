@@ -39,6 +39,8 @@ struct ChineseCharacter: Identifiable, Codable, Hashable {
     let examples: [Example]
     let difficulty: DifficultyLevel
     let hskLevel: Int            // 1-6, official HSK standard level
+    let etymologyType: String    // pictographic / ideographic / pictophonetic
+    let etymologyHint: String    // short origin description
 
     var displayCharacter: String {
         if let trad = traditional {

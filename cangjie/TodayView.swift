@@ -36,6 +36,75 @@ struct TodayView: View {
         Array(database.characters.prefix(6))
     }
 
+    // 60 rotating facts — one per day, same seed as the daily character
+    private let dailyFacts: [String] = [
+        "The character 愁 (sorrow) combines 秋 (autumn) and 心 (heart) — ancient Chinese saw autumn as the season of melancholy.",
+        "Chinese has been written continuously for over 3,000 years, making it the world's oldest continuously used writing system.",
+        "The character 明 (bright) combines 日 (sun) and 月 (moon) — two sources of natural light joined into one idea.",
+        "There are over 50,000 Chinese characters in total, but only about 2,500 are needed for everyday literacy.",
+        "The four treasures of the study (文房四宝) are brush, ink stick, inkstone, and paper.",
+        "Oracle bone script (甲骨文), the earliest form of Chinese writing, was used to record divination results around 1200 BCE.",
+        "The character 森 (forest) is simply 木 (tree) written three times — repetition creates abundance in Chinese.",
+        "Chinese tones are not about volume — they describe the pitch contour of a syllable. Mandarin has four tones plus a neutral tone.",
+        "The radical 女 (woman) appears in 好 (good), 妈 (mother), and 姐 (elder sister) — many characters related to people contain it.",
+        "Wang Xizhi (王羲之), the 4th-century calligrapher, is revered as the 'Sage of Calligraphy.' His work 兰亭序 is considered the finest cursive script ever written.",
+        "The character 休 (rest) shows a person 人 leaning against a tree 木 — a pictographic story of taking a break.",
+        "HSK 1 covers only 150 words — enough to introduce yourself, count to 100, and ask for directions.",
+        "The Chinese writing system uses no alphabet. Each character is a syllable that carries meaning — it is a logographic system.",
+        "The Kangxi Dictionary (康熙字典), compiled in 1716, organized 47,035 characters under 214 radicals still used today.",
+        "The character 泪 (tear) is made of 水 (water) and 目 (eye) — water from the eye.",
+        "Cangjie (倉頡), a legendary official of the Yellow Emperor, is credited with inventing Chinese writing after observing bird tracks.",
+        "The Great Wall took centuries to build and is called 万里长城 — the '10,000 li long wall.' One li is about 500 meters.",
+        "Chinese uses measure words (量词). You do not say 'three books'; you say '三本书' — three flat-bound books.",
+        "The character 家 (home/family) shows a pig 豕 under a roof 宀 — in ancient times, a home that had livestock was a prosperous family.",
+        "Seal script (篆书) was the standard writing style of the Qin dynasty (221–206 BCE) and is still used on official seals today.",
+        "The expression 马到成功 (mǎ dào chénggū) means 'success upon the horse's arrival' — wishing someone instant achievement.",
+        "The character 听 (to listen) in simplified Chinese contains 口 (mouth) and 斤 (axe) — radically simplified from the traditional form 聽.",
+        "Confucius (孔子) said: 学而时习之，不亦说乎 — 'To learn and then practice what you have learned — is that not a joy?'",
+        "The stroke order for Chinese characters is not arbitrary: it follows rules — top before bottom, left before right, outside before inside.",
+        "The character 囚 (prisoner) shows a person 人 inside an enclosure 口 (box) — a person trapped.",
+        "In Chinese poetry, the number 三 (three) often means 'many' rather than exactly three. 三人行，必有我师 means 'among any group, there is always someone to learn from.'",
+        "The character 鱼 (fish) evolved from a pictograph of a fish with scales, tail, and fins — you can still see the outline in the traditional form 魚.",
+        "Chinese brush calligraphy has eight fundamental strokes, named after the character 永 (eternal) — the 永字八法.",
+        "The word for 'crisis' in Chinese, 危机 (wēijī), contains both 危 (danger) and 机 (opportunity) — a nuance often cited in speeches.",
+        "HSK 3 requires about 600 words — enough for basic conversations about work, family, health, and travel.",
+        "The character 爱 (love) in simplified form lost the 心 (heart) radical in simplification. The traditional 愛 still contains a heart.",
+        "China's four great classical novels include 红楼梦 (Dream of the Red Chamber), considered the pinnacle of Chinese literary fiction.",
+        "The radicals 氵(water) and 火 (fire) are among the most common. 氵appears in 河 (river), 海 (sea), 泳 (swim), and hundreds more.",
+        "The character 品 (quality/character) is three 口 (mouth) stacked — voices in agreement produce quality judgment.",
+        "Chinese New Year follows a lunisolar calendar. The Spring Festival (春节) marks the start of the year with fireworks to ward off the mythical beast Nian (年).",
+        "The philosopher Laozi wrote 道德经 (Tao Te Ching) in approximately 81 short chapters — one of the most translated books in history.",
+        "To master 2,000 characters, a learner typically needs 1,200–1,500 hours of study. Native children learn through immersion over 6–8 years.",
+        "The character 木 (tree) is a pictograph. Add a horizontal line at the base to get 本 (root/origin). Add it near the top to get 末 (tip/end).",
+        "Chengyu (成语) are four-character idioms with origins in classical literature. There are over 5,000 commonly used ones.",
+        "The four tones of Mandarin: 1st (flat, mā), 2nd (rising, má), 3rd (dipping, mǎ), 4th (falling, mà). The syllable 'ma' alone has four distinct meanings.",
+        "The character 北 (north) originally depicted two people standing back to back — ancient Chinese faced south, putting north behind them.",
+        "Traditional Chinese is still used in Taiwan, Hong Kong, and Macau. Simplified Chinese was introduced in mainland China in the 1950s.",
+        "The word 再见 (zàijiàn) means 'goodbye' — literally 'again see.' You are promising to see someone again.",
+        "The character 心 (heart) appears as a radical in hundreds of characters: 思 (think), 忘 (forget), 忍 (endure), 恨 (hate).",
+        "Classical Chinese poetry uses strict tonal patterns and rhyme schemes. The Tang dynasty (618–907 CE) is considered the golden age of Chinese poetry.",
+        "The character 日 (sun/day) evolved from a circle with a dot in the centre — a pictograph of the sun. Over centuries it became a rectangle.",
+        "The phrase 一石二鸟 (yī shí èr niǎo) means 'one stone, two birds' — the Chinese equivalent of killing two birds with one stone.",
+        "Pinyin was developed in the 1950s as a Romanization system for Mandarin. It was officially adopted by China in 1958 and the UN in 1979.",
+        "The character 雨 (rain) shows raindrops falling from clouds — one of the most visually intuitive pictographs in modern Chinese.",
+        "The Tang poet Du Fu (杜甫) and Li Bai (李白) are often paired as China's two greatest poets — their styles contrasted: Du Fu reflective, Li Bai lyrical.",
+        "The character 人 (person) is a simple two-stroke pictograph of a walking human — one of the first characters Chinese children learn.",
+        "HSK 5 covers 2,500 words and is roughly equivalent to C1 level — comfortable reading newspapers and watching films without subtitles.",
+        "The character 中 (middle/China) depicts an arrow hitting the centre of a target — perfect aim is the middle.",
+        "The Silk Road connected China to Central Asia, the Middle East, and Europe for over 1,000 years, carrying silk, spices, and ideas.",
+        "Zhuyin (注音符号), also called Bopomofo, is a phonetic system used in Taiwan instead of Pinyin. It has 37 symbols.",
+        "The character 好 (good) combines 女 (woman) and 子 (child) — a woman with a child was considered a good and complete picture.",
+        "Chinese has no plurals, no verb conjugation, and no grammatical gender — making its grammar simpler than many European languages.",
+        "The phrase 加油 (jiā yóu) literally means 'add oil' — it is the universal Chinese cheer for encouragement and perseverance.",
+        "The character 龙 (dragon) — 龍 in traditional form — appears in Chinese culture as a symbol of imperial power, good fortune, and strength.",
+        "The Book of Songs (诗经), compiled around 600 BCE, is China's oldest poetry anthology and contains 305 poems still studied today.",
+    ]
+
+    private var todayFact: String {
+        let dayNumber = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 1
+        return dailyFacts[dayNumber % dailyFacts.count]
+    }
+
     private var dateString: String {
         let f = DateFormatter()
         f.dateFormat = "EEEE · MMMM d"
@@ -49,6 +118,7 @@ struct TodayView: View {
                 if let char = todayCharacter {
                     featuredCharacter(char)
                 }
+                didYouKnowCard
                 quickActions
                 recentSection
                 collectionsSection
@@ -244,6 +314,41 @@ struct TodayView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
+    }
+
+    // MARK: - Did You Know card
+
+    private var didYouKnowCard: some View {
+        ZStack(alignment: .topTrailing) {
+            // Decorative faint 知 character
+            Text("知")
+                .font(CJFont.hanLarge(48))
+                .foregroundColor(CJColors.inkFaintDynamic.opacity(0.15))
+                .padding(.top, 12)
+                .padding(.trailing, 14)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text(L.didYouKnow)
+                    .font(.system(size: 9, weight: .semibold))
+                    .kerning(2.0)
+                    .foregroundColor(CJColors.vermillionDynamic)
+
+                Text(todayFact)
+                    .font(Font.custom("Georgia", size: 15).italic())
+                    .foregroundColor(CJColors.inkSoftDynamic)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(CJColors.paperCardDynamic)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+            )
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
     }
 
     // MARK: - Quick actions

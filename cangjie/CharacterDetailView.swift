@@ -20,6 +20,7 @@ struct CharacterDetailView: View {
                 CharacterFactStrip(character: character)
                 StrokeOrderSection(character: character)
                 ExamplesSection(examples: character.examples, speechSynthesizer: speechSynthesizer)
+                EtymologySection(character: character)
                 PracticeButton(character: character)
             }
             .padding(.horizontal, 16)
@@ -533,6 +534,40 @@ private struct ExampleRow: View {
     }
 }
 
+// MARK: - Etymology section
+
+struct EtymologySection: View {
+    let character: ChineseCharacter
+
+    var body: some View {
+        if !character.etymologyHint.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                CJSectionHeader(label: L.etymology, marker: "Ⅲ")
+                    .padding(.bottom, 2)
+
+                // Type badge
+                Text(character.etymologyType.uppercased())
+                    .font(.system(size: 10, weight: .semibold))
+                    .kerning(1.2)
+                    .foregroundColor(CJColors.indigoDynamic)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(CJColors.indigoBgDynamic)
+                    .clipShape(Capsule())
+
+                // Hint body
+                Text(character.etymologyHint)
+                    .font(Font.custom("Georgia", size: 15).italic())
+                    .foregroundColor(CJColors.inkSoftDynamic)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .cjCard(cornerRadius: 14)
+        }
+    }
+}
+
 // MARK: - Practice button
 
 struct PracticeButton: View {
@@ -586,7 +621,7 @@ struct PracticeButton: View {
             character: ChineseCharacterDatabase.shared.characters.first ?? ChineseCharacter(
                 id: UUID.characterID(for: "你"),
                 character: "你", traditional: nil, pinyin: "nǐ", meaning: "you",
-                strokes: [], radicals: [], examples: [Example(phrase: "你好", meaning: "hello"), Example(phrase: "你们", meaning: "you all")], difficulty: .beginner, hskLevel: 1
+                strokes: [], radicals: [], examples: [Example(phrase: "你好", meaning: "hello"), Example(phrase: "你们", meaning: "you all")], difficulty: .beginner, hskLevel: 1, etymologyType: "", etymologyHint: ""
             ),
             speechSynthesizer: ChineseSpeechSynthesizer()
         )

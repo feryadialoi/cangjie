@@ -216,7 +216,9 @@ class ChineseCharacterDatabase: ObservableObject {
             radicals: [],
             examples: examples.map { Example(phrase: $0.phrase, meaning: $0.meaning) },
             difficulty: ChineseCharacter.DifficultyLevel(rawValue: record.difficulty) ?? .beginner,
-            hskLevel: record.hskLevel
+            hskLevel: record.hskLevel,
+            etymologyType: record.etymologyType,
+            etymologyHint: record.etymologyHint
         )
     }
 }

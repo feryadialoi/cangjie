@@ -483,6 +483,303 @@ private let wikiArticles: [WikiArticle] = [
                 """),
         ]
     ),
+
+    WikiArticle(
+        title: "History of Writing", subtitle: "历史 · Evolution of the Script",
+        icon: "scroll", color: .indigo,
+        sections: [
+            WikiSection("From Bones to Brushstrokes",
+                """
+                Chinese writing has evolved continuously for over three thousand years — \
+                one of the longest unbroken writing traditions in human history. Each era \
+                produced a new script style shaped by the tools, materials, and purposes \
+                of its time. Despite the changes, a reader of modern Chinese can still \
+                recognize the logic behind the earliest oracle bone graphs.
+                """),
+            WikiSection("The Five Major Scripts",
+                "Each script succeeded the last while sometimes overlapping in use:",
+                items: [
+                    WikiItem("甲骨文 Oracle Bone Script (~1200 BCE)",
+                        "Divination inscriptions carved on turtle shells and ox scapulae during the Shang dynasty. Pictographic and angular, with great variation between scribes. ~4,000 distinct graphs identified."),
+                    WikiItem("金文 Bronze Inscriptions (~1100–221 BCE)",
+                        "Cast into bronze ritual vessels during the Zhou dynasty to record dedications, treaties, and royal commands. Rounder and more regular than oracle bone script. Some inscriptions run to hundreds of characters."),
+                    WikiItem("篆书 Seal Script (~221 BCE)",
+                        "Standardized by the Qin dynasty under Prime Minister Li Si after China's unification. Small seal script (小篆) became the first nationwide standard. Still used today on official seals and in calligraphy art."),
+                    WikiItem("隶书 Clerical Script (~206 BCE–220 CE)",
+                        "Developed by Han dynasty scribes for speed on bamboo and silk. Flattened the rounded curves of seal script into horizontal strokes with characteristic wave-and-press endings (蚕头燕尾). The direct ancestor of modern script."),
+                    WikiItem("楷书 Standard Script (~3rd century CE–present)",
+                        "Regularized from clerical script during the Wei-Jin period. Clear, upright strokes with no cursive blending. Became the standard for printing and education, and remains the model script taught to children today."),
+                ]),
+            WikiSection("Scripts Still in Use",
+                "",
+                items: [
+                    WikiItem("行书 Running Script", "Semi-cursive — strokes connected for speed but still legible. The everyday handwriting of educated Chinese writers."),
+                    WikiItem("草书 Cursive Script", "Highly abbreviated — strokes merged and looped. Beautiful but difficult to read without training."),
+                    WikiItem("篆书 Seal Script", "Revived in the Ming and Qing dynasties as an art form. Used on personal name seals (印章) to this day."),
+                ]),
+            WikiSection("Why It Matters for Learners",
+                """
+                Understanding the history of Chinese script explains why characters look the way \
+                they do. A character like 馬 (horse) is recognizable as a stylized animal — \
+                its oracle bone form clearly depicted four legs and a mane. Each simplification \
+                step preserved meaning while gaining speed. Knowing this makes radicals and \
+                component logic far easier to remember.
+                """),
+        ]
+    ),
+
+    WikiArticle(
+        title: "Four Treasures", subtitle: "文房四宝 · Treasures of the Study",
+        icon: "paintbrush", color: .mint,
+        sections: [
+            WikiSection("What Are the Four Treasures?",
+                """
+                文房四宝 (wénfáng sìbǎo) — the Four Treasures of the Study — are the four \
+                essential tools of Chinese calligraphy and scholarly writing: brush, ink stick, \
+                inkstone, and paper. Together they have defined the practice of writing and \
+                painting in China for over two thousand years. Producing fine specimens of \
+                each became an art in itself, and gifting a scholar a set of treasures was \
+                a mark of deep respect.
+                """),
+            WikiSection("毛笔 The Brush",
+                """
+                The Chinese brush (毛笔, máobǐ) consists of animal hairs — rabbit, weasel, \
+                goat, or wolf — bound inside a bamboo or wood handle. The tip comes to a fine \
+                point and holds a large reservoir of ink, allowing strokes that vary from \
+                hair-thin to bold in a single movement. Brushes are graded by hair type \
+                (hard, soft, or mixed) and tip length. A well-maintained brush can last years. \
+                The brush replaced the bamboo stylus by the Han dynasty and has remained \
+                the primary calligraphy tool ever since.
+                """),
+            WikiSection("墨 The Ink Stick",
+                """
+                Ink sticks (墨, mò) are made from compressed soot — pine wood carbon or \
+                oil lamp soot — bound with animal-hide glue and pressed into decorated molds. \
+                The calligrapher grinds the stick on an inkstone with a small amount of water \
+                to produce fresh ink of the desired concentration. Pre-ground bottled ink is \
+                common today, but traditionalists argue it lacks the depth of freshly ground ink. \
+                Hui ink (徽墨, Huīmò) — from Anhui province — is considered the finest, \
+                prized for its deep black tone and subtle gloss.
+                """),
+            WikiSection("砚台 The Inkstone",
+                """
+                The inkstone (砚台, yàntái) is a carved stone slab with a shallow well to \
+                hold water and a grinding surface for the ink stick. A good inkstone grinds \
+                finely without wearing the ink stick too quickly and retains ink without \
+                drying out. The four most celebrated types are the Duan inkstone (端砚) from \
+                Guangdong, the She inkstone (歙砚) from Anhui, the Tao inkstone (洮砚) from \
+                Gansu, and the Chengni inkstone (澄泥砚) from Shanxi. Antique inkstones by \
+                famous carvers can command prices in the millions at auction.
+                """),
+            WikiSection("纸 Paper",
+                """
+                Paper was invented in China during the Han dynasty (around 105 CE, attributed \
+                to Cai Lun). For calligraphy, Xuan paper (宣纸, Xuānzhǐ) — made in Jing \
+                County, Anhui — is the gold standard. It is produced from the bark of the \
+                wingceltis tree and rice straw, resulting in a sheet that is simultaneously \
+                absorbent and durable. Xuan paper spreads ink in a characteristic bloom \
+                (渗化) that is impossible to replicate with Western papers. It can survive \
+                for centuries without yellowing and is used for both calligraphy and \
+                traditional ink painting (水墨画).
+                """),
+            WikiSection("Significance Today",
+                "",
+                items: [
+                    WikiItem("Calligraphy education", "School children in China and Taiwan still learn brush calligraphy as part of the curriculum"),
+                    WikiItem("Cultural identity", "The four treasures appear in poetry, painting, and literature as symbols of scholarly virtue"),
+                    WikiItem("Living craft", "Master craftsmen in Anhui, Guangdong, and Shanxi continue making all four using traditional methods"),
+                    WikiItem("Collector's market", "Antique brushes, ink sticks, and inkstones are actively traded — a Song-dynasty inkstone is a serious investment"),
+                ]),
+        ]
+    ),
+
+    WikiArticle(
+        title: "Famous Calligraphers", subtitle: "书法家 · Masters of the Brush",
+        icon: "signature", color: .cyan,
+        sections: [
+            WikiSection("The Art of Calligraphy",
+                """
+                Chinese calligraphy (书法, shūfǎ) is considered one of the highest art forms \
+                in East Asian culture — on par with painting and poetry. A calligrapher is \
+                judged not only on visual beauty but on the energy (气韵, qìyùn), rhythm, \
+                and character expressed through the brushwork. The greatest masters are \
+                studied and copied by students to this day, centuries after their deaths.
+                """),
+            WikiSection("王羲之 Wang Xizhi (303–361 CE)",
+                """
+                Wang Xizhi (王羲之) is revered as the Sage of Calligraphy (书圣, shūshèng) — \
+                the single most influential figure in the entire tradition. A Jin dynasty \
+                official and scholar, he refined running script (行书) and standard script \
+                to a level of elegance never matched before or since. His masterpiece, the \
+                Preface to the Orchid Pavilion Poems (兰亭序, Lántíng Xù, 353 CE), written \
+                at a spring gathering of poets, is considered the greatest running script work \
+                in history. Wang reportedly composed it while slightly tipsy on rice wine and \
+                could never reproduce its spontaneity when he tried again sober. The original \
+                is believed to have been buried with Emperor Taizong of Tang, who was obsessed \
+                with it — only rubbings and copies survive.
+                """),
+            WikiSection("颜真卿 Yan Zhenqing (709–785 CE)",
+                """
+                Yan Zhenqing (颜真卿) was a Tang dynasty statesman and calligrapher whose \
+                standard script style (颜体, Yán tǐ) is one of the four canonical models \
+                still studied today. Where Wang Xizhi's style is fluid and aristocratic, \
+                Yan's strokes are thick, powerful, and monumental — reflecting the man himself, \
+                who was known for his unyielding integrity. He died at age 76 refusing to \
+                submit to a rebel general. His Yan Family Temple Stele (颜氏家庙碑) and \
+                Duobao Pagoda Stele (多宝塔碑) remain standard copybook texts for beginners. \
+                His cursive work, the Manuscript on a Nephew's Death (祭侄文稿), is called \
+                "the second greatest calligraphy under heaven."
+                """),
+            WikiSection("柳公权 Liu Gongquan (778–865 CE)",
+                """
+                Liu Gongquan (柳公权) was another Tang dynasty master whose standard script \
+                style (柳体, Liǔ tǐ) is the fourth of the canonical models. His strokes are \
+                slender, crisp, and architecturally precise — sharply contrasting with \
+                Yan Zhenqing's heavy boldness. A famous saying attributed to Emperor Muzong \
+                of Tang captures his philosophy: "Your brushwork is excellent when your heart \
+                is upright" (心正则笔正). Liu served eight emperors and was celebrated as \
+                much for his moral character as for his art. His Diamond Sutra stele and \
+                Mysterious Pagoda Stele (玄秘塔碑) are among the most copied works in \
+                calligraphy history.
+                """),
+            WikiSection("欧阳询 Ouyang Xun (557–641 CE)",
+                """
+                Ouyang Xun (欧阳询) was an early Tang dynasty calligrapher who codified \
+                standard script into a rigorous, geometric system (欧体, Ōu tǐ) that \
+                became the foundation for the other three canonical styles. His characters \
+                are tightly structured, upright, and precise — almost architectural in \
+                their regularity. He compiled the earliest known rhyme dictionary and wrote \
+                the definitive essay on the thirty-six rules of calligraphy composition. \
+                His Jiucheng Palace Eulogy (九成宫醴泉铭, 632 CE) is the most studied \
+                standard script stele in existence and the first copybook recommended \
+                to nearly every beginning calligraphy student in China.
+                """),
+            WikiSection("The Four Canonical Styles",
+                "Together these four masters define the standard script tradition:",
+                items: [
+                    WikiItem("欧体 Ōu tǐ (Ouyang Xun)", "Geometric, upright, architecturally precise — the classic beginner's model"),
+                    WikiItem("颜体 Yán tǐ (Yan Zhenqing)", "Bold, powerful, monumental — conveys moral gravity"),
+                    WikiItem("柳体 Liǔ tǐ (Liu Gongquan)", "Slender, crisp, sharply structured — elegant restraint"),
+                    WikiItem("赵体 Zhào tǐ (Zhao Mengfu)", "Smooth, graceful, slightly cursive — refined and aristocratic (Yuan dynasty)"),
+                ]),
+        ]
+    ),
+
+    WikiArticle(
+        title: "Character Types", subtitle: "字类 · The Six Categories",
+        icon: "list.bullet.indent", color: .pink,
+        sections: [
+            WikiSection("六书 — The Six Writings",
+                """
+                Classical Chinese linguistics classified all characters into six categories \
+                (六书, liùshū), first systematized by the Han dynasty scholar Xu Shen in his \
+                dictionary Shuowen Jiezi (说文解字, ~100 CE). The six categories describe \
+                how characters were originally created — not how they are used today. \
+                Understanding them illuminates why characters look the way they do and \
+                helps learners recognize patterns across thousands of characters.
+                """),
+            WikiSection("1. 象形 Pictographic",
+                """
+                Pictographic characters (象形, xiàngxíng) evolved from drawings of physical \
+                objects. The earliest oracle bone forms are recognizable as stylized pictures \
+                that were gradually straightened and regularized into modern strokes. \
+                These are the most intuitive category but represent only a small fraction \
+                of the total character set.
+                """,
+                items: [
+                    WikiItem("日 rì (sun)", "Oracle bone form: a circle with a dot in the center → simplified to a rectangle with a crossbar"),
+                    WikiItem("月 yuè (moon)", "Oracle bone form: a crescent → modern form retains the curve"),
+                    WikiItem("山 shān (mountain)", "Three peaks drawn in profile — still visually clear today"),
+                    WikiItem("水 shuǐ (water)", "Wavy lines representing flowing water → became 氵as a radical"),
+                    WikiItem("木 mù (tree)", "A trunk with branches above and roots below"),
+                    WikiItem("鸟 niǎo (bird)", "Stylized bird with beak, wing, and tail"),
+                ]),
+            WikiSection("2. 指事 Indicative",
+                """
+                Indicative characters (指事, zhǐshì) represent abstract concepts using \
+                symbolic marks — often by adding a mark to an existing pictograph to \
+                indicate a location or abstract idea. There are very few pure indicatives \
+                in the language.
+                """,
+                items: [
+                    WikiItem("上 shàng (above)", "A mark above the base line — contrast with 下 (below)"),
+                    WikiItem("下 xià (below)", "A mark below the base line"),
+                    WikiItem("本 běn (root/origin)", "木 (tree) with a mark at the base indicating the root"),
+                    WikiItem("末 mò (tip/end)", "木 (tree) with a mark at the top indicating the tip"),
+                    WikiItem("一 二 三", "Abstract numerical concepts represented by horizontal strokes"),
+                ]),
+            WikiSection("3. 会意 Ideographic (Compound)",
+                """
+                Compound ideographic characters (会意, huìyì) combine two or more \
+                existing characters, merging their meanings to create a new concept. \
+                The logic is often poetic but not always transparent in modern simplified form.
+                """,
+                items: [
+                    WikiItem("明 míng (bright)", "日 (sun) + 月 (moon) = brilliance from two light sources"),
+                    WikiItem("休 xiū (rest)", "亻(person) + 木 (tree) = a person leaning against a tree"),
+                    WikiItem("森 sēn (forest)", "Three 木 (tree) = many trees together"),
+                    WikiItem("好 hǎo (good)", "女 (woman) + 子 (child) — traditional interpretation: a woman with a child"),
+                    WikiItem("鑫 xīn (prosperous)", "Three 金 (gold) = abundant wealth — common in business names"),
+                    WikiItem("众 zhòng (crowd)", "Three 人 (person) = many people together"),
+                ]),
+            WikiSection("4. 形声 Phono-Semantic (Compound)",
+                """
+                Phono-semantic characters (形声, xíngshēng) are by far the largest category — \
+                comprising approximately 90% of all Chinese characters. Each character has \
+                two components: a semantic radical (形旁) that hints at the meaning category, \
+                and a phonetic component (声旁) that originally indicated the pronunciation. \
+                The phonetic match is often imperfect in modern Mandarin due to sound shifts \
+                over millennia, but the pattern still provides useful clues.
+                """,
+                items: [
+                    WikiItem("河 hé (river)", "氵(water radical) + 可 kě (phonetic) → a body of water, sounds roughly like 可"),
+                    WikiItem("妈 mā (mother)", "女 (woman radical) + 马 mǎ (phonetic) → female, sounds like 马"),
+                    WikiItem("铜 tóng (copper)", "钅(metal radical) + 同 tóng (phonetic) → a metal, same sound as 同"),
+                    WikiItem("清 qīng (clear)", "氵(water radical) + 青 qīng (phonetic) → clear water, same sound as 青"),
+                    WikiItem("语 yǔ (language)", "讠(speech radical) + 吾 wú (phonetic) → speech-related, approximate sound"),
+                    WikiItem("~90% of characters", "Almost every character you learn at HSK 3 and above follows this pattern"),
+                ]),
+            WikiSection("5. 假借 Loan Characters",
+                """
+                Loan characters (假借, jiǎjiè) were borrowed for their sound alone, \
+                with the original meaning abandoned. This happened when a concept \
+                needed a written form but no suitable character existed — scribes \
+                borrowed an existing character that sounded similar, regardless of \
+                its original meaning.
+                """,
+                items: [
+                    WikiItem("来 lái (come)", "Originally pictured a wheat plant; borrowed for the verb 'to come' due to sound similarity"),
+                    WikiItem("我 wǒ (I/me)", "Originally depicted a type of weapon; borrowed as the first-person pronoun"),
+                    WikiItem("北 běi (north)", "Originally showed two people back to back; borrowed for the direction 'north'"),
+                    WikiItem("Modern usage", "Many classical loan characters have since received dedicated new characters for their original meanings"),
+                ]),
+            WikiSection("6. 转注 Derivative Characters",
+                """
+                Derivative characters (转注, zhuǎnzhù) are the most debated category — \
+                scholars disagree on the exact definition. The traditional interpretation \
+                is that two characters with the same radical and related meanings could \
+                be used interchangeably or to gloss each other. The example given in \
+                Shuowen Jiezi is 考 (to examine) and 老 (old) — both relate to age \
+                and were once used to define each other. This category has limited \
+                practical relevance for modern learners.
+                """,
+                items: [
+                    WikiItem("考 kǎo / 老 lǎo", "The classic example — related meanings, share the 老 component, historically cross-glossed"),
+                    WikiItem("Scholarly debate", "Some linguists argue 转注 describes semantic extension rather than a character-creation method"),
+                    WikiItem("Practical note", "Focus on the first four categories — they explain the vast majority of characters you will encounter"),
+                ]),
+            WikiSection("Quick Reference",
+                "How the six categories break down in practice:",
+                items: [
+                    WikiItem("象形 Pictographic", "~4% of characters — intuitive, visually motivated"),
+                    WikiItem("指事 Indicative", "~1% — abstract marks added to pictographs"),
+                    WikiItem("会意 Ideographic", "~13% — meaning combined from two components"),
+                    WikiItem("形声 Phono-semantic", "~82–90% — one semantic + one phonetic component"),
+                    WikiItem("假借 Loan", "Sound-borrowed — historical, not a productive category today"),
+                    WikiItem("转注 Derivative", "Disputed — not practically relevant for learners"),
+                ]),
+        ]
+    ),
 ]
 
 // MARK: - Wiki tab root

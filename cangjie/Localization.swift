@@ -66,6 +66,7 @@ struct L {
     static var traceToday: String       { t("Trace today's", "Telusuri hari ini") }
     static var recentlyStudied: String  { t("Recently Studied", "Baru Dipelajari") }
     static var collections: String      { t("Collections", "Koleksi") }
+    static var didYouKnow: String       { t("DID YOU KNOW", "TAHUKAH ANDA") }
 
     // MARK: - Library
     static var libraryTitle: String     { t("Library", "Perpustakaan") }
@@ -83,6 +84,7 @@ struct L {
     static var practiceWriting: String  { t("Practice writing", "Latihan menulis") }
     static var practiceWritingSub: String { t("Trace on the grid · earn mastery", "Telusuri kotak · raih keahlian") }
     static var inCompound: String       { t("In Compound", "Dalam Kata Majemuk") }
+    static var etymology: String        { t("Etymology", "Etimologi") }
 
     // MARK: - Handwriting / Practice writing
     static var writeTitle: String       { t("Write", "Tulis") }

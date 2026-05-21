@@ -18,16 +18,20 @@ struct CharacterRecord: Codable, FetchableRecord, PersistableRecord {
     var pinyinPlain: String
     var meaning: String
     var meaningId: String
+    var etymologyType: String
+    var etymologyHint: String
     var difficulty: String
     var hskLevel: Int
     var strokeCount: Int
 
     enum CodingKeys: String, CodingKey {
         case id, character, traditional, pinyin, meaning, difficulty
-        case pinyinPlain = "pinyin_plain"
-        case meaningId   = "meaning_id"
-        case hskLevel    = "hsk_level"
-        case strokeCount = "stroke_count"
+        case pinyinPlain   = "pinyin_plain"
+        case meaningId     = "meaning_id"
+        case etymologyType = "etymology_type"
+        case etymologyHint = "etymology_hint"
+        case hskLevel      = "hsk_level"
+        case strokeCount   = "stroke_count"
     }
 
     static let strokes  = hasMany(StrokeRecord.self,  using: ForeignKey(["character_id"]))
