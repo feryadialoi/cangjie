@@ -86,4 +86,3 @@
 - [x] Dark mode — Dynamic color tokens throughout + presentationBackground on all sheets
 - [ ] iCloud sync — progress across devices
 - [ ] iPad optimized layout
-- [ ] Azure Neural TTS (`zh-CN-XiaoxiaoNeural`) — better tone accuracy than AVSpeechSynthesizer
