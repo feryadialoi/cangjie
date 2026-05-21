@@ -84,6 +84,12 @@
 
 ---
 
+## Conversational Practice
+
+- [x] Story Mode — AI-powered conversation practice via DeepSeek, 6 scenarios (market, friend, restaurant, directions, tea house, taxi), chat UI with TTS, API key in Settings
+
+---
+
 ## Learning Depth
 
 - [x] Etymology notes — 2,781 characters with origin type + description from makemeahanzi, shown in character detail
