@@ -492,28 +492,22 @@ struct StrokeGuidelineView: View {
     let currentStroke: Int
     let size: CGFloat
 
+    private var sortedStrokes: [StrokeData] {
+        character.strokes.sorted { $0.order < $1.order }
+    }
+
     var body: some View {
         ZStack {
-            // Ghost character
-            Text(character.character)
-                .font(.system(size: size * 0.75, weight: .thin, design: .serif))
-                .foregroundColor(CJColors.inkDynamic.opacity(0.06))
-                .frame(width: size, height: size)
-
-            // Rice grid — center cross + diagonals, ruleDynamic
+            // Rice grid — center cross + diagonals
             Canvas { ctx, s in
                 let lineColor = CJColors.ruleDynamic.opacity(0.7)
                 let style = StrokeStyle(lineWidth: 0.5, dash: [5, 4])
-
-                // Center cross
                 var cross = Path()
                 cross.move(to: CGPoint(x: s.width / 2, y: 8))
                 cross.addLine(to: CGPoint(x: s.width / 2, y: s.height - 8))
                 cross.move(to: CGPoint(x: 8, y: s.height / 2))
                 cross.addLine(to: CGPoint(x: s.width - 8, y: s.height / 2))
                 ctx.stroke(cross, with: .color(lineColor), style: style)
-
-                // Diagonals — lighter
                 var diag = Path()
                 diag.move(to: CGPoint(x: 8, y: 8))
                 diag.addLine(to: CGPoint(x: s.width - 8, y: s.height - 8))
@@ -522,6 +516,32 @@ struct StrokeGuidelineView: View {
                 ctx.stroke(diag, with: .color(lineColor.opacity(0.5)), style: style)
             }
             .frame(width: size, height: size)
+
+            // SVG stroke guidelines
+            if !sortedStrokes.isEmpty {
+                Canvas { ctx, _ in
+                    for (i, stroke) in sortedStrokes.enumerated() {
+                        let path = SVGPathParser.path(from: stroke.path, canvasSize: size)
+                        if i < currentStroke {
+                            // Completed — dark ink
+                            ctx.fill(path, with: .color(CJColors.inkDynamic.opacity(0.7)))
+                        } else if i == currentStroke {
+                            // Current — vermillion highlight
+                            ctx.fill(path, with: .color(CJColors.vermillionDynamic.opacity(0.25)))
+                        } else {
+                            // Remaining — faint ghost
+                            ctx.fill(path, with: .color(CJColors.ruleDynamic.opacity(0.2)))
+                        }
+                    }
+                }
+                .frame(width: size, height: size)
+            } else {
+                // Fallback ghost text if no stroke data
+                Text(character.character)
+                    .font(.system(size: size * 0.75, weight: .thin, design: .serif))
+                    .foregroundColor(CJColors.inkDynamic.opacity(0.06))
+                    .frame(width: size, height: size)
+            }
 
             // Stroke counter badge
             VStack {
