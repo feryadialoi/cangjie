@@ -334,6 +334,7 @@ struct ToolPickerView: UIViewControllerRepresentable {
 struct CharacterPracticeView: View {
     let character: ChineseCharacter
     @State private var canvasView = PKCanvasView()
+    @State private var acceptedDrawing = PKDrawing()  // accumulates all accepted strokes
     @State private var currentStroke = 0
     @State private var strokeAccuracy: Double = 0.0
     @State private var isComplete = false
@@ -420,7 +421,17 @@ struct CharacterPracticeView: View {
                                     .transition(.opacity)
                             }
 
-                            // Drawing canvas
+                            // Accepted strokes layer — accumulated user drawings
+                            if !acceptedDrawing.strokes.isEmpty {
+                                Canvas { ctx, size in
+                                    let img = acceptedDrawing.image(from: CGRect(origin: .zero, size: size), scale: 1)
+                                    ctx.draw(Image(uiImage: img), in: CGRect(origin: .zero, size: size))
+                                }
+                                .frame(width: canvasSize, height: canvasSize)
+                                .allowsHitTesting(false)
+                            }
+
+                            // Drawing canvas — live current stroke only
                             CanvasView(canvasView: $canvasView) { analyzeStroke() }
                                 .background(Color.clear)
 
@@ -554,8 +565,13 @@ struct CharacterPracticeView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             withAnimation { feedbackState = .none }
             if isCorrect {
+                // Accumulate current drawing into accepted layer before clearing
+                if !canvasView.drawing.strokes.isEmpty {
+                    acceptedDrawing = PKDrawing(strokes: acceptedDrawing.strokes + canvasView.drawing.strokes)
+                }
                 nextStroke()
-                clearCurrentStroke()
+                canvasView.drawing = PKDrawing()
+                strokeAccuracy = 0.0
             }
         }
     }
