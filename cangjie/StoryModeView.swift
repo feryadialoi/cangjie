@@ -186,7 +186,7 @@ struct StoryModeView: View {
                 }
             }
             .sheet(item: $selectedScenario) { scenario in
-                StoryChatView(scenario: scenario)
+                DuplexConversationView(scenario: scenario)
                     .presentationBackground(CJColors.paperDynamic)
             }
         }
