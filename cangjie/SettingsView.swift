@@ -11,7 +11,9 @@ struct SettingsView: View {
     @AppStorage("speechRate") private var speechRate: Double = 0.4
     @AppStorage("dailyGoal") private var dailyGoal: Int = 20
     @AppStorage("appLanguage") private var appLanguage: String = "en"
+    @AppStorage("deepseekAPIKey") private var deepseekAPIKey: String = ""
     @State private var showingResetAlert = false
+    @State private var showAPIKey = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -100,6 +102,52 @@ struct SettingsView: View {
                             }
                             .pickerStyle(.segmented)
                             .frame(width: 160)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(CJColors.paperCardDynamic)
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+
+                    // Story Mode section
+                    sectionLabel("Story Mode")
+
+                    VStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("DeepSeek API Key")
+                                    .font(Font.custom("Georgia", size: 16))
+                                    .foregroundColor(CJColors.inkDynamic)
+                                Spacer()
+                                Button {
+                                    showAPIKey.toggle()
+                                } label: {
+                                    Image(systemName: showAPIKey ? "eye.slash" : "eye")
+                                        .font(.system(size: 14))
+                                        .foregroundColor(CJColors.inkMuteDynamic)
+                                }
+                            }
+                            Group {
+                                if showAPIKey {
+                                    TextField("sk-...", text: $deepseekAPIKey)
+                                } else {
+                                    SecureField("sk-...", text: $deepseekAPIKey)
+                                }
+                            }
+                            .font(.system(size: 13, design: .monospaced))
+                            .foregroundColor(CJColors.inkDynamic)
+                            .padding(10)
+                            .background(CJColors.paperDeepDynamic)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay(RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+
+                            Text("Get your key at platform.deepseek.com")
+                                .font(.system(size: 11))
+                                .foregroundColor(CJColors.inkFaintDynamic)
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 14)

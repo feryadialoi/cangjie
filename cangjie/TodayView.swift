@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var showingFlashcards = false
     @State private var showingListening = false
     @State private var showingSentenceBuilder = false
+    @State private var showingStoryMode = false
     @AppStorage("dailyGoal") private var dailyGoal: Int = 20
     @AppStorage("dailyCardsReviewed") private var dailyCardsReviewed: Int = 0
     @AppStorage("dailyGoalDate") private var dailyGoalDate: String = ""
@@ -146,6 +147,10 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showingSentenceBuilder) {
             SentenceBuilderView()
+                .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingStoryMode) {
+            StoryModeView()
                 .presentationBackground(CJColors.paperDynamic)
         }
     }
@@ -470,6 +475,38 @@ struct TodayView: View {
                             .font(Font.custom("Georgia", size: 16))
                             .foregroundColor(CJColors.inkDynamic)
                         Text(L.sentenceSub)
+                            .font(.system(size: 13))
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .light))
+                        .foregroundColor(CJColors.inkFaintDynamic)
+                }
+                .padding(14)
+                .cjCard(cornerRadius: 14)
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            // Story Mode row
+            Button { showingStoryMode = true } label: {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(CJColors.paperDeepDynamic)
+                        Image(systemName: "bubble.left.and.bubble.right")
+                            .font(.system(size: 18, weight: .light))
+                            .foregroundColor(CJColors.mossDynamic)
+                    }
+                    .frame(width: 44, height: 44)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Story Mode")
+                            .font(Font.custom("Georgia", size: 16))
+                            .foregroundColor(CJColors.inkDynamic)
+                        Text("AI conversation practice")
                             .font(.system(size: 13))
                             .foregroundColor(CJColors.inkMuteDynamic)
                     }
