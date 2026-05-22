@@ -18,6 +18,9 @@ struct CameraRecognitionView: View {
     @State private var selectedCharacter: ChineseCharacter?
     @State private var pickedCharacter: String? = nil
     @State private var showingHistory = false
+    @State private var showingAnalysis = false
+    @State private var analysisText: String = ""
+    @State private var isAnalyzing = false
     @State private var previewView: PreviewUIView? = nil
     private let scanHistory = ScanHistoryStore.shared
 
@@ -94,6 +97,21 @@ struct CameraRecognitionView: View {
                         .background(Color(hex: "#14100A").opacity(0.65))
                         .clipShape(Capsule())
                         Spacer()
+                        // Analyze button — AI contextual analysis
+                        ScanGhostButton {
+                            Group {
+                                if isAnalyzing {
+                                    ProgressView()
+                                        .tint(Color(hex: "#E5DCC6"))
+                                        .frame(width: 15, height: 15)
+                                } else {
+                                    Image(systemName: "sparkles")
+                                        .font(.system(size: 15, weight: .medium))
+                                }
+                            }
+                        } onTap: {
+                            analyzeCurrentText()
+                        }
                         // History button
                         ScanGhostButton {
                             Image(systemName: "clock.arrow.circlepath")
@@ -145,6 +163,42 @@ struct CameraRecognitionView: View {
         .sheet(isPresented: $showingHistory) {
             ScanHistoryView()
                 .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingAnalysis) {
+            VisualAnalysisView(analysisText: analysisText, detectedText: recognizedCharacters.map(\.character.character).joined())
+                .presentationBackground(CJColors.paperDynamic)
+        }
+    }
+
+    private func analyzeCurrentText() {
+        guard !recognizedCharacters.isEmpty else { return }
+        guard DeepSeekService.shared.hasAPIKey else { return }
+
+        let text = recognizedCharacters.map(\.character.character).joined()
+        isAnalyzing = true
+
+        let messages = [
+            DeepSeekMessage(role: "system", content: """
+                You are Cāng Jié (仓颉), an expert in Chinese language and culture. \
+                The user has pointed their camera at some Chinese text. Analyze it clearly and concisely. \
+                For each character or word, explain: the meaning, its role in the sentence, and any interesting cultural/historical notes. \
+                Keep it educational and engaging. Respond in English with Chinese characters shown inline.
+                """),
+            DeepSeekMessage(role: "user", content: "Please analyze this Chinese text I photographed: \(text)")
+        ]
+
+        DeepSeekService.shared.chat(messages: messages) { result in
+            DispatchQueue.main.async {
+                isAnalyzing = false
+                switch result {
+                case .success(let reply):
+                    analysisText = reply
+                    showingAnalysis = true
+                case .failure:
+                    analysisText = "Analysis failed. Please check your DeepSeek API key in Settings."
+                    showingAnalysis = true
+                }
+            }
         }
     }
 }
