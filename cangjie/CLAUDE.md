@@ -1,7 +1,7 @@
 # Cangjie — Project Instructions for Claude
 
 ## What this app is
-A Chinese language learning iOS app (Swift/SwiftUI, iOS 26+). Features: character library, camera recognition, handwriting practice, structured lessons with quizzes, wiki reference articles, progress tracking.
+A Chinese language learning iOS app (Swift/SwiftUI, iOS 26+). Features: character library, camera recognition, handwriting practice, structured lessons with quizzes, wiki (12 articles), SRS, flashcards, listening, sentence builder, radical browser, AI conversation (DeepSeek), duplex voice chat, poem of the day, wallpaper generator, achievements, push notifications, Indonesian localization.
 
 ---
 
@@ -15,27 +15,45 @@ A Chinese language learning iOS app (Swift/SwiftUI, iOS 26+). Features: characte
 ### File layout
 ```
 cangjie/
-├── Models.swift                  — ChineseCharacter, Example, StrokeData, UserProgress, TopicProgress
-├── ChineseCharacterDatabase.swift — HSK 1-6 singleton, loads on background thread
+├── Models.swift                  — ChineseCharacter (+etymologyType/Hint), StrokeData (+median), UserProgress
+├── ChineseCharacterDatabase.swift — singleton, loads background, localizedMeaning(en:id:), reloads on lang change
 ├── ChineseSpeechSynthesizer.swift — AVSpeechSynthesizer wrapper, lazy-init, bestChineseVoice()
-├── ContentView.swift             — TabView root + LearningProgressView
+├── ContentView.swift             — TabView root + DraggableAIButton (仓颉) + achievement toast
+├── Localization.swift            — L.* in-app localization (English/Indonesian)
+├── DesignSystem.swift            — CJColors, CJFont, HSKColors, SealStamp, SpeakerButton, etc.
+├── SVGPathParser.swift           — makemeahanzi SVG path → SwiftUI Path (Y-flip, centering)
+├── DeepSeekService.swift         — DeepSeek API client (OpenAI-compatible)
+├── SRSStore.swift                — SM-2 spaced repetition, UserDefaults persistence
+├── AchievementStore.swift        — 15 achievements, unlock detection, toast trigger
+├── NotificationService.swift     — UNUserNotificationCenter daily reminders
+├── ScanHistoryStore.swift        — Persisted scan history
 ├── CharacterLibraryView.swift    — Library tab
-├── HandwritingView.swift         — Write tab
-├── CameraRecognitionView.swift   — Scan tab
-├── CharacterDetailView.swift     — Sheet: stroke order, examples, practice
-├── WikiView.swift                — Wiki articles (7 topics), accessed via Library toolbar
-├── TodayView.swift               — Today tab: daily character, quick actions, collections
-├── WordDetailView.swift          — Word detail sheet: pinyin, meaning, example sentences
+├── HandwritingView.swift         — Write tab + CharacterPracticeView (SVG guided practice)
+├── CameraRecognitionView.swift   — Scan tab + AI analysis (✨ DeepSeek)
+├── CharacterDetailView.swift     — Sheet: stroke order (SVG), etymology, examples, practice
+├── WikiView.swift                — 12 Wiki articles
+├── TodayView.swift               — Today tab: daily char, Did You Know, Poem of Day, drills, story mode
+├── WordDetailView.swift          — Word detail sheet
+├── SRSReviewView.swift           — SRS review session
+├── FlashcardView.swift           — HSK flashcard drill
+├── ListeningView.swift           — Listening comprehension drill
+├── SentenceBuilderView.swift     — Tile arrangement sentence builder
+├── RadicalBrowserView.swift      — 214 Kangxi radical browser
+├── StoryModeView.swift           — DeepSeek story scenario picker
+├── DuplexConversationView.swift  — Real-time voice conversation (SFSpeechRecognizer + DeepSeek)
+├── VisualAnalysisView.swift      — AI analysis result from scan
+├── AchievementsView.swift        — Badge grid + toast view
+├── ShareProgressView.swift       — ImageRenderer progress card
+├── WallpaperGeneratorView.swift  — Character Grid + Poetry Strip wallpaper generator
+├── ScanHistoryView.swift         — Scan history list
 └── Learn/
-    ├── LearningTopicModels.swift  — LearningTopic, Lesson, LearningCard, VocabCard, PhraseCard, NumberContextCard, QuizOption, TopicProgress
-    ├── LearningTopicDatabase.swift — 21 topics, all content
-    ├── LearnHomeView.swift        — Learn tab root, topic grid by category
-    ├── TopicDetailView.swift      — Topic detail, lesson list with lock/unlock
-    ├── LessonView.swift           — Card player (VocabCardView, PhraseCardView, NumberContextCardView)
-    └── QuizView.swift             — Quiz engine with QuizOption model
+    ├── LearningTopicModels.swift, LearningTopicDatabase.swift
+    ├── LearnHomeView.swift, TopicDetailView.swift, LessonView.swift, QuizView.swift
 
-widget/                           — WidgetKit extension target (bundle: ai.zxl.cangjie.widget)
-└── widget.swift                  — DailyHanziWidget: 6 sizes, reads cangjie.sqlite via SQLite3
+widget/
+├── widget.swift          — DailyHanziWidget (6 sizes, SQLite3 direct)
+├── DidYouKnowWidget.swift — Medium/large daily fact widget
+└── PoemWidget.swift       — Medium/large/lock screen poem widget with pinyin
 ```
 
 ---
@@ -188,6 +206,35 @@ xcrun simctl install 375D7F0C-85ED-49D2-BEB4-A0132CC96B30 \
 xcrun simctl launch --terminate-running-process 375D7F0C-85ED-49D2-BEB4-A0132CC96B30 ai.zxl.cangjie
 ```
 Bundle ID: `ai.zxl.cangjie` · Widget bundle ID: `ai.zxl.cangjie.widget` · Dev team: `ZZUBT8L2U7` · Device ID: `08AF0358-AD1F-5A34-8424-6248EA24EFE3`
+
+## Key systems added (2026-05)
+
+### Stroke data
+- `StrokeData.path` = SVG path string from makemeahanzi (not CoreText approximation)
+- `StrokeData.median` = JSON `[[x,y]]` center-line points for direction arrows
+- `SVGPathParser.paths(from:canvasSize:)` — centered, Y-flipped, device-aware
+- `SVGPathParser.medianPoints(from:allPaths:canvasSize:)` — use for direction arrows
+
+### Localization
+- `L.*` struct in Localization.swift — all UI strings
+- `appLanguage` AppStorage key — "en" or "id"
+- `ChineseCharacterDatabase.localizedMeaning(en:id:)` — reads UserDefaults, not system locale
+- Changing `appLanguage` triggers `NotificationCenter.default` → DB reloads
+
+### AI / DeepSeek
+- `DeepSeekService.shared.chat(messages:completion:)` — OpenAI-compatible, max 300 tokens
+- API key stored in `@AppStorage("deepseekAPIKey")`
+- `DeepSeekMessage(role:content:)` — "system" | "user" | "assistant"
+- 仓颉 persona system prompt lives in `ContentView.aiTutorScenario`
+
+### Achievements
+- `AchievementStore.shared.check(streak:charactersMastered:writingSessions:cardsReviewed:)`
+- Call `checkAchievements()` in ContentView.onAppear
+- Counters: `totalWritingSessions`, `totalCardsReviewed` in UserDefaults
+
+### #if os(iOS) pattern for widget families
+- Never put `.accessoryInline` / `.accessoryRectangular` directly in array literals
+- Use `private var supportedFamilies: [WidgetFamily] { #if os(iOS) [...] #else [...] #endif }`
 
 ## Widget — DailyHanziWidget
 - Target: `widgetExtension` in Xcode
