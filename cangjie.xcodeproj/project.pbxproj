@@ -538,6 +538,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Used to recognize Chinese characters via the camera.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Used for voice input and speech recognition.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Used to save wallpapers to your photo library.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Used to recognize spoken Chinese characters.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -572,6 +573,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Used to recognize Chinese characters via the camera.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Used for voice input and speech recognition.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Used to save wallpapers to your photo library.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Used to recognize spoken Chinese characters.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

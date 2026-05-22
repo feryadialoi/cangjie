@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var showingWiki = false
     @State private var showingSettings = false
     @State private var showingRadicals = false
+    @State private var showingWallpaper = false
     @State private var widgetCharacter: ChineseCharacter? = nil
     @StateObject private var widgetSpeech = ChineseSpeechSynthesizer()
     @State private var showingAIAssistant = false
@@ -103,10 +104,11 @@ struct ContentView: View {
                 }
             }
 
-            // Shared accessory buttons — Radicals + Wiki + Settings
+            // Shared accessory buttons — Radicals + Wiki + Wallpaper + Settings
             HStack(spacing: 4) {
                 AccessoryButton(icon: "character.book.closed") { showingRadicals = true }
                 AccessoryButton(icon: "book.pages") { showingWiki = true }
+                AccessoryButton(icon: "photo.on.rectangle") { showingWallpaper = true }
                 AccessoryButton(icon: "gearshape") { showingSettings = true }
             }
             .padding(.trailing, 16)
@@ -154,6 +156,7 @@ struct ContentView: View {
             CameraRecognitionView()
                 .background(Color.black)
         }
+        .sheet(isPresented: $showingWallpaper) { WallpaperGeneratorView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingRadicals) { RadicalBrowserView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingWiki) { WikiView().presentationBackground(CJColors.paperDynamic) }
         .sheet(isPresented: $showingSettings) { SettingsView().presentationBackground(CJColors.paperDynamic) }
