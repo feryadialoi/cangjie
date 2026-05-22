@@ -12,8 +12,12 @@ struct SettingsView: View {
     @AppStorage("dailyGoal") private var dailyGoal: Int = 20
     @AppStorage("appLanguage") private var appLanguage: String = "en"
     @AppStorage("deepseekAPIKey") private var deepseekAPIKey: String = ""
+    @AppStorage("notificationsEnabled") private var notificationsEnabled: Bool = false
+    @AppStorage("notificationHour") private var notificationHour: Int = 9
+    @AppStorage("notificationMinute") private var notificationMinute: Int = 0
     @State private var showingResetAlert = false
     @State private var showAPIKey = false
+    @State private var notificationTime = Date()
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -158,6 +162,59 @@ struct SettingsView: View {
                             .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
                     )
 
+                    // Notifications section
+                    sectionLabel("Notifications")
+
+                    VStack(spacing: 0) {
+                        // Enable toggle
+                        HStack {
+                            Text("Daily Reminders")
+                                .font(Font.custom("Georgia", size: 16))
+                                .foregroundColor(CJColors.inkDynamic)
+                            Spacer()
+                            Toggle("", isOn: $notificationsEnabled)
+                                .tint(CJColors.vermillionDynamic)
+                                .onChange(of: notificationsEnabled) { enabled in
+                                    if enabled {
+                                        NotificationService.shared.requestPermission { granted in
+                                            if !granted { notificationsEnabled = false }
+                                            else { scheduleNotifications() }
+                                        }
+                                    } else {
+                                        NotificationService.shared.cancelAll()
+                                    }
+                                }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(CJColors.paperCardDynamic)
+
+                        if notificationsEnabled {
+                            HairlineRule().padding(.leading, 16)
+                            HStack {
+                                Text("Reminder Time")
+                                    .font(Font.custom("Georgia", size: 16))
+                                    .foregroundColor(CJColors.inkDynamic)
+                                Spacer()
+                                DatePicker("", selection: $notificationTime, displayedComponents: .hourAndMinute)
+                                    .labelsHidden()
+                                    .onChange(of: notificationTime) { _ in
+                                        let cal = Calendar.current
+                                        notificationHour = cal.component(.hour, from: notificationTime)
+                                        notificationMinute = cal.component(.minute, from: notificationTime)
+                                        scheduleNotifications()
+                                    }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .background(CJColors.paperCardDynamic)
+                        }
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 0)
+                            .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+                    )
+
                     // Learning section
                     sectionLabel(L.learningSection)
 
@@ -257,8 +314,27 @@ struct SettingsView: View {
             }
             .onAppear {
                 speechSynthesizer.setSpeechRate(Float(speechRate))
+                // Restore saved notification time to DatePicker
+                var comps = DateComponents()
+                comps.hour = notificationHour
+                comps.minute = notificationMinute
+                if let date = Calendar.current.date(from: comps) {
+                    notificationTime = date
+                }
             }
         }
+    }
+
+    private func scheduleNotifications() {
+        let db = ChineseCharacterDatabase.shared
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 1
+        let char = db.characters.isEmpty ? nil : db.characters[day % db.characters.count]
+        NotificationService.shared.scheduleAll(
+            hour: notificationHour,
+            minute: notificationMinute,
+            character: char?.character ?? "学",
+            pinyin: char?.pinyin ?? "xué"
+        )
     }
 
     @ViewBuilder
