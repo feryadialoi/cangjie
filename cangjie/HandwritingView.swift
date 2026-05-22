@@ -558,6 +558,13 @@ struct CharacterPracticeView: View {
 
         let isCorrect = accuracy >= 0.45
 
+        // Haptic feedback
+        if isCorrect {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } else {
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+        }
+
         withAnimation(.easeInOut(duration: 0.15)) {
             feedbackState = isCorrect ? .correct : .wrong
         }
