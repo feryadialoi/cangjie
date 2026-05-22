@@ -17,6 +17,7 @@ struct ContentView: View {
     @State private var widgetCharacter: ChineseCharacter? = nil
     @StateObject private var widgetSpeech = ChineseSpeechSynthesizer()
     @State private var showingAIAssistant = false
+    @ObservedObject private var achievements = AchievementStore.shared
 
     private let aiTutorScenario = StoryScenario(
         title: "Cāng Jié",
@@ -118,7 +119,19 @@ struct ContentView: View {
                 }
             }
         }
-        .onAppear { setupAppAppearance() }
+        .onAppear {
+            setupAppAppearance()
+            checkAchievements()
+        }
+        .overlay(alignment: .top) {
+            if let achievement = achievements.recentlyUnlocked {
+                AchievementToast(achievement: achievement)
+                    .padding(.top, 60)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .animation(.spring(response: 0.4), value: achievements.recentlyUnlocked?.id)
+                    .zIndex(999)
+            }
+        }
         .onOpenURL { url in
             // cangjie://daily-hanzi/<character>
             guard url.scheme == "cangjie",
@@ -223,6 +236,17 @@ struct ContentView: View {
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
         UINavigationBar.appearance().compactAppearance = navAppearance
         UINavigationBar.appearance().tintColor = vermColor
+    }
+
+    private func checkAchievements() {
+        let writingSessions = UserDefaults.standard.integer(forKey: "totalWritingSessions")
+        let cardsReviewed = UserDefaults.standard.integer(forKey: "totalCardsReviewed")
+        AchievementStore.shared.check(
+            streak: userProgress.currentStreak,
+            charactersMastered: userProgress.masteredCharacters.count,
+            writingSessions: writingSessions,
+            cardsReviewed: cardsReviewed
+        )
     }
 }
 
@@ -350,6 +374,7 @@ struct LearningProgressView: View {
 
                 OverallProgressCard(userProgress: userProgress, database: database)
                 LearningStreakCard(userProgress: userProgress)
+                AchievementsSectionView()
                 DifficultyProgressSection(userProgress: userProgress, database: database)
                 RecentActivitySection(userProgress: userProgress, database: database)
             }

@@ -593,6 +593,9 @@ struct CharacterPracticeView: View {
             currentStroke += 1
         } else {
             isComplete = true
+            // Count completed writing session
+            let total = UserDefaults.standard.integer(forKey: "totalWritingSessions") + 1
+            UserDefaults.standard.set(total, forKey: "totalWritingSessions")
         }
     }
 }

@@ -219,6 +219,8 @@ struct SRSReviewView: View {
         srs.review(card.id, rating: rating)
         sessionTotal += 1
         if rating.rawValue >= 2 { sessionCorrect += 1 }
+        let total = UserDefaults.standard.integer(forKey: "totalCardsReviewed") + 1
+        UserDefaults.standard.set(total, forKey: "totalCardsReviewed")
 
         withAnimation {
             isRevealed = false

@@ -419,6 +419,9 @@ struct FlashcardDrillView: View {
             dailyGoalDate = today
         }
         dailyCardsReviewed += 1
+        // Cumulative total for achievements
+        let total = UserDefaults.standard.integer(forKey: "totalCardsReviewed") + 1
+        UserDefaults.standard.set(total, forKey: "totalCardsReviewed")
     }
 
     private func advance(known: Bool) {
