@@ -95,7 +95,7 @@
 - [ ] Conversation Replay Analysis — after Story Mode, LLM reviews full transcript, scores proficiency, highlights mistakes, suggests phrases user should have used
 - [ ] Character Story Generator — given any character, LLM generates a memorable visual story that encodes the meaning and shape (e.g. 森 = three trees)
 - [ ] Adaptive Lesson Generator — LLM analyzes SRS weak cards + quiz mistakes and generates a personalized mini-lesson using exactly those characters
-- [ ] Visual Character Analysis — point camera at real Chinese text, LLM explains every character in context (meaning, grammar role, etymology)
+- [x] Visual Character Analysis — ✨ button in Scan tab, DeepSeek explains detected text in context (meaning, grammar role, cultural notes)
 - [ ] Writing Style Feedback — user writes a paragraph in Chinese, LLM grades it like a teacher (HSK level, grammar errors, naturalness suggestions)
 - [ ] Cultural Context Explainer — tap any character/phrase, LLM explains cultural context, when/when not to use it, social implications
 - [ ] Debate Practice — LLM presents a statement in Chinese, user argues for/against, LLM pushes back to force productive vocabulary use
