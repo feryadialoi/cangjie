@@ -323,8 +323,9 @@ struct StrokeOrderSection: View {
 
                             // Stroke rendering
                             Canvas { ctx, _ in
+                                let allRevealed = revealedCount >= subpaths.count
                                 for (i, path) in subpaths.enumerated() {
-                                    if i < revealedCount - 1 {
+                                    if allRevealed || i < revealedCount - 1 {
                                         ctx.fill(path, with: .color(CJColors.inkDynamic.opacity(0.85)))
                                     } else if i == revealedCount - 1 {
                                         ctx.fill(path, with: .color(CJColors.vermillionDynamic.opacity(0.9)))
