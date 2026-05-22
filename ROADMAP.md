@@ -121,7 +121,7 @@
 
 ## Polish
 
-- [ ] Haptic feedback on stroke correct/wrong in practice writing
+- [x] Haptic feedback on stroke correct/wrong in practice writing — success/error UINotificationFeedbackGenerator
 - [ ] App Store release — screenshots, description, privacy policy
 
 ---
