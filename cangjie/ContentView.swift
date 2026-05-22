@@ -360,15 +360,20 @@ struct LearningProgressView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                // Title
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Progress")
-                        .font(Font.custom("Georgia", size: 38))
-                        .kerning(-0.5)
-                        .foregroundColor(CJColors.inkDynamic)
-                    Text("Your learning journey")
-                        .font(Font.custom("Georgia", size: 13).italic())
-                        .foregroundColor(CJColors.inkMuteDynamic)
+                // Title + share button
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Progress")
+                            .font(Font.custom("Georgia", size: 38))
+                            .kerning(-0.5)
+                            .foregroundColor(CJColors.inkDynamic)
+                        Text("Your learning journey")
+                            .font(Font.custom("Georgia", size: 13).italic())
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                    }
+                    Spacer()
+                    ShareProgressButton(userProgress: userProgress, database: database)
+                        .padding(.top, 8)
                 }
                 .padding(.top, 16)
 
