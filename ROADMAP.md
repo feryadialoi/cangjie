@@ -103,6 +103,12 @@
 
 ---
 
+## Creative Tools
+
+- [x] Wallpaper Generator — Character Grid + Poetry Strip styles, iPhone/MacBook/iPad sizes, pinyin toggle, Save to Photos + Share
+
+---
+
 ## Learning Depth
 
 - [x] Etymology notes — 2,781 characters with origin type + description from makemeahanzi, shown in character detail
