@@ -77,7 +77,7 @@
 
 - [x] Achievements / badges — 15 milestones across streak, characters, writing, cards; Progress tab badge grid + unlock toast
 - [x] Daily character of the day (widget) — home screen small/medium/large + lock screen circular/inline/rectangular
-- [ ] Share progress card — shareable image of streak/stats for social media
+- [x] Share progress card — ImageRenderer 3x card with today's character, streak, mastered count, badges; share from Progress tab
 - [ ] Push notifications — daily practice reminder, streak alerts
 - [ ] Daily character notification — notify when today's character changes
 - [ ] Leaderboard — compare streak with friends via GameCenter
