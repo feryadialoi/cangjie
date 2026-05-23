@@ -1349,6 +1349,7 @@ private struct PoemShareButton: View {
     let poem: TodayView.DailyPoem
     let onReady: (UIImage) -> Void
     @State private var isRendering = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button {
@@ -1368,9 +1369,10 @@ private struct PoemShareButton: View {
                 }
             }
 
-            let cardSize = CGSize(width: 1080, height: 1350)
+            let cardSize = CGSize(width: 1080, height: 1800)
+            let scheme = colorScheme
             DispatchQueue.global(qos: .userInitiated).async {
-                let card = PoemShareCard(poem: poem, pinyinMap: pinyinMap, size: cardSize)
+                let card = PoemShareCard(poem: poem, pinyinMap: pinyinMap, size: cardSize, colorScheme: scheme)
                 let renderer = ImageRenderer(content: card)
                 renderer.proposedSize = ProposedViewSize(width: cardSize.width, height: cardSize.height)
                 renderer.scale = 2.0
@@ -1398,42 +1400,56 @@ private struct PoemShareCard: View {
     let poem: TodayView.DailyPoem
     let pinyinMap: [String: String]
     let size: CGSize
+    var colorScheme: ColorScheme = .light
 
-    // Raw colors — no Color(hex:) extension, no dynamic colors, safe on background thread
-    private let paper  = Color(red: 0.961, green: 0.941, blue: 0.910)   // #F5F0E8
-    private let ink    = Color(red: 0.102, green: 0.071, blue: 0.035)   // #1A1209
-    private let indigo = Color(red: 0.239, green: 0.310, blue: 0.627)   // #3D4FA0
-    private var inkMute:  Color { ink.opacity(0.50) }
-    private var inkFaint: Color { ink.opacity(0.25) }
+    // Raw colors — no Color(hex:) or dynamic colors, safe on background thread
+    private var paper: Color {
+        colorScheme == .dark
+            ? Color(red: 0.102, green: 0.094, blue: 0.082)
+            : Color(red: 0.961, green: 0.941, blue: 0.910)
+    }
+    private var ink: Color {
+        colorScheme == .dark
+            ? Color(red: 0.871, green: 0.839, blue: 0.784)
+            : Color(red: 0.102, green: 0.071, blue: 0.035)
+    }
+    private var indigo: Color {
+        colorScheme == .dark
+            ? Color(red: 0.478, green: 0.569, blue: 0.898)
+            : Color(red: 0.239, green: 0.310, blue: 0.627)
+    }
+    private var inkMute:  Color { ink.opacity(0.55) }
+    private var inkFaint: Color { ink.opacity(0.28) }
 
     private var pad:       CGFloat { size.width * 0.11 }
     private var hanziSize: CGFloat { size.width * 0.067 }
     private var pinyinSize: CGFloat { hanziSize * 0.30 }
+
+    private var contentWidth: CGFloat { size.width - pad * 2 }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             paper
 
             VStack(alignment: .leading, spacing: 0) {
-                // Section label
                 Text("POEM OF THE DAY  诗")
                     .font(.system(size: size.width * 0.022, weight: .semibold))
                     .kerning(4)
                     .foregroundColor(indigo)
 
-                // Title
                 Text(poem.title)
                     .font(Font.custom("Georgia", size: size.width * 0.067))
                     .foregroundColor(ink)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: contentWidth, alignment: .leading)
                     .padding(.top, size.width * 0.028)
 
-                // Author · dynasty
                 Text("\(poem.author)  ·  \(poem.dynasty)")
                     .font(.system(size: size.width * 0.028))
                     .foregroundColor(inkMute)
                     .padding(.top, size.width * 0.011)
 
-                // Poem lines
                 VStack(alignment: .leading, spacing: size.width * 0.022) {
                     ForEach(poem.lines, id: \.self) { line in
                         SharePoemLine(
@@ -1448,40 +1464,38 @@ private struct PoemShareCard: View {
                 }
                 .padding(.top, size.width * 0.044)
 
-                // Hairline
                 Rectangle()
                     .fill(inkFaint)
-                    .frame(height: 1)
+                    .frame(width: contentWidth, height: 1)
                     .padding(.top, size.width * 0.044)
 
-                // Translation
                 Text(poem.translation)
                     .font(Font.custom("Georgia", size: size.width * 0.026).italic())
                     .foregroundColor(inkMute)
                     .lineSpacing(size.width * 0.011)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: contentWidth, alignment: .leading)
                     .padding(.top, size.width * 0.033)
 
-                // Note
                 Text(poem.note)
                     .font(.system(size: size.width * 0.022))
                     .foregroundColor(inkFaint)
                     .lineSpacing(size.width * 0.007)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: contentWidth, alignment: .leading)
                     .padding(.top, size.width * 0.020)
 
-                // Footer pinned by fixed top padding
                 Text("Cangjie 倉頡")
                     .font(.system(size: size.width * 0.024, weight: .light))
                     .kerning(2)
                     .foregroundColor(inkFaint)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(width: contentWidth, alignment: .trailing)
                     .padding(.top, size.width * 0.044)
             }
             .padding(pad)
-            .frame(width: size.width, alignment: .leading)
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .environment(\.colorScheme, colorScheme)
     }
 }
 

@@ -55,17 +55,32 @@ enum WallpaperStyle: String, CaseIterable, Identifiable {
 struct CharacterGridWallpaper: View {
     let size: CGSize
     let characters: [String]
+    var colorScheme: ColorScheme = .light
 
     private var cols: Int { Int(size.width / 120) + 1 }
     private var rows: Int { Int(size.height / 140) + 1 }
     private var fontSize: CGFloat { min(size.width, size.height) * 0.06 }
 
+    private var bgColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.102, green: 0.094, blue: 0.082)
+            : Color(red: 0.957, green: 0.933, blue: 0.875)
+    }
+    private var inkColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.871, green: 0.839, blue: 0.784)
+            : Color(red: 0.106, green: 0.094, blue: 0.071)
+    }
+    private var watermarkColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.545, green: 0.510, blue: 0.459).opacity(0.5)
+            : Color(red: 0.545, green: 0.510, blue: 0.459).opacity(0.6)
+    }
+
     var body: some View {
         ZStack {
-            // Paper background
-            Color(red: 0.957, green: 0.933, blue: 0.875)
+            bgColor
 
-            // Character grid
             VStack(spacing: 0) {
                 ForEach(0..<rows, id: \.self) { row in
                     HStack(spacing: 0) {
@@ -75,8 +90,7 @@ struct CharacterGridWallpaper: View {
                             let distFromCenter = distanceFromCenter(row: row, col: col)
                             Text(char)
                                 .font(.custom("NotoSerifSC-Regular", size: fontSize))
-                                .foregroundColor(Color(red: 0.106, green: 0.094, blue: 0.071)
-                                    .opacity(opacity(for: distFromCenter)))
+                                .foregroundColor(inkColor.opacity(opacity(for: distFromCenter)))
                                 .frame(width: size.width / CGFloat(cols),
                                        height: size.height / CGFloat(rows))
                         }
@@ -84,15 +98,13 @@ struct CharacterGridWallpaper: View {
                 }
             }
 
-            // Subtle vignette
             RadialGradient(
-                colors: [Color.clear, Color(red: 0.957, green: 0.933, blue: 0.875).opacity(0.5)],
+                colors: [Color.clear, bgColor.opacity(0.5)],
                 center: .center,
                 startRadius: min(size.width, size.height) * 0.2,
                 endRadius: min(size.width, size.height) * 0.75
             )
 
-            // Vermillion seal bottom-right
             VStack {
                 Spacer()
                 HStack {
@@ -110,19 +122,19 @@ struct CharacterGridWallpaper: View {
                 }
             }
 
-            // Watermark
             VStack {
                 Spacer()
                 HStack {
                     Text("倉頡 · Cangjie")
                         .font(.custom("NotoSerifSC-Regular", size: fontSize * 0.4))
-                        .foregroundColor(Color(red: 0.545, green: 0.510, blue: 0.459).opacity(0.6))
+                        .foregroundColor(watermarkColor)
                         .padding(fontSize * 0.8)
                     Spacer()
                 }
             }
         }
         .frame(width: size.width, height: size.height)
+        .environment(\.colorScheme, colorScheme)
     }
 
     private func distanceFromCenter(row: Int, col: Int) -> CGFloat {
@@ -146,6 +158,7 @@ struct PoetryStripWallpaper: View {
     let size: CGSize
     let poem: (title: String, author: String, lines: [String])
     var showPinyin: Bool = false
+    var colorScheme: ColorScheme = .light
 
     // All columns: poem lines (right to left) + title/author
     private var allCols: Int { poem.lines.count + 1 }
@@ -168,11 +181,36 @@ struct PoetryStripWallpaper: View {
     private var colSpacing: CGFloat { charSize * 0.5 }
     private var sealSize: CGFloat { charSize * 1.2 }
 
+    private var bgColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.102, green: 0.094, blue: 0.082)
+            : Color(red: 0.957, green: 0.933, blue: 0.875)
+    }
+    private var inkColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.871, green: 0.839, blue: 0.784)
+            : Color(red: 0.106, green: 0.094, blue: 0.071)
+    }
+    private var dividerColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.400, green: 0.380, blue: 0.340).opacity(0.4)
+            : Color(red: 0.839, green: 0.800, blue: 0.706).opacity(0.4)
+    }
+    private var authorColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.600, green: 0.565, blue: 0.510)
+            : Color(red: 0.545, green: 0.510, blue: 0.459)
+    }
+    private var watermarkColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.500, green: 0.471, blue: 0.420).opacity(0.6)
+            : Color(red: 0.710, green: 0.671, blue: 0.604).opacity(0.7)
+    }
+
     var body: some View {
         ZStack {
-            Color(red: 0.957, green: 0.933, blue: 0.875)
+            bgColor
 
-            // Subtle vertical dividers between columns
             Canvas { ctx, s in
                 let totalW = CGFloat(allCols) * charSize + CGFloat(allCols - 1) * colSpacing
                 let startX = (s.width - totalW) / 2
@@ -181,14 +219,11 @@ struct PoetryStripWallpaper: View {
                     var p = Path()
                     p.move(to: CGPoint(x: x, y: s.height * 0.1))
                     p.addLine(to: CGPoint(x: x, y: s.height * 0.9))
-                    ctx.stroke(p, with: .color(Color(red: 0.839, green: 0.800, blue: 0.706).opacity(0.4)),
-                               lineWidth: 0.5)
+                    ctx.stroke(p, with: .color(dividerColor), lineWidth: 0.5)
                 }
             }
 
-            // Poem columns — right to left order
             HStack(alignment: .top, spacing: colSpacing) {
-                // Title + author (rightmost column)
                 VStack(spacing: charSize * 0.15) {
                     ForEach(Array(poem.title), id: \.self) { ch in
                         Text(String(ch))
@@ -198,23 +233,21 @@ struct PoetryStripWallpaper: View {
                     }
                     Text("—")
                         .font(.system(size: charSize * 0.3))
-                        .foregroundColor(Color(red: 0.710, green: 0.671, blue: 0.604))
+                        .foregroundColor(authorColor)
                         .frame(width: charSize)
                     ForEach(Array(poem.author), id: \.self) { ch in
                         Text(String(ch))
                             .font(.custom("NotoSerifSC-Regular", size: charSize * 0.38))
-                            .foregroundColor(Color(red: 0.545, green: 0.510, blue: 0.459))
+                            .foregroundColor(authorColor)
                             .frame(width: charSize, height: charSize * 0.45)
                     }
                 }
                 .frame(width: charSize)
 
-                // Poem lines, reversed (right to left)
                 ForEach(poem.lines.reversed(), id: \.self) { line in
                     VStack(spacing: charSize * 0.08) {
                         ForEach(Array(line).filter { $0 != "，" && $0 != "。" && $0 != "、" }, id: \.self) { ch in
                             VStack(spacing: 2) {
-                                // Always reserve pinyin row — opacity controls visibility for stable layout
                                 let py = wallpaperPinyin(for: String(ch))
                                 Text(py.isEmpty ? " " : py)
                                     .font(.system(size: charSize * 0.32))
@@ -222,10 +255,9 @@ struct PoetryStripWallpaper: View {
                                         .opacity(showPinyin ? 0.8 : 0))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.6)
-                                // Hanzi — always same size
                                 Text(String(ch))
                                     .font(.custom("NotoSerifSC-Regular", size: charSize))
-                                    .foregroundColor(Color(red: 0.106, green: 0.094, blue: 0.071))
+                                    .foregroundColor(inkColor)
                             }
                             .frame(width: charSize)
                         }
@@ -235,7 +267,6 @@ struct PoetryStripWallpaper: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Vermillion seal — bottom left
             VStack {
                 Spacer()
                 HStack {
@@ -253,19 +284,19 @@ struct PoetryStripWallpaper: View {
                 }
             }
 
-            // App watermark — bottom right
             VStack {
                 Spacer()
                 HStack {
                     Spacer()
                     Text("倉頡 · Cangjie")
                         .font(.custom("NotoSerifSC-Regular", size: charSize * 0.28))
-                        .foregroundColor(Color(red: 0.710, green: 0.671, blue: 0.604).opacity(0.7))
+                        .foregroundColor(watermarkColor)
                         .padding(sealSize * 0.6)
                 }
             }
         }
         .frame(width: size.width, height: size.height)
+        .environment(\.colorScheme, colorScheme)
     }
 }
 
@@ -273,6 +304,7 @@ struct PoetryStripWallpaper: View {
 
 struct WallpaperGeneratorView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var db = ChineseCharacterDatabase.shared
     @State private var selectedStyle: WallpaperStyle = .characterGrid
     @State private var selectedSize: WallpaperSize = .iphone
@@ -509,9 +541,9 @@ struct WallpaperGeneratorView: View {
         let previewSize = CGSize(width: 300, height: selectedSize == .iphone ? 650 : selectedSize == .ipad ? 225 : 188)
         switch selectedStyle {
         case .characterGrid:
-            CharacterGridWallpaper(size: previewSize, characters: sampleChars)
+            CharacterGridWallpaper(size: previewSize, characters: sampleChars, colorScheme: colorScheme)
         case .poetryStrip:
-            PoetryStripWallpaper(size: previewSize, poem: poems[selectedPoemIndex], showPinyin: showPinyin)
+            PoetryStripWallpaper(size: previewSize, poem: poems[selectedPoemIndex], showPinyin: showPinyin, colorScheme: colorScheme)
         }
     }
 
@@ -523,18 +555,19 @@ struct WallpaperGeneratorView: View {
         let size = selectedSize.size
         let pinyinOn = showPinyin
         let poemIdx = selectedPoemIndex
+        let scheme = colorScheme
         DispatchQueue.global(qos: .userInitiated).async {
             let chars = Array(db.characters.prefix(500).map(\.character))
             let image: UIImage?
             switch selectedStyle {
             case .characterGrid:
-                let view = CharacterGridWallpaper(size: size, characters: chars)
+                let view = CharacterGridWallpaper(size: size, characters: chars, colorScheme: scheme)
                 let renderer = ImageRenderer(content: view)
                 renderer.scale = 1.0
                 image = renderer.uiImage
             case .poetryStrip:
                 let poem = poems[poemIdx]
-                let view = PoetryStripWallpaper(size: size, poem: poem, showPinyin: pinyinOn)
+                let view = PoetryStripWallpaper(size: size, poem: poem, showPinyin: pinyinOn, colorScheme: scheme)
                 let renderer = ImageRenderer(content: view)
                 renderer.scale = 1.0
                 image = renderer.uiImage
