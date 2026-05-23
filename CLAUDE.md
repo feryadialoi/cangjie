@@ -32,7 +32,7 @@ cangjie/
 ├── CameraRecognitionView.swift   — Scan tab + AI analysis (✨ DeepSeek)
 ├── CharacterDetailView.swift     — Sheet: stroke order (SVG), etymology, examples, practice
 ├── WikiView.swift                — 12 Wiki articles
-├── TodayView.swift               — Today tab: daily char, Did You Know, Poem of Day, drills, story mode
+├── TodayView.swift               — Today tab: daily char, Did You Know, Poem of Day (share card), Di Zi Gui verse, drills, story mode
 ├── WordDetailView.swift          — Word detail sheet
 ├── SRSReviewView.swift           — SRS review session
 ├── FlashcardView.swift           — HSK flashcard drill
@@ -231,6 +231,20 @@ Bundle ID: `ai.zxl.cangjie` · Widget bundle ID: `ai.zxl.cangjie.widget` · Dev 
 - `AchievementStore.shared.check(streak:charactersMastered:writingSessions:cardsReviewed:)`
 - Call `checkAchievements()` in ContentView.onAppear
 - Counters: `totalWritingSessions`, `totalCardsReviewed` in UserDefaults
+
+### Poem share card (ImageRenderer on background thread)
+- Render card on `DispatchQueue.global` — NOT `@MainActor` (Metal-backed main thread produces blank)
+- Pre-resolve all pinyin on main thread before dispatch — never touch `ChineseCharacterDatabase.shared` from background
+- Card view must use raw `Color(red:green:blue:)` — no `Color(hex:)` extensions, no `CJColors.*Dynamic`
+- No `Spacer()` in rendered card — collapses without a window constraint
+- Pass `size: CGSize` into the card view; use proportional sizing off `size.width`
+- Use `.sheet(item: $shareImage)` — never `sheet(isPresented:) + if let` (race condition → blank sheet)
+
+### Di Zi Gui (弟子规)
+- 25 verses across 7 chapters in `TodayView.diZiGuiVerses`
+- Daily verse: same `dayOfEra % count` formula as poem and character
+- `DiZiGuiListView` + `DiZiGuiDetailView` — browse/detail flow matching poem views
+- Accent color: `CJColors.mossDynamic` (vs indigo for poems)
 
 ### #if os(iOS) pattern for widget families
 - Never put `.accessoryInline` / `.accessoryRectangular` directly in array literals

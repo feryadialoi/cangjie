@@ -106,6 +106,173 @@ struct TodayView: View {
         return dailyFacts[dayNumber % dailyFacts.count]
     }
 
+    // MARK: - Di Zi Gui verses
+
+    struct DiZiGuiVerse {
+        let chapter: String
+        let lines: [String]
+        let translation: String
+        let note: String
+    }
+
+    private let diZiGuiVerses: [DiZiGuiVerse] = [
+        DiZiGuiVerse(
+            chapter: "总叙",
+            lines: ["弟子规，圣人训。", "首孝弟，次谨信。"],
+            translation: "The Standards for Being a Good Student and Child are the teachings of the sages. First comes filial piety and fraternal love; next comes carefulness and trustworthiness.",
+            note: "The opening verses establish the four pillars of the text: filial piety (孝), fraternal love (弟), caution (谨), and trustworthiness (信)."
+        ),
+        DiZiGuiVerse(
+            chapter: "总叙",
+            lines: ["泛爱众，而亲仁。", "有余力，则学文。"],
+            translation: "Love all people broadly, and draw close to those of benevolence. If energy remains after these, then study the arts and literature.",
+            note: "Li Yuxiu places moral cultivation above scholarly achievement — virtue first, knowledge second."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["父母呼，应勿缓。", "父母命，行勿懒。"],
+            translation: "When parents call, respond without delay. When parents give a command, carry it out without laziness.",
+            note: "The first duty of filial piety is attentiveness — a child who is slow to respond shows inattention; one who is slow to act shows disrespect."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["父母教，须敬听。", "父母责，须顺承。"],
+            translation: "When parents instruct, you must listen respectfully. When parents reprove you, you must accept it graciously.",
+            note: "Accepting correction without resentment is considered a mark of genuine filial character, not mere outward compliance."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["冬则温，夏则凊。", "晨则省，昏则定。"],
+            translation: "In winter, warm their bed; in summer, cool it. In the morning, pay your respects; in the evening, make sure they are settled.",
+            note: "These lines describe the ancient ritual of 温凊定省, four acts of daily care that became synonymous with filial devotion."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["出必告，反必面。", "居有常，业无变。"],
+            translation: "When you go out, always inform your parents; when you return, present yourself to them. Keep regular habits and do not change your vocation rashly.",
+            note: "Informing parents of one's comings and goings reflects care for their peace of mind — they worry when they do not know where their child is."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["亲所好，力为具。", "亲所恶，谨为去。"],
+            translation: "What your parents love, strive to provide. What your parents dislike, diligently remove.",
+            note: "Filial piety is not passive obedience — it requires active attention to the preferences and aversions of one's parents."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["身有伤，贻亲忧。", "德有伤，贻亲羞。"],
+            translation: "If your body is harmed, you cause your parents grief. If your virtue is harmed, you cause your parents shame.",
+            note: "This verse reflects Confucius's teaching that the body received from one's parents must be preserved — physical and moral integrity are both owed to them."
+        ),
+        DiZiGuiVerse(
+            chapter: "入则孝",
+            lines: ["亲爱我，孝何难。", "亲憎我，孝方贤。"],
+            translation: "If parents love us, what difficulty is there in being filial? If parents are harsh toward us, then filial piety truly shows virtue.",
+            note: "True filial piety is tested when affection is absent — serving loving parents is easy; serving difficult ones is the genuine measure of character."
+        ),
+        DiZiGuiVerse(
+            chapter: "出则弟",
+            lines: ["兄道友，弟道恭。", "兄弟睦，孝在中。"],
+            translation: "An elder brother should be friendly; a younger brother should be respectful. When siblings are harmonious, filial piety is already present within.",
+            note: "Sibling harmony is viewed as an extension of filial piety — a family at peace within reflects well on the parents who raised its children."
+        ),
+        DiZiGuiVerse(
+            chapter: "出则弟",
+            lines: ["财物轻，怨何生。", "言语忍，忿自泯。"],
+            translation: "When material things are treated lightly, how can resentment arise? When harsh words are swallowed, anger dissolves of itself.",
+            note: "Most family quarrels begin with money or words — the text teaches that restraint in both prevents lasting rifts."
+        ),
+        DiZiGuiVerse(
+            chapter: "出则弟",
+            lines: ["或饮食，或坐走。", "长者先，幼者后。"],
+            translation: "Whether eating and drinking, or sitting and walking — elders go first, the young follow after.",
+            note: "Yielding priority to elders in daily acts — at the table, through a door, along a path — trains the habit of deference."
+        ),
+        DiZiGuiVerse(
+            chapter: "谨",
+            lines: ["朝起早，夜眠迟。", "老易至，惜此时。"],
+            translation: "Rise early in the morning; go to bed late at night. Old age comes easily — cherish this time.",
+            note: "A reminder that youth and vitality are fleeting; the diligent student does not squander waking hours."
+        ),
+        DiZiGuiVerse(
+            chapter: "谨",
+            lines: ["置冠服，有定位。", "勿乱顿，致污秽。"],
+            translation: "Place your hat and clothing in their fixed positions. Do not toss them about or let them become soiled.",
+            note: "Orderliness in small things — where one puts one's hat — cultivates the orderliness of mind needed for larger duties."
+        ),
+        DiZiGuiVerse(
+            chapter: "谨",
+            lines: ["步从容，立端正。", "揖深圆，拜恭敬。"],
+            translation: "Walk at an unhurried pace; stand upright and correct. When bowing, bend deeply and fully; when prostrating, be reverent.",
+            note: "Proper carriage was considered a reflection of inner cultivation — how one moves and greets others reveals one's level of self-discipline."
+        ),
+        DiZiGuiVerse(
+            chapter: "信",
+            lines: ["凡出言，信为先。", "诈与妄，奚可焉。"],
+            translation: "In all speech, trustworthiness comes first. Deceit and falsehood — how can these be tolerated?",
+            note: "The chapter on trustworthiness (信) opens with this absolute: one's words must be reliable, or one's character is worthless."
+        ),
+        DiZiGuiVerse(
+            chapter: "信",
+            lines: ["话说多，不如少。", "惟其是，勿佞巧。"],
+            translation: "Better to speak little than much. Say only what is true; do not be clever or flattering.",
+            note: "Conciseness and honesty are paired virtues — voluble speech and flattery both erode trust."
+        ),
+        DiZiGuiVerse(
+            chapter: "信",
+            lines: ["见人善，即思齐。", "纵去远，以渐跻。"],
+            translation: "When you see another's virtue, resolve at once to match it. Even if you are far behind, gradually you will draw level.",
+            note: "The gaze turned outward — observing others' goodness as a spur to one's own improvement — is a distinctly Confucian method of self-cultivation."
+        ),
+        DiZiGuiVerse(
+            chapter: "信",
+            lines: ["见人恶，即内省。", "有则改，无加警。"],
+            translation: "When you see another's fault, look within yourself. If you share the fault, correct it; if not, take it as a warning.",
+            note: "Self-examination triggered by witnessing others' failures prevents complacency and cultivates humility."
+        ),
+        DiZiGuiVerse(
+            chapter: "泛爱众",
+            lines: ["凡是人，皆须爱。", "天同覆，地同载。"],
+            translation: "All human beings deserve to be loved. The same sky covers us all; the same earth supports us all.",
+            note: "This verse grounds universal benevolence in a shared cosmos — common sky and earth make all people kin."
+        ),
+        DiZiGuiVerse(
+            chapter: "泛爱众",
+            lines: ["行高者，名自高。", "人所重，非貌高。"],
+            translation: "Those of lofty conduct earn high reputation of themselves. What people esteem is not a lofty appearance.",
+            note: "Reputation flows from character, not from display — a caution against mistaking the respect given to appearance for genuine esteem."
+        ),
+        DiZiGuiVerse(
+            chapter: "亲仁",
+            lines: ["同是人，类不齐。", "流俗众，仁者希。"],
+            translation: "All are human, yet people are not equal in kind. Those who follow vulgar customs are many; those of true benevolence are rare.",
+            note: "The chapter on drawing close to the benevolent begins by acknowledging scarcity — virtue is uncommon, which is why seeking it out matters."
+        ),
+        DiZiGuiVerse(
+            chapter: "亲仁",
+            lines: ["果仁者，人多畏。", "言不讳，色不媚。"],
+            translation: "A truly benevolent person earns the awe of many. Their words are without taboo; their expression is never flattering.",
+            note: "True benevolence is marked by directness, not agreeableness — the virtuous person speaks truth even when it is unwelcome."
+        ),
+        DiZiGuiVerse(
+            chapter: "余力学文",
+            lines: ["不力行，但学文。", "长浮华，成何人。"],
+            translation: "If you do not put virtue into practice but only study literature, you will grow vain and empty — what kind of person will you become?",
+            note: "The closing chapter warns against learning divorced from action — knowledge without practice produces hollow scholars."
+        ),
+        DiZiGuiVerse(
+            chapter: "余力学文",
+            lines: ["但力行，不学文。", "任己见，昧理真。"],
+            translation: "If you only act without studying, you follow your own opinions and remain blind to true principles.",
+            note: "The counter-warning: practice without learning leads to stubbornness and ignorance. Both are needed — learning and action must reinforce each other."
+        ),
+    ]
+
+    private var todayDiZiGui: DiZiGuiVerse {
+        let dayNumber = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 1
+        return diZiGuiVerses[dayNumber % diZiGuiVerses.count]
+    }
+
     // MARK: - Daily poems
 
     struct DailyPoem {
@@ -300,6 +467,7 @@ struct TodayView: View {
                 }
                 didYouKnowCard
                 poemOfTheDayCard
+                diZiGuiCard
                 quickActions
                 recentSection
                 collectionsSection
@@ -336,6 +504,13 @@ struct TodayView: View {
         .sheet(isPresented: $showingPoemList) {
             PoemListView(poems: dailyPoems, speechSynthesizer: speechSynthesizer)
                 .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(isPresented: $showingDiZiGuiList) {
+            DiZiGuiListView(verses: diZiGuiVerses, speechSynthesizer: speechSynthesizer)
+                .presentationBackground(CJColors.paperDynamic)
+        }
+        .sheet(item: $poemShareImage) { img in
+            ShareSheet(items: [img])
         }
     }
 
@@ -544,6 +719,9 @@ struct TodayView: View {
 
     @State private var showPoemPinyin = false
     @State private var showingPoemList = false
+    @State private var showDiZiGuiPinyin = false
+    @State private var showingDiZiGuiList = false
+    @State private var poemShareImage: UIImage? = nil
 
     private var poemOfTheDayCard: some View {
         let poem = todayPoem
@@ -616,7 +794,7 @@ struct TodayView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
 
-            // Footer — browse link + speaker
+            // Footer — browse link + speaker + share
             HStack {
                 Button {
                     showingPoemList = true
@@ -627,7 +805,98 @@ struct TodayView: View {
                         .foregroundColor(CJColors.indigoDynamic)
                 }
                 Spacer()
-                PoemSpeakerButton(text: poem.lines.joined(), synthesizer: speechSynthesizer)
+                HStack(spacing: 8) {
+                    PoemShareButton(poem: poem) { img in
+                        poemShareImage = img
+                    }
+                    PoemSpeakerButton(text: poem.lines.joined(), synthesizer: speechSynthesizer)
+                }
+            }
+            .padding(.top, 12)
+        }
+        .padding(20)
+        .background(CJColors.paperCardDynamic)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5)
+        )
+        .padding(.horizontal, 24)
+        .padding(.top, 4)
+    }
+
+    // MARK: - Di Zi Gui card
+
+    private var diZiGuiCard: some View {
+        let verse = todayDiZiGui
+        return VStack(alignment: .leading, spacing: 0) {
+            // Section label row
+            HStack(spacing: 6) {
+                Text("DI ZI GUI")
+                    .font(.system(size: 9, weight: .semibold))
+                    .kerning(2.0)
+                    .foregroundColor(CJColors.mossDynamic)
+                Text("弟子规")
+                    .font(CJFont.hanSmall(14))
+                    .foregroundColor(CJColors.inkFaintDynamic)
+                Spacer()
+                // Pinyin toggle
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) { showDiZiGuiPinyin.toggle() }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("pīn")
+                            .font(.system(size: 9))
+                        Text("拼")
+                            .font(CJFont.hanSmall(12))
+                    }
+                    .foregroundColor(showDiZiGuiPinyin ? CJColors.mossDynamic : CJColors.inkFaintDynamic)
+                }
+            }
+
+            // Chapter label
+            Text(verse.chapter)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(CJColors.inkMuteDynamic)
+                .padding(.top, 8)
+
+            // Verse lines
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(verse.lines, id: \.self) { line in
+                    PoemLineWithPinyin(line: line, showPinyin: showDiZiGuiPinyin)
+                }
+            }
+            .padding(.top, 12)
+
+            HairlineRule()
+                .padding(.top, 14)
+
+            // Translation
+            Text(verse.translation)
+                .font(Font.custom("Georgia", size: 13).italic())
+                .foregroundColor(CJColors.inkMuteDynamic)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+
+            // Note
+            Text(verse.note)
+                .font(.system(size: 11))
+                .foregroundColor(CJColors.inkFaintDynamic)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+
+            // Footer
+            HStack {
+                Button {
+                    showingDiZiGuiList = true
+                } label: {
+                    Text("Browse all verses →")
+                        .font(.system(size: 11, weight: .semibold))
+                        .kerning(0.5)
+                        .foregroundColor(CJColors.mossDynamic)
+                }
+                Spacer()
+                PoemSpeakerButton(text: verse.lines.joined(), synthesizer: speechSynthesizer)
             }
             .padding(.top, 12)
         }
@@ -967,6 +1236,7 @@ struct PoemDetailView: View {
     let speechSynthesizer: ChineseSpeechSynthesizer
     @Environment(\.dismiss) private var dismiss
     @State private var showPinyin = false
+    @State private var shareImage: UIImage? = nil
 
     var body: some View {
         NavigationView {
@@ -1046,19 +1316,362 @@ struct PoemDetailView: View {
                             }
                             .foregroundColor(showPinyin ? CJColors.indigoDynamic : CJColors.inkMuteDynamic)
                         }
+                        PoemShareButton(poem: poem) { img in
+                            shareImage = img
+                        }
                         PoemSpeakerButton(text: poem.lines.joined(), synthesizer: speechSynthesizer)
                     }
                 }
+            }
+            .sheet(item: $shareImage) { img in
+                ShareSheet(items: [img])
             }
         }
         .navigationViewStyle(.stack)
     }
 }
 
+// MARK: - UIImage Identifiable for sheet(item:)
+
+extension UIImage: @retroactive Identifiable {
+    public var id: ObjectIdentifier { ObjectIdentifier(self) }
+}
+
 // MARK: - Make DailyPoem Identifiable for sheet(item:)
 
 extension TodayView.DailyPoem: Identifiable {
     var id: String { title + author }
+}
+
+// MARK: - Poem share button + card renderer
+
+private struct PoemShareButton: View {
+    let poem: TodayView.DailyPoem
+    let onReady: (UIImage) -> Void
+    @State private var isRendering = false
+
+    var body: some View {
+        Button {
+            guard !isRendering else { return }
+            isRendering = true
+
+            // Pre-resolve pinyin on main thread — DB must not be touched from background
+            let db = ChineseCharacterDatabase.shared
+            var pinyinMap: [String: String] = [:]
+            for line in poem.lines {
+                for char in line.map({ String($0) }) {
+                    if let py = db.findCharacter(char)?.pinyin, !py.isEmpty {
+                        pinyinMap[char] = py
+                    } else {
+                        pinyinMap[char] = systemPinyin(for: char)
+                    }
+                }
+            }
+
+            let cardSize = CGSize(width: 1080, height: 1350)
+            DispatchQueue.global(qos: .userInitiated).async {
+                let card = PoemShareCard(poem: poem, pinyinMap: pinyinMap, size: cardSize)
+                let renderer = ImageRenderer(content: card)
+                renderer.proposedSize = ProposedViewSize(width: cardSize.width, height: cardSize.height)
+                renderer.scale = 2.0
+                let img = renderer.uiImage
+                DispatchQueue.main.async {
+                    isRendering = false
+                    if let img { onReady(img) }
+                }
+            }
+        } label: {
+            Image(systemName: isRendering ? "ellipsis" : "square.and.arrow.up")
+                .font(.system(size: 16, weight: .light))
+                .foregroundColor(CJColors.inkMidDynamic)
+                .frame(width: 32, height: 32)
+                .background(Color.clear)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(CJColors.ruleDynamic, lineWidth: 0.5))
+                .animation(.easeInOut(duration: 0.15), value: isRendering)
+        }
+        .disabled(isRendering)
+    }
+}
+
+private struct PoemShareCard: View {
+    let poem: TodayView.DailyPoem
+    let pinyinMap: [String: String]
+    let size: CGSize
+
+    // Raw colors — no Color(hex:) extension, no dynamic colors, safe on background thread
+    private let paper  = Color(red: 0.961, green: 0.941, blue: 0.910)   // #F5F0E8
+    private let ink    = Color(red: 0.102, green: 0.071, blue: 0.035)   // #1A1209
+    private let indigo = Color(red: 0.239, green: 0.310, blue: 0.627)   // #3D4FA0
+    private var inkMute:  Color { ink.opacity(0.50) }
+    private var inkFaint: Color { ink.opacity(0.25) }
+
+    private var pad:       CGFloat { size.width * 0.11 }
+    private var hanziSize: CGFloat { size.width * 0.067 }
+    private var pinyinSize: CGFloat { hanziSize * 0.30 }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            paper
+
+            VStack(alignment: .leading, spacing: 0) {
+                // Section label
+                Text("POEM OF THE DAY  诗")
+                    .font(.system(size: size.width * 0.022, weight: .semibold))
+                    .kerning(4)
+                    .foregroundColor(indigo)
+
+                // Title
+                Text(poem.title)
+                    .font(Font.custom("Georgia", size: size.width * 0.067))
+                    .foregroundColor(ink)
+                    .padding(.top, size.width * 0.028)
+
+                // Author · dynasty
+                Text("\(poem.author)  ·  \(poem.dynasty)")
+                    .font(.system(size: size.width * 0.028))
+                    .foregroundColor(inkMute)
+                    .padding(.top, size.width * 0.011)
+
+                // Poem lines
+                VStack(alignment: .leading, spacing: size.width * 0.022) {
+                    ForEach(poem.lines, id: \.self) { line in
+                        SharePoemLine(
+                            line: line,
+                            pinyinMap: pinyinMap,
+                            hanziSize: hanziSize,
+                            pinyinSize: pinyinSize,
+                            ink: ink,
+                            indigo: indigo
+                        )
+                    }
+                }
+                .padding(.top, size.width * 0.044)
+
+                // Hairline
+                Rectangle()
+                    .fill(inkFaint)
+                    .frame(height: 1)
+                    .padding(.top, size.width * 0.044)
+
+                // Translation
+                Text(poem.translation)
+                    .font(Font.custom("Georgia", size: size.width * 0.026).italic())
+                    .foregroundColor(inkMute)
+                    .lineSpacing(size.width * 0.011)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, size.width * 0.033)
+
+                // Note
+                Text(poem.note)
+                    .font(.system(size: size.width * 0.022))
+                    .foregroundColor(inkFaint)
+                    .lineSpacing(size.width * 0.007)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, size.width * 0.020)
+
+                // Footer pinned by fixed top padding
+                Text("Cangjie 倉頡")
+                    .font(.system(size: size.width * 0.024, weight: .light))
+                    .kerning(2)
+                    .foregroundColor(inkFaint)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, size.width * 0.044)
+            }
+            .padding(pad)
+            .frame(width: size.width, alignment: .leading)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+}
+
+// Each poem line: chars spread evenly across the full width, pinyin above each hanzi
+private struct SharePoemLine: View {
+    let line: String
+    let pinyinMap: [String: String]
+    let hanziSize: CGFloat
+    let pinyinSize: CGFloat
+    let ink: Color
+    let indigo: Color
+
+    private func isCJK(_ s: String) -> Bool {
+        guard let v = s.unicodeScalars.first?.value else { return false }
+        return (0x4E00...0x9FFF).contains(v) || (0x3400...0x4DBF).contains(v)
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(line.map { String($0) }.enumerated()), id: \.offset) { _, char in
+                if isCJK(char) {
+                    let py = pinyinMap[char] ?? " "
+                    VStack(spacing: 4) {
+                        Text(py.isEmpty ? " " : py)
+                            .font(.system(size: pinyinSize))
+                            .foregroundColor(indigo)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(char)
+                            .font(Font.custom("NotoSerifSC-Regular", size: hanziSize))
+                            .foregroundColor(ink)
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    // Punctuation — sit at baseline, no pinyin slot
+                    Text(char)
+                        .font(Font.custom("NotoSerifSC-Regular", size: hanziSize))
+                        .foregroundColor(ink.opacity(0.4))
+                        .padding(.top, pinyinSize + 4)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Make DiZiGuiVerse Identifiable for sheet(item:)
+
+extension TodayView.DiZiGuiVerse: Identifiable {
+    var id: String { chapter + lines.joined() }
+}
+
+// MARK: - Di Zi Gui list view
+
+struct DiZiGuiListView: View {
+    let verses: [TodayView.DiZiGuiVerse]
+    let speechSynthesizer: ChineseSpeechSynthesizer
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedVerse: TodayView.DiZiGuiVerse?
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                CJColors.paperDynamic.ignoresSafeArea()
+                List {
+                    ForEach(verses) { verse in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 8) {
+                                Text(verse.chapter)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundColor(CJColors.mossDynamic)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 12, weight: .light))
+                                    .foregroundColor(CJColors.inkFaintDynamic)
+                            }
+                            PoemLineWithPinyin(line: verse.lines.first ?? "", fontSize: 16, compact: true, showPinyin: true)
+                        }
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                        .onTapGesture { selectedVerse = verse }
+                        .listRowBackground(CJColors.paperDynamic)
+                        .listRowSeparatorTint(CJColors.ruleDynamic)
+                    }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+            }
+            .navigationTitle("弟子规 Di Zi Gui")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(L.done) { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
+                }
+            }
+            .sheet(item: $selectedVerse) { verse in
+                DiZiGuiDetailView(verse: verse, speechSynthesizer: speechSynthesizer)
+                    .presentationBackground(CJColors.paperDynamic)
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+}
+
+// MARK: - Di Zi Gui detail view
+
+struct DiZiGuiDetailView: View {
+    let verse: TodayView.DiZiGuiVerse
+    let speechSynthesizer: ChineseSpeechSynthesizer
+    @Environment(\.dismiss) private var dismiss
+    @State private var showPinyin = false
+
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("弟子规")
+                            .font(CJFont.hanLarge(36))
+                            .foregroundColor(CJColors.inkDynamic)
+                        Text(verse.chapter)
+                            .font(Font.custom("Georgia", size: 15))
+                            .foregroundColor(CJColors.mossDynamic)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
+
+                    HairlineRule()
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(verse.lines, id: \.self) { line in
+                            PoemLineWithPinyin(line: line, fontSize: 26, compact: false, showPinyin: showPinyin)
+                                .padding(.horizontal, 24)
+                        }
+                    }
+                    .padding(.vertical, 20)
+
+                    HairlineRule()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Translation")
+                            .font(.system(size: 10, weight: .semibold))
+                            .kerning(1.5)
+                            .foregroundColor(CJColors.inkMuteDynamic)
+                        Text(verse.translation)
+                            .font(Font.custom("Georgia", size: 15).italic())
+                            .foregroundColor(CJColors.inkSoftDynamic)
+                        Text(verse.note)
+                            .font(.system(size: 12))
+                            .foregroundColor(CJColors.inkFaintDynamic)
+                            .padding(.top, 4)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 20)
+                }
+            }
+            .background(CJColors.paperDynamic.ignoresSafeArea())
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(CJColors.paperDynamic, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(L.done) { dismiss() }
+                        .foregroundColor(CJColors.inkMidDynamic)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    HStack(spacing: 12) {
+                        Button {
+                            withAnimation { showPinyin.toggle() }
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text("pīn")
+                                    .font(.system(size: 10))
+                                Text("拼")
+                                    .font(CJFont.hanSmall(13))
+                            }
+                            .foregroundColor(showPinyin ? CJColors.mossDynamic : CJColors.inkMuteDynamic)
+                        }
+                        PoemSpeakerButton(text: verse.lines.joined(), synthesizer: speechSynthesizer)
+                    }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
 }
 
 private func systemPinyin(for char: String) -> String {
